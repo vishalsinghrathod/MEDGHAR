@@ -13,6 +13,16 @@ MEDGHAR is a Next.js + TypeScript web application built for **Siliguri** local p
   - **Email**: Supports Nodemailer SMTP (including Gmail App Password) and Resend API with a styled HTML itemized medicine list.
 - **Private Admin Panel (`/admin`)**: Hidden from the customer storefront and always protected by the owner passcode (default `0240`, or overridden via `ADMIN_PASSCODE` in `.env.local`). Includes live KPI cards, search & slot/status filters, CSV export, clickable customer phone/WhatsApp/Google Maps GPS pin links, 1-click alert resend, order deletion, and auto-sync polling. (`/orders` redirects to `/admin`.)
 
+## Supabase Database Setup (Recommended)
+
+All orders (`orders`), bulk-added store medicines (`custom_medicines`), and notification settings (`notification_settings`) automatically persist in **Supabase** when configured (and fall back to `.data/` locally when env vars are unset):
+
+1. Create a free project on **supabase.com**.
+2. Open **SQL Editor** in your Supabase project and run [supabase/schema.sql](supabase/schema.sql).
+3. Go to **Project Settings → API** and add these to `.env.local` (and Vercel Environment Variables):
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+
 ## Notification Setup (`.env.local`)
 
 Copy `.env.example` to `.env.local` and fill in your shop details:

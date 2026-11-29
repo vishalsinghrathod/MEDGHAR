@@ -112,7 +112,7 @@ export function CartDrawer({
     cartItems.reduce((sum, item) => sum + item.quantity, 0) +
     customMedicines.reduce((sum, item) => sum + item.quantity, 0);
   const hasOnlyCustomItems = cartItems.length === 0 && customMedicines.length > 0;
-  const deliveryFee = subtotal === 0 || subtotal >= 499 ? 0 : 25;
+  const deliveryFee = subtotal === 0 || subtotal >= 499 ? 0 : 40;
   const grandTotal = subtotal + deliveryFee;
   const hasRxItem = cartItems.some((item) => item.medicine.rxRequired);
 
@@ -284,7 +284,7 @@ export function CartDrawer({
                     ) : (
                       <span>
                         Add <strong className="tabular-nums text-white">₹{499 - subtotal}</strong>{" "}
-                        more for FREE 1-day delivery (₹25 standard local fee).
+                        more for FREE 1-day delivery (₹40 standard local fee).
                       </span>
                     )}
                   </div>

@@ -22,6 +22,7 @@ export interface Medicine {
   inStock: boolean;
   rxRequired: boolean;
   popular?: boolean;
+  isCustomAdded?: boolean;
   description: string;
   dosageForm: "Tablet" | "Syrup" | "Capsule" | "Gel / Cream" | "Drops" | "Liquid" | "Device / Strips" | "Care";
 }

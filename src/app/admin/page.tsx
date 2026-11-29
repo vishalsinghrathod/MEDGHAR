@@ -7,6 +7,7 @@ import {
   BellRing,
   CheckCircle2,
   Clock,
+  Database,
   Download,
   ExternalLink,
   IndianRupee,
@@ -24,10 +25,12 @@ import {
   ShieldCheck,
   Trash2,
   Truck,
+  Upload,
   X,
 } from "lucide-react";
 import { MedgharLogo } from "@/components/MedgharLogo";
 import { NotificationSettingsPanel } from "@/components/NotificationSettingsPanel";
+import { BulkMedicineManager } from "@/components/BulkMedicineManager";
 import { DeliverySlot, OrderRecord } from "@/types/medicine";
 
 const STATUS_OPTIONS: OrderRecord["status"][] = [
@@ -44,7 +47,7 @@ const DELIVERY_SLOTS: DeliverySlot[] = [
 
 type StatusFilter = "All" | OrderRecord["status"];
 type SlotFilter = "All" | DeliverySlot;
-type AdminTab = "tracker" | "settings";
+type AdminTab = "tracker" | "bulk" | "settings";
 
 function escapeCsvCell(value: string | number | undefined): string {
   const str = String(value ?? "").replace(/"/g, '""');
@@ -60,6 +63,7 @@ export default function AdminPanelPage() {
 
   const [activeTab, setActiveTab] = useState<AdminTab>("tracker");
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [storageBackend, setStorageBackend] = useState<"supabase" | "local">("local");
   const [loading, setLoading] = useState(true);
   const [liveSync, setLiveSync] = useState(true);
   const [lastSyncedAt, setLastSyncedAt] = useState<string>("");
@@ -80,6 +84,9 @@ export default function AdminPanelPage() {
       const res = await fetch("/api/orders", { cache: "no-store" });
       const data = await res.json();
       setOrders(Array.isArray(data.orders) ? data.orders : []);
+      if (data.storage === "supabase" || data.storage === "local") {
+        setStorageBackend(data.storage);
+      }
       setLastSyncedAt(
         new Date().toLocaleTimeString("en-IN", {
           hour: "2-digit",
@@ -408,6 +415,16 @@ export default function AdminPanelPage() {
                 <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
                   Siliguri Live
                 </span>
+                <span
+                  className={`hidden md:inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                    storageBackend === "supabase"
+                      ? "bg-emerald-500/15 border-emerald-400/30 text-emerald-300"
+                      : "bg-amber-400/15 border-amber-400/30 text-amber-300"
+                  }`}
+                >
+                  <Database className="h-3 w-3" />
+                  {storageBackend === "supabase" ? "Supabase Connected" : "Local JSON Fallback"}
+                </span>
               </div>
               <p className="text-[11px] text-slate-400 truncate">
                 Track incoming orders, customer addresses, GPS pins &amp; alerts
@@ -464,11 +481,11 @@ export default function AdminPanelPage() {
       <main className="mx-auto max-w-7xl px-3.5 sm:px-6 py-6 sm:py-8 space-y-6 min-w-0">
         {/* Top Tab Switcher + Export */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="inline-flex rounded-2xl border border-white/10 bg-[#0D1916] p-1 self-start">
+          <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-2xl border border-white/10 bg-[#0D1916] p-1 self-start">
             <button
               type="button"
               onClick={() => setActiveTab("tracker")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+              className={`shrink-0 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                 activeTab === "tracker"
                   ? "bg-emerald-500 text-slate-950 shadow-xs"
                   : "text-slate-300 hover:text-white"
@@ -488,8 +505,20 @@ export default function AdminPanelPage() {
             </button>
             <button
               type="button"
+              onClick={() => setActiveTab("bulk")}
+              className={`shrink-0 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                activeTab === "bulk"
+                  ? "bg-emerald-500 text-slate-950 shadow-xs"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              <Upload className="h-3.5 w-3.5" />
+              Bulk List Medicines
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab("settings")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+              className={`shrink-0 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                 activeTab === "settings"
                   ? "bg-emerald-500 text-slate-950 shadow-xs"
                   : "text-slate-300 hover:text-white"
@@ -520,7 +549,9 @@ export default function AdminPanelPage() {
           </div>
         </div>
 
-        {activeTab === "settings" ? (
+        {activeTab === "bulk" ? (
+          <BulkMedicineManager />
+        ) : activeTab === "settings" ? (
           <div className="space-y-4">
             <NotificationSettingsPanel />
             <div className="rounded-2xl border border-white/10 bg-[#0D1916] p-4 flex items-start gap-3 text-xs text-slate-300">

@@ -46,8 +46,8 @@ export async function POST() {
     ],
     customMedicines: [],
     subtotal: 212,
-    deliveryFee: 25,
-    totalAmount: 237,
+    deliveryFee: 40,
+    totalAmount: 252,
     status: "Confirmed — Preparing 1-Day Dispatch",
     notifications: {
       whatsapp: {

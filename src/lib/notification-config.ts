@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { getSupabaseAdminClient } from "@/lib/supabase";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 const CONFIG_FILE = path.join(DATA_DIR, "notification-config.json");
@@ -84,6 +85,26 @@ export interface PublicNotificationSettings {
 }
 
 async function readStoredConfig(): Promise<StoredNotificationConfig> {
+  const supabase = getSupabaseAdminClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("notification_settings")
+        .select("config")
+        .eq("id", "default")
+        .maybeSingle();
+
+      if (error) {
+        console.error("Supabase readStoredConfig error:", error.message);
+        return {};
+      }
+      const cfg = (data as { config?: StoredNotificationConfig } | null)?.config;
+      return cfg && typeof cfg === "object" ? cfg : {};
+    } catch {
+      return {};
+    }
+  }
+
   try {
     const raw = await fs.readFile(CONFIG_FILE, "utf-8");
     const parsed = JSON.parse(raw) as StoredNotificationConfig;
@@ -202,7 +223,6 @@ export async function getPublicNotificationSettings(): Promise<PublicNotificatio
 export async function saveNotificationSettings(
   incoming: StoredNotificationConfig
 ): Promise<PublicNotificationSettings> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
   const existing = await readStoredConfig();
 
   const merged: StoredNotificationConfig = {
@@ -260,6 +280,20 @@ export async function saveNotificationSettings(
         : existing.whatsappPhoneNumberId,
   };
 
+  const supabase = getSupabaseAdminClient();
+  if (supabase) {
+    const { error } = await supabase.from("notification_settings").upsert({
+      id: "default",
+      config: merged,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) {
+      throw new Error(`Supabase saveNotificationSettings failed: ${error.message}`);
+    }
+    return getPublicNotificationSettings();
+  }
+
+  await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.writeFile(CONFIG_FILE, JSON.stringify(merged, null, 2), "utf-8");
   return getPublicNotificationSettings();
 }

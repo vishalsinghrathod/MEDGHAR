@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { listOrders, saveOrder } from "@/lib/order-store";
 import { sendEmailNotification, sendWhatsAppNotification } from "@/lib/notifications";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import { OrderRecord, OrderRequestPayload } from "@/types/medicine";
 
 export async function GET() {
@@ -9,7 +10,10 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const orders = await listOrders();
-  return NextResponse.json({ orders });
+  return NextResponse.json({
+    orders,
+    storage: isSupabaseConfigured() ? "supabase" : "local",
+  });
 }
 
 export async function POST(request: Request) {
@@ -37,7 +41,7 @@ export async function POST(request: Request) {
       (sum, item) => sum + Number(item.price) * Number(item.quantity),
       0
     );
-    const deliveryFee = subtotal === 0 || subtotal >= 499 ? 0 : 25;
+    const deliveryFee = subtotal === 0 || subtotal >= 499 ? 0 : 40;
     const totalAmount = subtotal + deliveryFee;
 
     const orderId = `MG-${Date.now().toString().slice(-6)}-${Math.floor(10 + Math.random() * 90)}`;

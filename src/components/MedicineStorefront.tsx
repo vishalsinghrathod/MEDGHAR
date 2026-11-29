@@ -38,7 +38,15 @@ import { MedgharLogo } from "./MedgharLogo";
 import { CartDrawer } from "./CartDrawer";
 import { CustomMedicineModal } from "./CustomMedicineModal";
 
-export function MedicineStorefront() {
+interface MedicineStorefrontProps {
+  initialMedicines?: Medicine[];
+}
+
+export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps) {
+  const catalogMedicines = useMemo(
+    () => (initialMedicines && initialMedicines.length > 0 ? initialMedicines : MEDICINES_CATALOG),
+    [initialMedicines]
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<MedicineCategory>("All");
   const [onlyNonRx, setOnlyNonRx] = useState(false);
@@ -81,7 +89,7 @@ export function MedicineStorefront() {
   const instantSearchMatches = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
-    return MEDICINES_CATALOG.filter((med) => {
+    return catalogMedicines.filter((med) => {
       if (onlyNonRx && med.rxRequired) return false;
       return (
         med.name.toLowerCase().includes(q) ||
@@ -91,11 +99,11 @@ export function MedicineStorefront() {
         med.description.toLowerCase().includes(q)
       );
     });
-  }, [searchQuery, onlyNonRx]);
+  }, [catalogMedicines, searchQuery, onlyNonRx]);
 
   const filteredMedicines = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return MEDICINES_CATALOG.filter((med) => {
+    return catalogMedicines.filter((med) => {
       if (selectedCategory !== "All" && med.category !== selectedCategory) return false;
       if (onlyNonRx && med.rxRequired) return false;
       if (!q) return true;
@@ -107,7 +115,7 @@ export function MedicineStorefront() {
         med.description.toLowerCase().includes(q)
       );
     });
-  }, [searchQuery, selectedCategory, onlyNonRx]);
+  }, [catalogMedicines, searchQuery, selectedCategory, onlyNonRx]);
 
   const handleAddToCart = (medicine: Medicine) => {
     setCart((prev) => {
