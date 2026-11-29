@@ -53,11 +53,8 @@ function escapeCsvCell(value: string | number | undefined): string {
 
 export default function AdminPanelPage() {
   const [authChecked, setAuthChecked] = useState(false);
-  const [needsSetup, setNeedsSetup] = useState(false);
-  const [envManaged, setEnvManaged] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [passcodeInput, setPasscodeInput] = useState("");
-  const [confirmPasscodeInput, setConfirmPasscodeInput] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
 
@@ -103,13 +100,9 @@ export default function AdminPanelPage() {
       try {
         const authRes = await fetch("/api/admin/auth", { cache: "no-store" });
         const authData = (await authRes.json()) as {
-          needsSetup: boolean;
           authenticated: boolean;
-          envManaged: boolean;
         };
         if (cancelled) return;
-        setNeedsSetup(Boolean(authData.needsSetup));
-        setEnvManaged(Boolean(authData.envManaged));
         setAuthenticated(Boolean(authData.authenticated));
         setAuthChecked(true);
         if (authData.authenticated) {
@@ -142,10 +135,6 @@ export default function AdminPanelPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
-    if (needsSetup && passcodeInput.trim() !== confirmPasscodeInput.trim()) {
-      setAuthError("Passcodes do not match. Please enter the same passcode twice.");
-      return;
-    }
     setSigningIn(true);
     try {
       const res = await fetch("/api/admin/auth", {
@@ -158,10 +147,8 @@ export default function AdminPanelPage() {
         setAuthError(data.error || "Invalid passcode.");
         return;
       }
-      setNeedsSetup(false);
       setAuthenticated(true);
       setPasscodeInput("");
-      setConfirmPasscodeInput("");
       await fetchOrders(false);
     } catch {
       setAuthError("Unable to verify passcode.");
@@ -362,13 +349,9 @@ export default function AdminPanelPage() {
             <div className="mt-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300">
               <Lock className="h-5 w-5" />
             </div>
-            <h1 className="text-lg font-extrabold text-white">
-              {needsSetup ? "Create Owner Passcode" : "MEDGHAR Owner Admin Login"}
-            </h1>
+            <h1 className="text-lg font-extrabold text-white">MEDGHAR Owner Admin Login</h1>
             <p className="text-xs text-slate-400">
-              {needsSetup
-                ? "Set a private passcode (min 4 characters) so only you can access incoming Siliguri orders."
-                : "Private store panel. Enter your owner passcode to manage incoming orders."}
+              Private store panel. Enter your passcode to open and manage Siliguri orders.
             </p>
           </div>
 
@@ -380,35 +363,20 @@ export default function AdminPanelPage() {
             )}
             <input
               type="password"
+              inputMode="numeric"
               required
-              minLength={4}
               autoFocus
               value={passcodeInput}
               onChange={(e) => setPasscodeInput(e.target.value)}
-              placeholder={needsSetup ? "Choose owner passcode (min 4 chars)" : "Enter owner passcode"}
+              placeholder="Enter admin passcode"
               className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
             />
-            {needsSetup && (
-              <input
-                type="password"
-                required
-                minLength={4}
-                value={confirmPasscodeInput}
-                onChange={(e) => setConfirmPasscodeInput(e.target.value)}
-                placeholder="Confirm owner passcode"
-                className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
-              />
-            )}
             <button
               type="submit"
               disabled={signingIn}
               className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-2.5 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-60 cursor-pointer"
             >
-              {signingIn
-                ? "Saving & Unlocking..."
-                : needsSetup
-                ? "Save Passcode & Open Admin"
-                : "Unlock Admin Panel"}
+              {signingIn ? "Verifying..." : "Unlock Admin Panel"}
             </button>
           </form>
 
@@ -555,24 +523,14 @@ export default function AdminPanelPage() {
         {activeTab === "settings" ? (
           <div className="space-y-4">
             <NotificationSettingsPanel />
-            {!envManaged && (
-              <div className="rounded-2xl border border-white/10 bg-[#0D1916] p-4 flex items-start gap-3 text-xs text-slate-300">
-                <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
-                <div>
-                  <strong className="text-white">Owner Access Protected:</strong> This panel is
-                  hidden from the storefront and protected by your owner passcode. You can also fix
-                  a static passcode via{" "}
-                  <code className="rounded bg-white/10 px-1.5 py-0.5 text-emerald-300">
-                    ADMIN_PASSCODE
-                  </code>{" "}
-                  in{" "}
-                  <code className="rounded bg-white/10 px-1.5 py-0.5 text-emerald-300">
-                    .env.local
-                  </code>
-                  .
-                </div>
+            <div className="rounded-2xl border border-white/10 bg-[#0D1916] p-4 flex items-start gap-3 text-xs text-slate-300">
+              <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
+              <div>
+                <strong className="text-white">Owner Access Protected:</strong> This panel is
+                hidden from the storefront and always asks for your owner passcode on{" "}
+                <code className="rounded bg-white/10 px-1.5 py-0.5 text-emerald-300">/admin</code>.
               </div>
-            )}
+            </div>
           </div>
         ) : (
           <>
