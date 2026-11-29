@@ -210,7 +210,7 @@ export function CartDrawer({
       aria-label="Medicine cart and checkout"
     >
       <div
-        className="animate-slide-in-right flex h-full w-full sm:max-w-lg flex-col bg-white shadow-2xl border-l border-teal-950/10"
+        className="animate-slide-in-right flex h-[100dvh] max-h-[100dvh] w-full sm:max-w-lg flex-col bg-white shadow-2xl border-l border-teal-950/10 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
@@ -699,11 +699,11 @@ export function CartDrawer({
                       href={confirmedOrder.notifications.whatsapp.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-2 text-xs font-bold text-white hover:bg-[#1fb857] transition"
+                      className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-2 text-xs font-bold text-white hover:bg-[#1fb857] transition text-center"
                     >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      Send / View Medicine List on WhatsApp
-                      <ExternalLink className="h-3 w-3" />
+                      <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>Send / View Medicine List on WhatsApp</span>
+                      <ExternalLink className="h-3 w-3 shrink-0" />
                     </a>
                   )}
                 </div>

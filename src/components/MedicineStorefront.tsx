@@ -145,17 +145,17 @@ export function MedicineStorefront() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f4f8f7]">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[#f4f8f7]">
       {/* Top Announcement Strip */}
-      <div className="bg-gradient-to-r from-[#064E3B] via-[#0B6E58] to-[#064E3B] text-emerald-50 text-[11px] sm:text-xs py-2 px-4">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-medium">
+      <div className="bg-gradient-to-r from-[#064E3B] via-[#0B6E58] to-[#064E3B] text-emerald-50 text-[11px] sm:text-xs py-2 px-3 sm:px-4">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-2 font-medium min-w-0">
             <span className="relative flex h-2 w-2 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-300" />
             </span>
-            <span>
-              <strong>1-Day Guaranteed Delivery Across Siliguri</strong> • Free delivery above ₹499
+            <span className="leading-snug">
+              <strong>1-Day Guaranteed Delivery Across Siliguri</strong> • Free above ₹499
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-4 text-emerald-100">
@@ -169,8 +169,8 @@ export function MedicineStorefront() {
 
       {/* Main Sticky Header */}
       <header className="sticky top-0 z-30 border-b border-teal-950/10 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-4 sm:px-6 py-3">
-          <Link href="/" className="shrink-0">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3 min-w-0">
+          <Link href="/" className="min-w-0 shrink-0">
             <MedgharLogo size="sm" />
           </Link>
 
@@ -218,10 +218,10 @@ export function MedicineStorefront() {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-gradient-to-r from-[#0B6E58] to-[#065F46] px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:from-[#085846] hover:to-[#064E3B] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-gradient-to-r from-[#0B6E58] to-[#065F46] px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:from-[#085846] hover:to-[#064E3B] transition cursor-pointer shrink-0"
             >
-              <ShoppingCart className="h-4 w-4" />
-              <span className="hidden xs:inline sm:inline">Cart</span>
+              <ShoppingCart className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">Cart</span>
               <span className="rounded-lg bg-white/20 px-1.5 sm:px-2 py-0.5 text-xs font-extrabold tabular-nums">
                 {cartCount}
               </span>
@@ -237,12 +237,12 @@ export function MedicineStorefront() {
 
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-teal-950/10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-emerald-100/60 via-white to-[#f4f8f7]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-12 lg:py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
-            <div className="animate-fade-up lg:col-span-7 space-y-4 sm:space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-200/80 bg-amber-50/90 px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold text-amber-900 shadow-2xs">
+        <div className="mx-auto max-w-7xl px-3.5 sm:px-6 py-7 sm:py-12 lg:py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+            <div className="animate-fade-up lg:col-span-7 min-w-0 space-y-4 sm:space-y-5">
+              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-amber-200/80 bg-amber-50/90 px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold text-amber-900 shadow-2xs">
                 <Sparkles className="h-3.5 w-3.5 text-amber-600 shrink-0" />
-                Siliguri&apos;s Trusted Local Medical Store • 100% Genuine Stock
+                <span className="truncate">Siliguri&apos;s Trusted Local Medical Store</span>
               </div>
 
               <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.14]">
@@ -322,8 +322,8 @@ export function MedicineStorefront() {
             </div>
 
             {/* Right Promise & GPS Card */}
-            <div className="animate-fade-up lg:col-span-5" style={{ animationDelay: "100ms" }}>
-              <div className="lg:animate-float-gentle rounded-3xl border border-teal-950/10 bg-white p-5 sm:p-6 shadow-[0_12px_36px_-12px_rgba(6,78,59,0.14)] space-y-4 sm:space-y-5">
+            <div className="animate-fade-up lg:col-span-5 min-w-0" style={{ animationDelay: "100ms" }}>
+              <div className="lg:animate-float-gentle rounded-3xl border border-teal-950/10 bg-white p-4 sm:p-6 shadow-[0_12px_36px_-12px_rgba(6,78,59,0.14)] space-y-4 sm:space-y-5 min-w-0">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-[#0B6E58]">
@@ -363,7 +363,7 @@ export function MedicineStorefront() {
                   <select
                     value={selectedPincode}
                     onChange={(e) => setSelectedPincode(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#0B6E58] focus:bg-white focus:outline-none"
+                    className="w-full max-w-full min-w-0 truncate rounded-xl border border-slate-200 bg-slate-50/70 px-3 sm:px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:border-[#0B6E58] focus:bg-white focus:outline-none"
                   >
                     {LOCAL_DELIVERY_ZONES.map((zone) => (
                       <option key={zone.pincode} value={zone.pincode}>
@@ -427,10 +427,10 @@ export function MedicineStorefront() {
       </section>
 
       {/* Main Catalog Section */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 py-7 sm:py-10 space-y-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-3.5 sm:px-6 py-7 sm:py-10 space-y-6 min-w-0">
         {/* Category Pills + Filter */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
-          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 min-w-0 w-full">
+          <div className="no-scrollbar flex w-full min-w-0 flex-1 items-center gap-2 overflow-x-auto pb-1">
             {MEDICINE_CATEGORIES.map((category) => {
               const active = selectedCategory === category;
               return (
@@ -517,10 +517,10 @@ export function MedicineStorefront() {
                 <article
                   key={med.id}
                   style={{ animationDelay: `${Math.min(idx * 30, 240)}ms` }}
-                  className="animate-fade-up group flex flex-col justify-between rounded-2xl border border-teal-950/10 bg-white p-4 sm:p-5 shadow-[0_2px_14px_-6px_rgba(6,78,59,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-[0_14px_30px_-10px_rgba(6,78,59,0.16)]"
+                  className="animate-fade-up min-w-0 group flex flex-col justify-between rounded-2xl border border-teal-950/10 bg-white p-4 sm:p-5 shadow-[0_2px_14px_-6px_rgba(6,78,59,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-[0_14px_30px_-10px_rgba(6,78,59,0.16)]"
                 >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-start justify-between gap-1.5">
                       <span className="inline-flex items-center rounded-lg bg-emerald-50 border border-emerald-200/60 px-2.5 py-1 text-[11px] font-semibold text-[#0B6E58]">
                         {med.category}
                       </span>

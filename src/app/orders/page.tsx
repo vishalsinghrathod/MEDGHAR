@@ -94,9 +94,9 @@ export default function OwnerOrdersPage() {
     statusFilter === "All" ? orders : orders.filter((o) => o.status === statusFilter);
 
   return (
-    <div className="min-h-screen bg-[#f4f8f7]">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#f4f8f7]">
       <header className="sticky top-0 z-20 border-b border-teal-950/10 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-3.5 sm:px-6 py-3 min-w-0">
           <div className="flex items-center gap-3">
             <Link href="/">
               <MedgharLogo size="sm" />
@@ -125,7 +125,7 @@ export default function OwnerOrdersPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <main className="mx-auto max-w-6xl px-3.5 sm:px-6 py-6 sm:py-8 space-y-6 min-w-0">
         {/* Configuration Info Card */}
         <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/90 to-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
           <div className="space-y-1">
@@ -156,7 +156,7 @@ export default function OwnerOrdersPage() {
         <NotificationSettingsPanel />
 
         {/* Status Filter Pills */}
-        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="no-scrollbar flex w-full min-w-0 items-center gap-2 overflow-x-auto pb-1">
           {(["All", ...STATUS_OPTIONS] as StatusFilter[]).map((tab) => {
             const active = statusFilter === tab;
             return (
@@ -254,7 +254,7 @@ export default function OwnerOrdersPage() {
 
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                     {/* Medicine List */}
-                    <div className="lg:col-span-6 space-y-2.5">
+                    <div className="lg:col-span-6 min-w-0 space-y-2.5">
                       <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                         Medicine List ({order.items.length + (order.customMedicines?.length || 0)})
                       </p>
@@ -338,7 +338,7 @@ export default function OwnerOrdersPage() {
                     </div>
 
                     {/* Notification Channel Logs */}
-                    <div className="lg:col-span-6 space-y-2.5">
+                    <div className="lg:col-span-6 min-w-0 space-y-2.5">
                       <div className="flex items-center justify-between">
                         <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                           WhatsApp &amp; Email Dispatch Status
@@ -402,7 +402,7 @@ export default function OwnerOrdersPage() {
                       </div>
 
                       {isExpanded && order.notifications.whatsapp.messagePreview && (
-                        <pre className="rounded-xl border border-slate-200 bg-slate-900 p-3.5 text-[11px] text-emerald-100 whitespace-pre-wrap overflow-x-auto leading-relaxed">
+                        <pre className="max-w-full rounded-xl border border-slate-200 bg-slate-900 p-3.5 text-[11px] text-emerald-100 whitespace-pre-wrap break-words overflow-x-auto leading-relaxed">
                           {order.notifications.whatsapp.messagePreview}
                         </pre>
                       )}

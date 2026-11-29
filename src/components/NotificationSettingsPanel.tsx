@@ -167,26 +167,30 @@ export function NotificationSettingsPanel() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+            className={`inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
               settings?.whatsappAutoConfigured
                 ? "bg-emerald-100 text-emerald-900"
                 : "bg-amber-100 text-amber-900"
             }`}
           >
-            <MessageCircle className="h-3 w-3" />
-            WhatsApp: {settings?.whatsappAutoConfigured ? settings.whatsappActiveProvider : "Setup Needed"}
+            <MessageCircle className="h-3 w-3 shrink-0" />
+            <span className="truncate">
+              WhatsApp: {settings?.whatsappAutoConfigured ? settings.whatsappActiveProvider : "Setup Needed"}
+            </span>
           </span>
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+            className={`inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
               settings?.emailAutoConfigured
                 ? "bg-emerald-100 text-emerald-900"
                 : "bg-amber-100 text-amber-900"
             }`}
           >
-            <Mail className="h-3 w-3" />
-            Email: {settings?.emailAutoConfigured ? settings.emailActiveProvider : "Setup Needed"}
+            <Mail className="h-3 w-3 shrink-0" />
+            <span className="truncate">
+              Email: {settings?.emailAutoConfigured ? settings.emailActiveProvider : "Setup Needed"}
+            </span>
           </span>
           {open ? (
             <ChevronUp className="h-4 w-4 text-slate-500 ml-1" />
@@ -203,7 +207,7 @@ export function NotificationSettingsPanel() {
         >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* WhatsApp Auto-Send Configuration */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3.5">
+            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="inline-flex items-center gap-2 text-sm font-extrabold text-slate-900">
                   <MessageCircle className="h-4 w-4 text-emerald-600" />
@@ -337,7 +341,7 @@ export function NotificationSettingsPanel() {
             </div>
 
             {/* Email Auto-Send Configuration */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3.5">
+            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 space-y-3.5">
               <h3 className="inline-flex items-center gap-2 text-sm font-extrabold text-slate-900">
                 <Mail className="h-4 w-4 text-[#0B6E58]" />
                 2. Automatic Email Alerts

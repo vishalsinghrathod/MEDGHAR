@@ -11,7 +11,7 @@ export function MedgharLogo({ size = "md", showTagline = true }: MedgharLogoProp
     size === "sm" ? "text-lg" : size === "lg" ? "text-2xl" : "text-xl";
 
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
+    <div className="inline-flex items-center gap-2 sm:gap-2.5 select-none min-w-0">
       <svg
         width={iconDim}
         height={iconDim}
@@ -19,7 +19,7 @@ export function MedgharLogo({ size = "md", showTagline = true }: MedgharLogoProp
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0 drop-shadow-xs"
+        className="shrink-0 drop-shadow-xs w-8 h-8 sm:w-9 sm:h-9"
       >
         <defs>
           <linearGradient id="medgharBg" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
@@ -57,13 +57,13 @@ export function MedgharLogo({ size = "md", showTagline = true }: MedgharLogoProp
         <circle cx="36" cy="12" r="3.5" fill="#34D399" stroke="#065F46" strokeWidth="1.5" className="animate-pulse" />
       </svg>
 
-      <div className="leading-none">
+      <div className="leading-none min-w-0">
         <div className={`font-extrabold tracking-tight text-slate-900 ${titleClass}`}>
           MED<span className="text-[#0B6E58]">GHAR</span>
         </div>
         {showTagline && (
-          <div className="mt-0.5 text-[10px] font-semibold tracking-[0.14em] text-[#0B6E58] uppercase">
-            Siliguri • 1-Day Pharmacy
+          <div className="mt-0.5 text-[9px] sm:text-[10px] font-semibold tracking-[0.06em] sm:tracking-[0.14em] text-[#0B6E58] uppercase truncate">
+            Siliguri • 1-Day
           </div>
         )}
       </div>
