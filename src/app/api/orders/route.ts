@@ -3,7 +3,46 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { listOrders, saveOrder } from "@/lib/order-store";
 import { sendEmailNotification, sendWhatsAppNotification } from "@/lib/notifications";
 import { isSupabaseConfigured } from "@/lib/supabase";
-import { OrderRecord, OrderRequestPayload } from "@/types/medicine";
+import { OrderRecord, OrderRequestPayload, PrescriptionAttachment } from "@/types/medicine";
+
+const ALLOWED_RX_DATA_URL_RE = /^data:(image\/(?:jpeg|jpg|png|webp|heic|heif)|application\/pdf);base64,([A-Za-z0-9+/=]+)$/i;
+const MAX_RX_FILES = 4;
+const MAX_RX_DATA_URL_CHARS = 2_800_000;
+
+function sanitizePrescriptions(raw: unknown): PrescriptionAttachment[] {
+  if (!Array.isArray(raw)) return [];
+  const valid: PrescriptionAttachment[] = [];
+
+  for (const entry of raw.slice(0, MAX_RX_FILES)) {
+    if (!entry || typeof entry !== "object") continue;
+    const candidate = entry as Partial<PrescriptionAttachment>;
+    if (typeof candidate.dataUrl !== "string" || candidate.dataUrl.length > MAX_RX_DATA_URL_CHARS) {
+      continue;
+    }
+    const match = ALLOWED_RX_DATA_URL_RE.exec(candidate.dataUrl);
+    if (!match) continue;
+
+    valid.push({
+      id:
+        typeof candidate.id === "string" && candidate.id.trim()
+          ? candidate.id.trim().slice(0, 64)
+          : `rx-${Date.now()}-${valid.length + 1}`,
+      fileName:
+        typeof candidate.fileName === "string" && candidate.fileName.trim()
+          ? candidate.fileName.trim().slice(0, 120)
+          : `prescription-${valid.length + 1}`,
+      mimeType: match[1].toLowerCase(),
+      sizeBytes: Math.max(0, Number(candidate.sizeBytes) || Math.floor((match[2].length * 3) / 4)),
+      dataUrl: candidate.dataUrl,
+      uploadedAt:
+        typeof candidate.uploadedAt === "string" && candidate.uploadedAt.trim()
+          ? candidate.uploadedAt
+          : new Date().toISOString(),
+    });
+  }
+
+  return valid;
+}
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
@@ -27,12 +66,14 @@ export async function POST(request: Request) {
       );
     }
 
+    const sanitizedPrescriptions = sanitizePrescriptions(payload.prescriptions);
     const hasCartItems = Array.isArray(payload.items) && payload.items.length > 0;
     const hasCustomItems = Array.isArray(payload.customMedicines) && payload.customMedicines.length > 0;
+    const hasPrescriptions = sanitizedPrescriptions.length > 0;
 
-    if (!hasCartItems && !hasCustomItems) {
+    if (!hasCartItems && !hasCustomItems && !hasPrescriptions) {
       return NextResponse.json(
-        { error: "Please add at least one medicine to your cart before placing an order." },
+        { error: "Please add a medicine, custom request, or upload a prescription before placing an order." },
         { status: 400 }
       );
     }
@@ -65,6 +106,7 @@ export async function POST(request: Request) {
       location: sanitizedLocation,
       items: payload.items || [],
       customMedicines: payload.customMedicines || [],
+      prescriptions: sanitizedPrescriptions,
       orderId,
       createdAt,
       subtotal,

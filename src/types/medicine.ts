@@ -38,6 +38,15 @@ export interface CustomMedicineItem {
   note?: string;
 }
 
+export interface PrescriptionAttachment {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  dataUrl: string;
+  uploadedAt: string;
+}
+
 export type DeliverySlot =
   | "Express 4-Hour Delivery (Today)"
   | "Evening Slot (5 PM - 9 PM Today)"
@@ -65,6 +74,7 @@ export interface OrderRequestPayload {
   deliverySlot: DeliverySlot;
   paymentMethod: PaymentMethod;
   prescriptionNote?: string;
+  prescriptions?: PrescriptionAttachment[];
   items: Array<{
     id: string;
     name: string;

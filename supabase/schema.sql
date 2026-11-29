@@ -18,6 +18,7 @@ create table if not exists public.orders (
   delivery_slot text not null,
   payment_method text not null,
   prescription_note text,
+  prescriptions jsonb not null default '[]'::jsonb,
   items jsonb not null default '[]'::jsonb,
   custom_medicines jsonb not null default '[]'::jsonb,
   subtotal integer not null default 0,
@@ -26,6 +27,10 @@ create table if not exists public.orders (
   status text not null default 'Confirmed — Preparing 1-Day Dispatch',
   notifications jsonb not null default '{}'::jsonb
 );
+
+-- Safe migration if `orders` table already existed before prescriptions support
+alter table public.orders
+  add column if not exists prescriptions jsonb not null default '[]'::jsonb;
 
 create index if not exists orders_created_at_idx on public.orders (created_at desc);
 create index if not exists orders_status_idx on public.orders (status);

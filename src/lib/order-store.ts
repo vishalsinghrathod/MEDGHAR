@@ -20,13 +20,16 @@ interface SupabaseOrderRow {
   delivery_slot: OrderRecord["deliverySlot"];
   payment_method: OrderRecord["paymentMethod"];
   prescription_note: string | null;
+  prescriptions?: OrderRecord["prescriptions"];
   items: OrderRecord["items"];
   custom_medicines: OrderRecord["customMedicines"];
   subtotal: number;
   delivery_fee: number;
   total_amount: number;
   status: OrderRecord["status"];
-  notifications: OrderRecord["notifications"];
+  notifications: OrderRecord["notifications"] & {
+    attachedPrescriptions?: OrderRecord["prescriptions"];
+  };
 }
 
 function mapOrderToRow(order: OrderRecord): SupabaseOrderRow {
@@ -44,6 +47,7 @@ function mapOrderToRow(order: OrderRecord): SupabaseOrderRow {
     delivery_slot: order.deliverySlot,
     payment_method: order.paymentMethod,
     prescription_note: order.prescriptionNote ?? null,
+    prescriptions: order.prescriptions || [],
     items: order.items || [],
     custom_medicines: order.customMedicines || [],
     subtotal: order.subtotal,
@@ -55,6 +59,14 @@ function mapOrderToRow(order: OrderRecord): SupabaseOrderRow {
 }
 
 function mapRowToOrder(row: SupabaseOrderRow): OrderRecord {
+  const rawNotifications = row.notifications || ({} as SupabaseOrderRow["notifications"]);
+  const { attachedPrescriptions, ...cleanNotifications } = rawNotifications;
+  const prescriptions = Array.isArray(row.prescriptions)
+    ? row.prescriptions
+    : Array.isArray(attachedPrescriptions)
+    ? attachedPrescriptions
+    : [];
+
   return {
     orderId: row.order_id,
     createdAt: row.created_at,
@@ -69,13 +81,14 @@ function mapRowToOrder(row: SupabaseOrderRow): OrderRecord {
     deliverySlot: row.delivery_slot,
     paymentMethod: row.payment_method,
     prescriptionNote: row.prescription_note ?? undefined,
+    prescriptions,
     items: Array.isArray(row.items) ? row.items : [],
     customMedicines: Array.isArray(row.custom_medicines) ? row.custom_medicines : [],
     subtotal: Number(row.subtotal) || 0,
     deliveryFee: Number(row.delivery_fee) || 0,
     totalAmount: Number(row.total_amount) || 0,
     status: row.status,
-    notifications: row.notifications,
+    notifications: cleanNotifications,
   };
 }
 
@@ -139,8 +152,23 @@ export async function getOrderById(orderId: string): Promise<OrderRecord | null>
 export async function saveOrder(order: OrderRecord): Promise<void> {
   const supabase = getSupabaseAdminClient();
   if (supabase) {
-    const { error } = await supabase.from("orders").insert(mapOrderToRow(order));
+    const row = mapOrderToRow(order);
+    const { error } = await supabase.from("orders").insert(row);
     if (error) {
+      // Backwards compatibility if an older Supabase `orders` table lacks the `prescriptions` column
+      if (/prescriptions/i.test(error.message)) {
+        const legacyRow: Omit<SupabaseOrderRow, "prescriptions"> = {
+          ...row,
+          notifications:
+            order.prescriptions && order.prescriptions.length > 0
+              ? { ...row.notifications, attachedPrescriptions: order.prescriptions }
+              : row.notifications,
+        };
+        delete (legacyRow as Partial<SupabaseOrderRow>).prescriptions;
+        const retry = await supabase.from("orders").insert(legacyRow);
+        if (!retry.error) return;
+        throw new Error(`Supabase saveOrder failed: ${retry.error.message}`);
+      }
       throw new Error(`Supabase saveOrder failed: ${error.message}`);
     }
     return;

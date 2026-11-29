@@ -3,20 +3,23 @@ import { ChannelDispatchResult, OrderRecord } from "@/types/medicine";
 import { getEffectiveNotificationConfig } from "./notification-config";
 
 export function formatWhatsAppOrderMessage(order: OrderRecord): string {
+  const rxList = order.prescriptions || [];
   const lines: string[] = [
     `*NEW MEDGHAR SILIGURI 1-DAY ORDER*`,
     `Order ID: *${order.orderId}*`,
     `Time: ${new Date(order.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}`,
-    ``,
-    `*Medicine List:*`,
   ];
 
-  order.items.forEach((item, index) => {
-    const rxTag = item.rxRequired ? " [Rx]" : "";
-    lines.push(
-      `${index + 1}. ${item.name} (${item.packSize})${rxTag} x *${item.quantity}* = Rs.${item.price * item.quantity}`
-    );
-  });
+  if (order.items.length > 0) {
+    lines.push(``);
+    lines.push(`*Medicine List:*`);
+    order.items.forEach((item, index) => {
+      const rxTag = item.rxRequired ? " [Rx]" : "";
+      lines.push(
+        `${index + 1}. ${item.name} (${item.packSize})${rxTag} x *${item.quantity}* = Rs.${item.price * item.quantity}`
+      );
+    });
+  }
 
   if (order.customMedicines && order.customMedicines.length > 0) {
     lines.push(``);
@@ -26,6 +29,15 @@ export function formatWhatsAppOrderMessage(order: OrderRecord): string {
         `${idx + 1}. ${custom.name} x *${custom.quantity}*${custom.note ? ` (${custom.note})` : ""}`
       );
     });
+  }
+
+  if (rxList.length > 0) {
+    lines.push(``);
+    lines.push(`*Prescription Attached (${rxList.length}):*`);
+    rxList.forEach((rx, idx) => {
+      lines.push(`${idx + 1}. ${rx.fileName}`);
+    });
+    lines.push(`View & download prescription in MEDGHAR /admin or Email attachment.`);
   }
 
   lines.push(``);
@@ -96,6 +108,8 @@ export async function sendWhatsAppNotification(order: OrderRecord): Promise<Chan
           paymentMethod: order.paymentMethod,
           items: order.items,
           customMedicines: order.customMedicines || [],
+          prescriptionCount: order.prescriptions?.length || 0,
+          prescriptionFileNames: (order.prescriptions || []).map((rx) => rx.fileName),
           totalAmount: order.totalAmount,
           whatsappMessage: message,
         }),
@@ -352,6 +366,22 @@ export function formatOrderEmailHtml(order: OrderRecord): string {
       </div>`
       : "";
 
+  const rxRows =
+    order.prescriptions && order.prescriptions.length > 0
+      ? `
+      <div style="margin-top:16px;padding:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;">
+        <strong style="color:#92400e;font-size:13px;">Uploaded Prescriptions (${order.prescriptions.length}):</strong>
+        <ul style="margin:8px 0 0 18px;padding:0;color:#0f172a;font-size:13px;">
+          ${order.prescriptions
+            .map(
+              (rx) =>
+                `<li>${escapeHtml(rx.fileName)} (${Math.max(1, Math.round(rx.sizeBytes / 1024))} KB) — attached to this email &amp; /admin</li>`
+            )
+            .join("")}
+        </ul>
+      </div>`
+      : "";
+
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
     <div style="background:#0b6e58;color:#ffffff;padding:20px 24px;">
@@ -404,6 +434,8 @@ export function formatOrderEmailHtml(order: OrderRecord): string {
 
       ${customRows}
 
+      ${rxRows}
+
       <div style="margin-top:18px;text-align:right;font-size:14px;color:#334155;">
         ${
           order.totalAmount > 0
@@ -417,14 +449,35 @@ export function formatOrderEmailHtml(order: OrderRecord): string {
   </div>`;
 }
 
+function extractEmailAttachments(order: OrderRecord) {
+  return (order.prescriptions || [])
+    .map((rx) => {
+      const commaIdx = rx.dataUrl.indexOf(",");
+      if (commaIdx === -1) return null;
+      const base64 = rx.dataUrl.slice(commaIdx + 1);
+      return {
+        filename: rx.fileName,
+        contentType: rx.mimeType,
+        base64,
+      };
+    })
+    .filter((item): item is { filename: string; contentType: string; base64: string } => Boolean(item));
+}
+
 export async function sendEmailNotification(order: OrderRecord): Promise<ChannelDispatchResult> {
   const cfg = await getEffectiveNotificationConfig();
   const { ownerEmail, ownerShopName: shopName } = cfg;
+  const rxCount = order.prescriptions?.length || 0;
   const totalItems = order.items.length + (order.customMedicines?.length || 0);
-  const priceTag = order.totalAmount > 0 ? `₹${order.totalAmount}` : "Custom Quote";
-  const subject = `[${shopName}] New 1-Day Order ${order.orderId} (${totalItems} items • ${priceTag})`;
+  const summaryParts: string[] = [];
+  if (totalItems > 0) summaryParts.push(`${totalItems} items`);
+  if (rxCount > 0) summaryParts.push(`${rxCount} Rx`);
+  const summaryTag = summaryParts.length > 0 ? summaryParts.join(" + ") : "Prescription";
+  const priceTag = order.totalAmount > 0 ? `₹${order.totalAmount}` : "Quote / Rx";
+  const subject = `[${shopName}] New 1-Day Order ${order.orderId} (${summaryTag} • ${priceTag})`;
   const html = formatOrderEmailHtml(order);
   const text = formatWhatsAppOrderMessage(order).replace(/\*/g, "");
+  const rawAttachments = extractEmailAttachments(order);
 
   // 1. Resend API
   if (cfg.resendApiKey && ownerEmail) {
@@ -446,6 +499,14 @@ export async function sendEmailNotification(order: OrderRecord): Promise<Channel
           subject,
           html,
           text,
+          ...(rawAttachments.length > 0
+            ? {
+                attachments: rawAttachments.map((att) => ({
+                  filename: att.filename,
+                  content: att.base64,
+                })),
+              }
+            : {}),
         }),
       });
 
@@ -501,6 +562,15 @@ export async function sendEmailNotification(order: OrderRecord): Promise<Channel
         subject,
         text,
         html,
+        ...(rawAttachments.length > 0
+          ? {
+              attachments: rawAttachments.map((att) => ({
+                filename: att.filename,
+                content: Buffer.from(att.base64, "base64"),
+                contentType: att.contentType,
+              })),
+            }
+          : {}),
       });
 
       return {

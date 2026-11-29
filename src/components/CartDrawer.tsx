@@ -18,6 +18,7 @@ import {
   AlertCircle,
   Loader2,
   LocateFixed,
+  FileImage,
 } from "lucide-react";
 import {
   CartItem,
@@ -26,38 +27,54 @@ import {
   GeoLocationData,
   OrderRecord,
   PaymentMethod,
+  PrescriptionAttachment,
 } from "@/types/medicine";
 import { LOCAL_DELIVERY_ZONES } from "@/data/medicines";
 import { detectBrowserLocation, DetectedLocationResult } from "@/lib/geolocation";
+import { PrescriptionUploader } from "./PrescriptionUploader";
 
 interface CartDrawerProps {
   isOpen: boolean;
   onClose: () => void;
+  initialStep?: "cart" | "checkout";
   cartItems: CartItem[];
   customMedicines: CustomMedicineItem[];
+  prescriptions: PrescriptionAttachment[];
+  prescriptionNote: string;
   selectedPincode: string;
   initialGeoLocation?: GeoLocationData | null;
   initialGeoSuggestion?: DetectedLocationResult["suggestion"];
   onUpdateQty: (id: string, delta: number) => void;
   onRemoveCustom: (index: number) => void;
+  onAddPrescriptions: (items: PrescriptionAttachment[]) => void;
+  onRemovePrescription: (id: string) => void;
+  onChangePrescriptionNote: (value: string) => void;
   onClearCart: () => void;
   onOpenCustomModal: () => void;
+  onOpenRxModal: () => void;
 }
 
 export function CartDrawer({
   isOpen,
   onClose,
+  initialStep = "cart",
   cartItems,
   customMedicines,
+  prescriptions,
+  prescriptionNote,
   selectedPincode,
   initialGeoLocation = null,
   initialGeoSuggestion = null,
   onUpdateQty,
   onRemoveCustom,
+  onAddPrescriptions,
+  onRemovePrescription,
+  onChangePrescriptionNote,
   onClearCart,
   onOpenCustomModal,
+  onOpenRxModal,
 }: CartDrawerProps) {
-  const [step, setStep] = useState<"cart" | "checkout" | "confirmed">("cart");
+  const [step, setStep] = useState<"cart" | "checkout" | "confirmed">(initialStep);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
@@ -79,10 +96,17 @@ export function CartDrawer({
     "Express 4-Hour Delivery (Today)"
   );
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash on Delivery");
-  const [prescriptionNote, setPrescriptionNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<OrderRecord | null>(null);
+  const prevOpenRef = React.useRef(false);
+
+  useEffect(() => {
+    if (isOpen && !prevOpenRef.current) {
+      setStep(initialStep);
+    }
+    prevOpenRef.current = isOpen;
+  }, [isOpen, initialStep]);
 
   const handleCloseDrawer = React.useCallback(() => {
     if (step === "confirmed") {
@@ -110,8 +134,10 @@ export function CartDrawer({
   );
   const totalCount =
     cartItems.reduce((sum, item) => sum + item.quantity, 0) +
-    customMedicines.reduce((sum, item) => sum + item.quantity, 0);
-  const hasOnlyCustomItems = cartItems.length === 0 && customMedicines.length > 0;
+    customMedicines.reduce((sum, item) => sum + item.quantity, 0) +
+    prescriptions.length;
+  const hasOnlyCustomItems =
+    cartItems.length === 0 && (customMedicines.length > 0 || prescriptions.length > 0);
   const deliveryFee = subtotal === 0 || subtotal >= 499 ? 0 : 40;
   const grandTotal = subtotal + deliveryFee;
   const hasRxItem = cartItems.some((item) => item.medicine.rxRequired);
@@ -170,6 +196,7 @@ export function CartDrawer({
           deliverySlot,
           paymentMethod,
           prescriptionNote: prescriptionNote.trim() || undefined,
+          prescriptions: prescriptions.length > 0 ? prescriptions : undefined,
           items: cartItems.map((c) => ({
             id: c.medicine.id,
             name: c.medicine.name,
@@ -256,19 +283,31 @@ export function CartDrawer({
                   </div>
                   <h3 className="text-base font-bold text-white">Your cart is empty</h3>
                   <p className="mt-1 max-w-xs text-sm text-slate-400">
-                    Search medicines from our catalog or request any unlisted medicine for 1-day
-                    local delivery.
+                    Search medicines from our catalog, upload your doctor&apos;s prescription, or
+                    request any unlisted medicine.
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenCustomModal();
-                    }}
-                    className="mt-5 inline-flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer"
-                  >
-                    <Plus className="h-4 w-4" /> Request Any Unlisted Medicine
-                  </button>
+                  <div className="mt-5 flex flex-col gap-2.5 w-full max-w-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenRxModal();
+                      }}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/15 px-4 py-2.5 text-sm font-semibold text-amber-200 hover:bg-amber-400/25 transition cursor-pointer"
+                    >
+                      <FileImage className="h-4 w-4" /> Upload Prescription (Rx)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenCustomModal();
+                      }}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer"
+                    >
+                      <Plus className="h-4 w-4" /> Request Any Unlisted Medicine
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -382,12 +421,25 @@ export function CartDrawer({
                     </div>
                   )}
 
+                  <div className="space-y-2 pt-1">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Doctor Prescription (Optional)
+                    </p>
+                    <PrescriptionUploader
+                      compact
+                      recommended={hasRxItem && prescriptions.length === 0}
+                      prescriptions={prescriptions}
+                      onAddPrescriptions={onAddPrescriptions}
+                      onRemovePrescription={onRemovePrescription}
+                    />
+                  </div>
+
                   <button
                     type="button"
                     onClick={onOpenCustomModal}
                     className="w-full rounded-xl border border-dashed border-emerald-400/35 bg-emerald-500/5 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/15 transition cursor-pointer"
                   >
-                    + Add another unlisted medicine or prescription item
+                    + Add another unlisted medicine
                   </button>
                 </div>
               )}
@@ -630,13 +682,26 @@ export function CartDrawer({
               </div>
 
               <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Upload Doctor Prescription (Optional)
+                </label>
+                <PrescriptionUploader
+                  compact
+                  recommended={hasRxItem && prescriptions.length === 0}
+                  prescriptions={prescriptions}
+                  onAddPrescriptions={onAddPrescriptions}
+                  onRemovePrescription={onRemovePrescription}
+                />
+              </div>
+
+              <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1">
                   Pharmacist / Prescription Note (Optional)
                 </label>
                 <input
                   type="text"
                   value={prescriptionNote}
-                  onChange={(e) => setPrescriptionNote(e.target.value)}
+                  onChange={(e) => onChangePrescriptionNote(e.target.value)}
                   placeholder="Call before arriving / Doctor Rx reference..."
                   className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
                 />
@@ -763,6 +828,19 @@ export function CartDrawer({
                       <span className="font-medium shrink-0">TBD</span>
                     </li>
                   ))}
+                  {confirmedOrder.prescriptions && confirmedOrder.prescriptions.length > 0 && (
+                    <li className="flex justify-between gap-2 text-amber-200 pt-1">
+                      <span className="truncate">
+                        Prescription Attached:{" "}
+                        <strong>
+                          {confirmedOrder.prescriptions.map((rx) => rx.fileName).join(", ")}
+                        </strong>
+                      </span>
+                      <span className="font-medium shrink-0">
+                        ({confirmedOrder.prescriptions.length} Rx)
+                      </span>
+                    </li>
+                  )}
                 </ul>
                 <div className="border-t border-white/10 pt-2 flex justify-between text-sm font-bold text-white">
                   <span>Total ({confirmedOrder.paymentMethod})</span>
@@ -850,7 +928,9 @@ export function CartDrawer({
                   ) : (
                     <>
                       {hasOnlyCustomItems
-                        ? "Place Custom Order"
+                        ? prescriptions.length > 0 && customMedicines.length === 0
+                          ? "Place Prescription Order"
+                          : "Place Custom Order"
                         : `Place Order (₹${grandTotal})`}{" "}
                       <ArrowRight className="h-4 w-4" />
                     </>

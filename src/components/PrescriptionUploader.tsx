@@ -1,0 +1,272 @@
+"use client";
+
+import React, { useRef, useState } from "react";
+import {
+  Camera,
+  FileText,
+  Upload,
+  Trash2,
+  Eye,
+  X,
+  Loader2,
+  AlertCircle,
+  ShieldCheck,
+} from "lucide-react";
+import { PrescriptionAttachment } from "@/types/medicine";
+import {
+  formatFileSize,
+  MAX_PRESCRIPTION_FILES,
+  processPrescriptionFiles,
+} from "@/lib/prescription-upload";
+
+interface PrescriptionUploaderProps {
+  prescriptions: PrescriptionAttachment[];
+  onAddPrescriptions: (items: PrescriptionAttachment[]) => void;
+  onRemovePrescription: (id: string) => void;
+  compact?: boolean;
+  recommended?: boolean;
+}
+
+export function PrescriptionUploader({
+  prescriptions,
+  onAddPrescriptions,
+  onRemovePrescription,
+  compact = false,
+  recommended = false,
+}: PrescriptionUploaderProps) {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const [processing, setProcessing] = useState(false);
+  const [uploadErrors, setUploadErrors] = useState<string[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
+  const [previewItem, setPreviewItem] = useState<PrescriptionAttachment | null>(null);
+
+  const handleFiles = async (files: FileList | File[] | null) => {
+    if (!files || files.length === 0) return;
+    setUploadErrors([]);
+    setProcessing(true);
+    try {
+      const { attachments, errors } = await processPrescriptionFiles(files, prescriptions.length);
+      if (attachments.length > 0) {
+        onAddPrescriptions(attachments);
+      }
+      if (errors.length > 0) {
+        setUploadErrors(errors);
+      }
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const slotsLeft = Math.max(0, MAX_PRESCRIPTION_FILES - prescriptions.length);
+
+  return (
+    <div className="space-y-2.5">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*,application/pdf"
+        multiple
+        onChange={(e) => {
+          handleFiles(e.target.files);
+          e.target.value = "";
+        }}
+        className="hidden"
+      />
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={(e) => {
+          handleFiles(e.target.files);
+          e.target.value = "";
+        }}
+        className="hidden"
+      />
+
+      {/* Upload Dropzone */}
+      {slotsLeft > 0 && (
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            handleFiles(e.dataTransfer.files);
+          }}
+          className={`rounded-2xl border border-dashed transition ${
+            isDragging
+              ? "border-emerald-400 bg-emerald-500/15"
+              : recommended
+              ? "border-amber-400/50 bg-amber-400/10"
+              : "border-emerald-400/35 bg-[#081210]"
+          } ${compact ? "p-3" : "p-4"}`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-white flex items-center gap-1.5">
+                <Upload className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                <span>
+                  {prescriptions.length > 0
+                    ? `Add More Prescription Pages (${slotsLeft} left)`
+                    : recommended
+                    ? "Attach Doctor Prescription (Recommended for Rx)"
+                    : "Upload Prescription Photo or PDF"}
+                </span>
+              </p>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                JPG, PNG, WebP or PDF (up to {MAX_PRESCRIPTION_FILES} files). Pharmacist verifies before dispatch.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={processing}
+                onClick={() => cameraInputRef.current?.click()}
+                className="sm:hidden inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/15 disabled:opacity-50 cursor-pointer"
+              >
+                <Camera className="h-3.5 w-3.5 text-emerald-300" /> Camera
+              </button>
+              <button
+                type="button"
+                disabled={processing}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 transition cursor-pointer"
+              >
+                {processing ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Processing...
+                  </>
+                ) : (
+                  <>
+                    <Upload className="h-3.5 w-3.5" /> Choose File
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {uploadErrors.length > 0 && (
+        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300 space-y-1">
+          {uploadErrors.map((msg, idx) => (
+            <p key={idx} className="flex items-start gap-1.5">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+              <span>{msg}</span>
+            </p>
+          ))}
+        </div>
+      )}
+
+      {/* Uploaded Prescription Previews */}
+      {prescriptions.length > 0 && (
+        <div className="space-y-2">
+          {prescriptions.map((rx) => {
+            const isPdf = rx.mimeType === "application/pdf";
+            return (
+              <div
+                key={rx.id}
+                className="flex items-center justify-between gap-2.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-2.5"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {isPdf ? (
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-amber-400/30 bg-amber-500/15 text-amber-300">
+                      <FileText className="h-5 w-5" />
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewItem(rx)}
+                      className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-black/40 cursor-pointer group relative"
+                      title="Preview prescription"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={rx.dataUrl}
+                        alt={rx.fileName}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  )}
+
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-white">{rx.fileName}</p>
+                    <p className="text-[11px] text-emerald-300 flex items-center gap-1">
+                      <ShieldCheck className="h-3 w-3 shrink-0" />
+                      <span>
+                        {isPdf ? "PDF" : "Rx Photo"} • {formatFileSize(rx.sizeBytes)}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  {!isPdf && (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewItem(rx)}
+                      className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
+                      aria-label={`Preview ${rx.fileName}`}
+                    >
+                      <Eye className="h-4 w-4" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onRemovePrescription(rx.id)}
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-rose-400 cursor-pointer"
+                    aria-label={`Remove ${rx.fileName}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Lightbox Image Preview */}
+      {previewItem && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4"
+          onClick={() => setPreviewItem(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Prescription image preview"
+        >
+          <div
+            className="relative max-h-[90vh] max-w-2xl w-full rounded-2xl border border-white/15 bg-[#0B1513] p-3 space-y-2.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2 px-1">
+              <p className="truncate text-xs font-bold text-white">{previewItem.fileName}</p>
+              <button
+                type="button"
+                onClick={() => setPreviewItem(null)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+                aria-label="Close preview"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="max-h-[75vh] overflow-auto rounded-xl bg-black/50 flex items-center justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewItem.dataUrl}
+                alt={previewItem.fileName}
+                className="max-h-[73vh] w-auto object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -20,6 +20,7 @@ import {
   Loader2,
   ExternalLink,
   X,
+  FileImage,
 } from "lucide-react";
 import {
   LOCAL_DELIVERY_ZONES,
@@ -32,11 +33,14 @@ import {
   GeoLocationData,
   Medicine,
   MedicineCategory,
+  PrescriptionAttachment,
 } from "@/types/medicine";
+import { MAX_PRESCRIPTION_FILES } from "@/lib/prescription-upload";
 import { detectBrowserLocation, DetectedLocationResult } from "@/lib/geolocation";
 import { MedgharLogo } from "./MedgharLogo";
 import { CartDrawer } from "./CartDrawer";
 import { CustomMedicineModal } from "./CustomMedicineModal";
+import { PrescriptionModal } from "./PrescriptionModal";
 
 interface MedicineStorefrontProps {
   initialMedicines?: Medicine[];
@@ -53,8 +57,12 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
   const [selectedPincode, setSelectedPincode] = useState(LOCAL_DELIVERY_ZONES[0].pincode);
   const [cart, setCart] = useState<Record<string, CartItem>>({});
   const [customMedicines, setCustomMedicines] = useState<CustomMedicineItem[]>([]);
+  const [prescriptions, setPrescriptions] = useState<PrescriptionAttachment[]>([]);
+  const [prescriptionNote, setPrescriptionNote] = useState("");
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
+  const [isRxModalOpen, setIsRxModalOpen] = useState(false);
+  const [preferredCartStep, setPreferredCartStep] = useState<"cart" | "checkout">("cart");
   const [geoLocation, setGeoLocation] = useState<GeoLocationData | null>(null);
   const [geoSuggestion, setGeoSuggestion] = useState<DetectedLocationResult["suggestion"]>(null);
   const [detectingGeo, setDetectingGeo] = useState(false);
@@ -153,15 +161,27 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
     setCustomMedicines((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const handleAddPrescriptions = (items: PrescriptionAttachment[]) => {
+    setPrescriptions((prev) => [...prev, ...items].slice(0, MAX_PRESCRIPTION_FILES));
+  };
+
+  const handleRemovePrescription = (id: string) => {
+    setPrescriptions((prev) => prev.filter((item) => item.id !== id));
+  };
+
   const handleClearCart = () => {
     setCart({});
     setCustomMedicines([]);
+    setPrescriptions([]);
+    setPrescriptionNote("");
+    setPreferredCartStep("cart");
   };
 
   const cartItems = Object.values(cart);
   const cartCount =
     cartItems.reduce((sum, item) => sum + item.quantity, 0) +
-    customMedicines.reduce((sum, item) => sum + item.quantity, 0);
+    customMedicines.reduce((sum, item) => sum + item.quantity, 0) +
+    prescriptions.length;
   const cartTotal = cartItems.reduce(
     (sum, item) => sum + item.medicine.price * item.quantity,
     0
@@ -220,11 +240,29 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
           </div>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsRxModalOpen(true)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 sm:px-3.5 py-2 text-xs font-semibold transition cursor-pointer shrink-0 ${
+                prescriptions.length > 0
+                  ? "border-amber-400/50 bg-amber-400/15 text-amber-200 hover:bg-amber-400/25"
+                  : "border-emerald-400/35 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400/60 hover:bg-emerald-500/20"
+              }`}
+            >
+              <FileImage className="h-3.5 w-3.5 text-emerald-300 shrink-0" />
+              <span className="sm:hidden">
+                {prescriptions.length > 0 ? `Rx (${prescriptions.length})` : "Add Rx"}
+              </span>
+              <span className="hidden sm:inline">
+                {prescriptions.length > 0 ? `Rx Attached (${prescriptions.length})` : "Upload Rx"}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => setIsCustomModalOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-400/50 hover:bg-emerald-500/10 transition cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-400/50 hover:bg-emerald-500/10 transition cursor-pointer"
             >
               <FilePlus2 className="h-3.5 w-3.5 text-emerald-400" />
               <span>Request Any Medicine</span>
@@ -232,7 +270,10 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
 
             <button
               type="button"
-              onClick={() => setIsCartOpen(true)}
+              onClick={() => {
+                setPreferredCartStep("cart");
+                setIsCartOpen(true);
+              }}
               className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-emerald-950/60 hover:from-emerald-400 hover:to-teal-500 transition cursor-pointer shrink-0"
             >
               <ShoppingCart className="h-4 w-4 shrink-0" />
@@ -294,14 +335,26 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                     </button>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setIsCustomModalOpen(true)}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/15 px-5 py-3.5 text-sm font-bold text-emerald-300 hover:bg-emerald-500/25 active:scale-[0.98] transition cursor-pointer shrink-0"
-                >
-                  <FilePlus2 className="h-4 w-4" />
-                  Add Unlisted Medicine
-                </button>
+                <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsRxModalOpen(true)}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-400/40 bg-amber-400/15 px-4 py-3.5 text-sm font-bold text-amber-200 hover:bg-amber-400/25 active:scale-[0.98] transition cursor-pointer shrink-0"
+                  >
+                    <FileImage className="h-4 w-4" />
+                    {prescriptions.length > 0
+                      ? `Rx (${prescriptions.length})`
+                      : "Upload Prescription"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsCustomModalOpen(true)}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3.5 text-sm font-bold text-emerald-300 hover:bg-emerald-500/25 active:scale-[0.98] transition cursor-pointer shrink-0"
+                  >
+                    <FilePlus2 className="h-4 w-4" />
+                    Add Unlisted Medicine
+                  </button>
+                </div>
               </div>
 
               {/* Instant Live Search Results Right In Front of User */}
@@ -775,13 +828,22 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
               receives the full medicine list &amp; delivery address directly on WhatsApp and Email.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsCustomModalOpen(true)}
-            className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-sm hover:bg-emerald-300 transition cursor-pointer"
-          >
-            <FilePlus2 className="h-4 w-4" /> Request Custom Medicine
-          </button>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsRxModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300/50 bg-amber-400/20 px-5 py-3 text-sm font-bold text-amber-200 hover:bg-amber-400/30 transition cursor-pointer"
+            >
+              <FileImage className="h-4 w-4" /> Upload Prescription
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsCustomModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-sm hover:bg-emerald-300 transition cursor-pointer"
+            >
+              <FilePlus2 className="h-4 w-4" /> Request Custom Medicine
+            </button>
+          </div>
         </section>
       </main>
 
@@ -828,15 +890,22 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
         key={`${selectedPincode}-${geoLocation ? `${geoLocation.lat},${geoLocation.lng}` : "manual"}`}
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
+        initialStep={preferredCartStep}
         cartItems={cartItems}
         customMedicines={customMedicines}
+        prescriptions={prescriptions}
+        prescriptionNote={prescriptionNote}
         selectedPincode={selectedPincode}
         initialGeoLocation={geoLocation}
         initialGeoSuggestion={geoSuggestion}
         onUpdateQty={handleUpdateQty}
         onRemoveCustom={handleRemoveCustomMedicine}
+        onAddPrescriptions={handleAddPrescriptions}
+        onRemovePrescription={handleRemovePrescription}
+        onChangePrescriptionNote={setPrescriptionNote}
         onClearCart={handleClearCart}
         onOpenCustomModal={() => setIsCustomModalOpen(true)}
+        onOpenRxModal={() => setIsRxModalOpen(true)}
       />
 
       {isCustomModalOpen && (
@@ -845,6 +914,24 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
           initialName={instantSearchMatches.length === 0 ? searchQuery : ""}
           onClose={() => setIsCustomModalOpen(false)}
           onAddCustomMedicine={handleAddCustomMedicine}
+        />
+      )}
+
+      {isRxModalOpen && (
+        <PrescriptionModal
+          isOpen={isRxModalOpen}
+          onClose={() => setIsRxModalOpen(false)}
+          prescriptions={prescriptions}
+          prescriptionNote={prescriptionNote}
+          onChangeNote={setPrescriptionNote}
+          onAddPrescriptions={handleAddPrescriptions}
+          onRemovePrescription={handleRemovePrescription}
+          onProceedToCheckout={() => {
+            setPreferredCartStep(
+              cartItems.length === 0 && customMedicines.length === 0 ? "checkout" : "cart"
+            );
+            setIsCartOpen(true);
+          }}
         />
       )}
     </div>

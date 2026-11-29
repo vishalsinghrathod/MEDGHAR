@@ -10,6 +10,9 @@ import {
   Database,
   Download,
   ExternalLink,
+  Eye,
+  FileImage,
+  FileText,
   IndianRupee,
   Lock,
   LogOut,
@@ -31,7 +34,7 @@ import {
 import { MedgharLogo } from "@/components/MedgharLogo";
 import { NotificationSettingsPanel } from "@/components/NotificationSettingsPanel";
 import { BulkMedicineManager } from "@/components/BulkMedicineManager";
-import { DeliverySlot, OrderRecord } from "@/types/medicine";
+import { DeliverySlot, OrderRecord, PrescriptionAttachment } from "@/types/medicine";
 
 const STATUS_OPTIONS: OrderRecord["status"][] = [
   "Confirmed — Preparing 1-Day Dispatch",
@@ -77,6 +80,10 @@ export default function AdminPanelPage() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [expandedSlipId, setExpandedSlipId] = useState<string | null>(null);
+  const [previewRx, setPreviewRx] = useState<{
+    orderId: string;
+    attachment: PrescriptionAttachment;
+  } | null>(null);
 
   const fetchOrders = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -257,6 +264,7 @@ export default function AdminPanelPage() {
       const medText = [
         ...order.items.map((i) => `${i.name} ${i.brand}`),
         ...(order.customMedicines || []).map((c) => c.name),
+        ...(order.prescriptions || []).map((rx) => `rx prescription ${rx.fileName}`),
       ]
         .join(" ")
         .toLowerCase();
@@ -294,6 +302,7 @@ export default function AdminPanelPage() {
       "Payment Method",
       "WhatsApp Alert Status",
       "Email Alert Status",
+      "Prescriptions Count",
       "Note",
     ];
 
@@ -323,6 +332,7 @@ export default function AdminPanelPage() {
         order.paymentMethod,
         order.notifications.whatsapp.status,
         order.notifications.email.status,
+        order.prescriptions?.length || 0,
         order.prescriptionNote || "",
       ]
         .map(escapeCsvCell)
@@ -751,8 +761,14 @@ export default function AdminPanelPage() {
                               {order.paymentMethod}
                             </span>
                             <span className="rounded-full bg-amber-400/15 border border-amber-400/30 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 tabular-nums">
-                              {order.totalAmount > 0 ? `₹${order.totalAmount}` : "Custom Quote"}
+                              {order.totalAmount > 0 ? `₹${order.totalAmount}` : "Custom / Rx Quote"}
                             </span>
+                            {order.prescriptions && order.prescriptions.length > 0 && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/20 border border-sky-400/35 px-2.5 py-0.5 text-[11px] font-bold text-sky-200">
+                                <FileImage className="h-3 w-3" />
+                                {order.prescriptions.length} Rx Attached
+                              </span>
+                            )}
                           </div>
                           <p className="text-xs text-slate-400 mt-1">
                             Received:{" "}
@@ -854,6 +870,84 @@ export default function AdminPanelPage() {
                                     {c.note ? ` (${c.note})` : ""}
                                   </div>
                                 ))}
+                              </div>
+                            )}
+
+                            {order.prescriptions && order.prescriptions.length > 0 && (
+                              <div className="border-t border-white/10 pt-2 space-y-2">
+                                <p className="text-[11px] font-bold text-sky-300">
+                                  Uploaded Prescriptions ({order.prescriptions.length}):
+                                </p>
+                                <div className="space-y-1.5">
+                                  {order.prescriptions.map((rx) => {
+                                    const isPdf = rx.mimeType === "application/pdf";
+                                    return (
+                                      <div
+                                        key={rx.id}
+                                        className="flex items-center justify-between gap-2 rounded-lg border border-sky-400/25 bg-sky-500/10 p-2"
+                                      >
+                                        <div className="flex items-center gap-2 min-w-0">
+                                          {isPdf ? (
+                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-amber-500/20 text-amber-300">
+                                              <FileText className="h-4 w-4" />
+                                            </div>
+                                          ) : (
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                setPreviewRx({
+                                                  orderId: order.orderId,
+                                                  attachment: rx,
+                                                })
+                                              }
+                                              className="h-9 w-9 shrink-0 overflow-hidden rounded-md border border-white/15 bg-black/40 cursor-pointer"
+                                              title="Click to enlarge prescription"
+                                            >
+                                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                                              <img
+                                                src={rx.dataUrl}
+                                                alt={rx.fileName}
+                                                className="h-full w-full object-cover"
+                                              />
+                                            </button>
+                                          )}
+                                          <div className="min-w-0">
+                                            <p className="truncate text-[11px] font-bold text-white">
+                                              {rx.fileName}
+                                            </p>
+                                            <p className="text-[10px] text-slate-400">
+                                              {Math.max(1, Math.round(rx.sizeBytes / 1024))} KB
+                                            </p>
+                                          </div>
+                                        </div>
+
+                                        <div className="flex items-center gap-1 shrink-0">
+                                          {!isPdf && (
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                setPreviewRx({
+                                                  orderId: order.orderId,
+                                                  attachment: rx,
+                                                })
+                                              }
+                                              className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/10 px-2 py-1 text-[10px] font-bold text-white hover:bg-white/20 cursor-pointer"
+                                            >
+                                              <Eye className="h-3 w-3" /> View
+                                            </button>
+                                          )}
+                                          <a
+                                            href={rx.dataUrl}
+                                            download={rx.fileName}
+                                            className="inline-flex items-center gap-1 rounded-md bg-sky-500 px-2 py-1 text-[10px] font-bold text-slate-950 hover:bg-sky-400"
+                                          >
+                                            <Download className="h-3 w-3" /> Save
+                                          </a>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
                               </div>
                             )}
 
@@ -1049,6 +1143,55 @@ export default function AdminPanelPage() {
           </>
         )}
       </main>
+
+      {previewRx && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
+          onClick={() => setPreviewRx(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Admin prescription viewer"
+        >
+          <div
+            className="w-full max-w-3xl rounded-2xl border border-white/15 bg-[#0B1513] p-4 space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-sky-300">Order {previewRx.orderId}</p>
+                <p className="truncate text-sm font-extrabold text-white">
+                  {previewRx.attachment.fileName}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href={previewRx.attachment.dataUrl}
+                  download={previewRx.attachment.fileName}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-400"
+                >
+                  <Download className="h-3.5 w-3.5" /> Download Rx
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewRx(null)}
+                  className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+                  aria-label="Close prescription preview"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+            <div className="max-h-[78vh] overflow-auto rounded-xl bg-black/60 flex items-center justify-center p-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewRx.attachment.dataUrl}
+                alt={previewRx.attachment.fileName}
+                className="max-h-[74vh] w-auto object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
