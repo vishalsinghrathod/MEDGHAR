@@ -203,20 +203,20 @@ export function CartDrawer({
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-slate-950/50 backdrop-blur-xs"
+      className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-xs"
       onClick={handleCloseDrawer}
       role="dialog"
       aria-modal="true"
       aria-label="Medicine cart and checkout"
     >
       <div
-        className="animate-slide-in-right flex h-[100dvh] max-h-[100dvh] w-full sm:max-w-lg flex-col bg-white shadow-2xl border-l border-teal-950/10 overflow-hidden"
+        className="animate-slide-in-right flex h-[100dvh] max-h-[100dvh] w-full sm:max-w-lg flex-col bg-[#0B1513] text-slate-100 shadow-2xl border-l border-white/10 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 sm:px-5 py-4 bg-gradient-to-r from-white to-emerald-50/40">
+        <div className="flex items-center justify-between border-b border-white/10 px-4 sm:px-5 py-4 bg-gradient-to-r from-[#0D1C18] to-[#0B1513]">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200/70 text-[#0B6E58]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
               {step === "confirmed" ? (
                 <CheckCircle2 className="h-5 w-5" />
               ) : (
@@ -224,12 +224,12 @@ export function CartDrawer({
               )}
             </div>
             <div className="min-w-0">
-              <h2 className="text-base font-bold text-slate-900 truncate">
+              <h2 className="text-base font-bold text-white truncate">
                 {step === "cart" && `Your Medicine Cart (${totalCount})`}
                 {step === "checkout" && "1-Day Local Delivery Details"}
                 {step === "confirmed" && "Order Confirmed"}
               </h2>
-              <p className="text-xs text-slate-500 truncate">
+              <p className="text-xs text-slate-400 truncate">
                 {step === "confirmed"
                   ? "WhatsApp & Email notification triggered for shop owner"
                   : "Free 1-day local delivery on orders ₹499+"}
@@ -239,7 +239,7 @@ export function CartDrawer({
           <button
             type="button"
             onClick={handleCloseDrawer}
-            className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+            className="rounded-xl p-2 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
             aria-label="Close cart"
           >
             <X className="h-5 w-5" />
@@ -252,11 +252,11 @@ export function CartDrawer({
             <>
               {totalCount === 0 ? (
                 <div className="flex flex-col items-center justify-center py-14 text-center px-4">
-                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-200/70 text-[#0B6E58]">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-400/25 text-emerald-300">
                     <ShoppingBag className="h-8 w-8" />
                   </div>
-                  <h3 className="text-base font-bold text-slate-900">Your cart is empty</h3>
-                  <p className="mt-1 max-w-xs text-sm text-slate-500">
+                  <h3 className="text-base font-bold text-white">Your cart is empty</h3>
+                  <p className="mt-1 max-w-xs text-sm text-slate-400">
                     Search medicines from our catalog or request any unlisted medicine for 1-day
                     local delivery.
                   </p>
@@ -266,7 +266,7 @@ export function CartDrawer({
                       onClose();
                       onOpenCustomModal();
                     }}
-                    className="mt-5 inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-[#0B6E58] hover:bg-emerald-100 transition cursor-pointer"
+                    className="mt-5 inline-flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer"
                   >
                     <Plus className="h-4 w-4" /> Request Any Unlisted Medicine
                   </button>
@@ -274,8 +274,8 @@ export function CartDrawer({
               ) : (
                 <div className="space-y-4">
                   {/* Delivery promise bar */}
-                  <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200/70 px-3.5 py-2.5 text-xs font-medium text-emerald-950">
-                    <Truck className="h-4 w-4 shrink-0 text-[#0B6E58]" />
+                  <div className="flex items-center gap-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 text-xs font-medium text-emerald-200">
+                    <Truck className="h-4 w-4 shrink-0 text-emerald-400" />
                     {subtotal >= 499 || hasOnlyCustomItems ? (
                       <span>
                         {hasOnlyCustomItems
@@ -284,8 +284,8 @@ export function CartDrawer({
                       </span>
                     ) : (
                       <span>
-                        Add <strong className="tabular-nums">₹{499 - subtotal}</strong> more for
-                        FREE 1-day delivery (₹25 standard local fee).
+                        Add <strong className="tabular-nums text-white">₹{499 - subtotal}</strong>{" "}
+                        more for FREE 1-day delivery (₹25 standard local fee).
                       </span>
                     )}
                   </div>
@@ -295,23 +295,23 @@ export function CartDrawer({
                     {cartItems.map(({ medicine, quantity }) => (
                       <div
                         key={medicine.id}
-                        className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200/90 p-3.5 bg-white shadow-2xs"
+                        className="flex items-start justify-between gap-3 rounded-2xl border border-white/10 p-3.5 bg-[#101F1C]"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <p className="truncate text-sm font-bold text-slate-900">
+                            <p className="truncate text-sm font-bold text-white">
                               {medicine.name}
                             </p>
                             {medicine.rxRequired && (
-                              <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                              <span className="shrink-0 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
                                 Rx
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-500 mt-0.5 truncate">
+                          <p className="text-xs text-slate-400 mt-0.5 truncate">
                             {medicine.brand} • {medicine.packSize}
                           </p>
-                          <p className="mt-1.5 text-sm font-bold text-slate-900 tabular-nums">
+                          <p className="mt-1.5 text-sm font-bold text-white tabular-nums">
                             ₹{medicine.price * quantity}{" "}
                             <span className="text-xs font-normal text-slate-400">
                               (₹{medicine.price} each)
@@ -319,26 +319,26 @@ export function CartDrawer({
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 shrink-0">
+                        <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#081210] p-1 shrink-0">
                           <button
                             type="button"
                             onClick={() => onUpdateQty(medicine.id, -1)}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:shadow-xs cursor-pointer"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 cursor-pointer"
                             aria-label="Decrease quantity"
                           >
                             {quantity === 1 ? (
-                              <Trash2 className="h-3.5 w-3.5 text-rose-500" />
+                              <Trash2 className="h-3.5 w-3.5 text-rose-400" />
                             ) : (
                               <Minus className="h-3.5 w-3.5" />
                             )}
                           </button>
-                          <span className="w-6 text-center text-xs font-bold text-slate-900 tabular-nums">
+                          <span className="w-6 text-center text-xs font-bold text-white tabular-nums">
                             {quantity}
                           </span>
                           <button
                             type="button"
                             onClick={() => onUpdateQty(medicine.id, 1)}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:shadow-xs cursor-pointer"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 cursor-pointer"
                             aria-label="Increase quantity"
                           >
                             <Plus className="h-3.5 w-3.5" />
@@ -351,29 +351,29 @@ export function CartDrawer({
                   {/* Custom Medicine Requests */}
                   {customMedicines.length > 0 && (
                     <div className="space-y-2 pt-1">
-                      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
                         Custom Requested Medicines
                       </p>
                       {customMedicines.map((item, idx) => (
                         <div
                           key={`${item.name}-${idx}`}
-                          className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-2.5"
+                          className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-2.5"
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-slate-900 truncate">
+                            <p className="text-sm font-semibold text-white truncate">
                               {item.name} × {item.quantity}
                             </p>
                             {item.note && (
-                              <p className="text-xs text-slate-500 truncate">Note: {item.note}</p>
+                              <p className="text-xs text-slate-400 truncate">Note: {item.note}</p>
                             )}
-                            <p className="text-[11px] font-medium text-[#0B6E58]">
+                            <p className="text-[11px] font-medium text-emerald-300">
                               Price confirmed by pharmacist on WhatsApp
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => onRemoveCustom(idx)}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-white hover:text-rose-600 cursor-pointer shrink-0"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-rose-400 cursor-pointer shrink-0"
                             aria-label="Remove custom medicine"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -386,7 +386,7 @@ export function CartDrawer({
                   <button
                     type="button"
                     onClick={onOpenCustomModal}
-                    className="w-full rounded-xl border border-dashed border-emerald-300 bg-emerald-50/40 py-2.5 text-xs font-semibold text-[#0B6E58] hover:bg-emerald-50 transition cursor-pointer"
+                    className="w-full rounded-xl border border-dashed border-emerald-400/35 bg-emerald-500/5 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/15 transition cursor-pointer"
                   >
                     + Add another unlisted medicine or prescription item
                   </button>
@@ -398,14 +398,14 @@ export function CartDrawer({
           {step === "checkout" && (
             <form id="medghar-checkout-form" onSubmit={handlePlaceOrder} className="space-y-4">
               {error && (
-                <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{error}</span>
                 </div>
               )}
 
               {hasRxItem && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200">
                   Your cart contains <strong>Rx (Prescription)</strong> medicines. Our local
                   pharmacist may verify your doctor&apos;s prescription on WhatsApp before dispatch.
                 </div>
@@ -413,7 +413,7 @@ export function CartDrawer({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
                     Full Name *
                   </label>
                   <input
@@ -422,11 +422,11 @@ export function CartDrawer({
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="e.g. Rahul Sharma"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3 py-2.5 text-sm focus:border-[#0B6E58] focus:bg-white focus:outline-none focus:ring-3 focus:ring-emerald-500/15"
+                    className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
                     Mobile / WhatsApp Number *
                   </label>
                   <input
@@ -435,13 +435,13 @@ export function CartDrawer({
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="10-digit mobile number"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3 py-2.5 text-sm focus:border-[#0B6E58] focus:bg-white focus:outline-none focus:ring-3 focus:ring-emerald-500/15"
+                    className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
                   Email (For Order Receipt Copy)
                 </label>
                 <input
@@ -449,17 +449,17 @@ export function CartDrawer({
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
                   placeholder="name@example.com (optional)"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3 py-2.5 text-sm focus:border-[#0B6E58] focus:bg-white focus:outline-none focus:ring-3 focus:ring-emerald-500/15"
+                  className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
                 />
               </div>
 
               <div>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 mb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 mb-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-900">
+                    <p className="text-xs font-bold text-white">
                       Current GPS Location (Optional)
                     </p>
-                    <p className="text-[11px] text-slate-600">
+                    <p className="text-[11px] text-slate-300">
                       Attach live GPS pin or type your delivery address below.
                     </p>
                   </div>
@@ -467,7 +467,7 @@ export function CartDrawer({
                     type="button"
                     onClick={handleDetectLocation}
                     disabled={detectingLocation}
-                    className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0B6E58] to-[#065F46] px-3.5 py-2 text-xs font-bold text-white hover:from-[#085846] hover:to-[#064E3B] disabled:opacity-60 transition cursor-pointer"
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60 transition cursor-pointer"
                   >
                     {detectingLocation ? (
                       <>
@@ -482,24 +482,24 @@ export function CartDrawer({
                 </div>
 
                 {locationMessage && (
-                  <p className="mb-2 text-xs font-medium text-[#0B6E58]">{locationMessage}</p>
+                  <p className="mb-2 text-xs font-medium text-emerald-300">{locationMessage}</p>
                 )}
 
                 {locationError && (
-                  <p className="mb-2 text-xs text-rose-600">{locationError}</p>
+                  <p className="mb-2 text-xs text-rose-400">{locationError}</p>
                 )}
 
                 {geoLocation && (
-                  <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs">
+                  <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-emerald-400/30 bg-[#101F1C] px-3 py-2 text-xs">
                     <div className="min-w-0">
-                      <p className="font-semibold text-emerald-900 truncate tabular-nums">
+                      <p className="font-semibold text-emerald-300 truncate tabular-nums">
                         GPS Pin Attached ({geoLocation.lat.toFixed(5)}, {geoLocation.lng.toFixed(5)})
                       </p>
                       <a
                         href={geoLocation.googleMapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0B6E58] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:underline"
                       >
                         Verify on Google Maps <ExternalLink className="h-3 w-3" />
                       </a>
@@ -510,7 +510,7 @@ export function CartDrawer({
                         setGeoLocation(null);
                         setLocationMessage(null);
                       }}
-                      className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 cursor-pointer shrink-0"
+                      className="text-[11px] font-semibold text-slate-400 hover:text-rose-400 cursor-pointer shrink-0"
                     >
                       Remove
                     </button>
@@ -520,7 +520,7 @@ export function CartDrawer({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
                     Siliguri Area / Para *
                   </label>
                   <input
@@ -529,11 +529,11 @@ export function CartDrawer({
                     value={locality}
                     onChange={(e) => setLocality(e.target.value)}
                     placeholder="e.g. Sevoke Road, Hakim Para, Pradhan Nagar"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3 py-2.5 text-sm focus:border-[#0B6E58] focus:bg-white focus:outline-none focus:ring-3 focus:ring-emerald-500/15"
+                    className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
                     Pincode *
                   </label>
                   <input
@@ -542,13 +542,13 @@ export function CartDrawer({
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
                     placeholder="734001"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3 py-2.5 text-sm focus:border-[#0B6E58] focus:bg-white focus:outline-none focus:ring-3 focus:ring-emerald-500/15"
+                    className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
                   Complete House / Flat / Street Address *
                 </label>
                 <textarea
@@ -557,12 +557,12 @@ export function CartDrawer({
                   value={addressLine}
                   onChange={(e) => setAddressLine(e.target.value)}
                   placeholder="House No., Ward / Lane, Floor..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3 py-2 text-sm focus:border-[#0B6E58] focus:bg-white focus:outline-none focus:ring-3 focus:ring-emerald-500/15"
+                  className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
                   Landmark (Optional)
                 </label>
                 <input
@@ -570,12 +570,12 @@ export function CartDrawer({
                   value={landmark}
                   onChange={(e) => setLandmark(e.target.value)}
                   placeholder="Near Vega Circle, City Centre, Bidhan Market..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3 py-2.5 text-sm focus:border-[#0B6E58] focus:bg-white focus:outline-none focus:ring-3 focus:ring-emerald-500/15"
+                  className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                   1-Day Delivery Window
                 </label>
                 <div className="space-y-2">
@@ -590,8 +590,8 @@ export function CartDrawer({
                       key={slot}
                       className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer transition ${
                         deliverySlot === slot
-                          ? "border-[#0B6E58] bg-emerald-50/80 text-emerald-950"
-                          : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                          ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-200"
+                          : "border-white/10 bg-[#07100E] text-slate-300 hover:bg-white/5"
                       }`}
                     >
                       <input
@@ -599,9 +599,9 @@ export function CartDrawer({
                         name="deliverySlot"
                         checked={deliverySlot === slot}
                         onChange={() => setDeliverySlot(slot)}
-                        className="accent-[#0B6E58]"
+                        className="accent-emerald-400"
                       />
-                      <Clock className="h-3.5 w-3.5 shrink-0 text-[#0B6E58]" />
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                       <span>{slot}</span>
                     </label>
                   ))}
@@ -609,7 +609,7 @@ export function CartDrawer({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                   Payment Method
                 </label>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -620,8 +620,8 @@ export function CartDrawer({
                       onClick={() => setPaymentMethod(method)}
                       className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition cursor-pointer ${
                         paymentMethod === method
-                          ? "border-[#0B6E58] bg-emerald-50 text-[#0B6E58]"
-                          : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                          ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-300"
+                          : "border-white/10 bg-[#07100E] text-slate-300 hover:bg-white/5"
                       }`}
                     >
                       {method}
@@ -631,7 +631,7 @@ export function CartDrawer({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
                   Pharmacist / Prescription Note (Optional)
                 </label>
                 <input
@@ -639,7 +639,7 @@ export function CartDrawer({
                   value={prescriptionNote}
                   onChange={(e) => setPrescriptionNote(e.target.value)}
                   placeholder="Call before arriving / Doctor Rx reference..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/40 px-3 py-2.5 text-sm focus:border-[#0B6E58] focus:bg-white focus:outline-none focus:ring-3 focus:ring-emerald-500/15"
+                  className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
                 />
               </div>
             </form>
@@ -647,41 +647,41 @@ export function CartDrawer({
 
           {step === "confirmed" && confirmedOrder && (
             <div className="animate-fade-up space-y-4">
-              <div className="rounded-2xl bg-gradient-to-b from-emerald-50 to-white border border-emerald-200 p-4 text-center">
-                <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#0B6E58] to-[#064E3B] text-white">
+              <div className="rounded-2xl bg-gradient-to-b from-emerald-500/15 to-[#101F1C] border border-emerald-400/30 p-4 text-center">
+                <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 text-slate-950">
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#0B6E58]">
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
                   1-Day Delivery Confirmed
                 </p>
-                <h3 className="mt-0.5 text-lg font-extrabold text-slate-900">
+                <h3 className="mt-0.5 text-lg font-extrabold text-white">
                   Order #{confirmedOrder.orderId}
                 </h3>
-                <p className="mt-1 text-xs text-slate-600">
-                  Slot: <strong>{confirmedOrder.deliverySlot}</strong>
+                <p className="mt-1 text-xs text-slate-300">
+                  Slot: <strong className="text-white">{confirmedOrder.deliverySlot}</strong>
                 </p>
               </div>
 
               {/* Notification Status Cards */}
               <div className="space-y-2.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Shop Owner Notification Dispatch
                 </p>
 
                 {/* WhatsApp Notification Status */}
-                <div className="rounded-xl border border-slate-200 p-3.5 bg-white space-y-2">
+                <div className="rounded-xl border border-white/10 p-3.5 bg-[#101F1C] space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                      <MessageCircle className="h-4 w-4 text-emerald-600" />
+                    <div className="flex items-center gap-2 text-sm font-bold text-white">
+                      <MessageCircle className="h-4 w-4 text-emerald-400" />
                       WhatsApp Alert
                     </div>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                         confirmedOrder.notifications.whatsapp.status === "sent"
-                          ? "bg-emerald-100 text-emerald-800"
+                          ? "bg-emerald-500/20 text-emerald-300"
                           : confirmedOrder.notifications.whatsapp.status === "preview_ready"
-                          ? "bg-sky-100 text-sky-800"
-                          : "bg-rose-100 text-rose-700"
+                          ? "bg-sky-500/20 text-sky-300"
+                          : "bg-rose-500/20 text-rose-300"
                       }`}
                     >
                       {confirmedOrder.notifications.whatsapp.status === "sent"
@@ -691,7 +691,7 @@ export function CartDrawer({
                         : "Retry via Link"}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-300">
                     {confirmedOrder.notifications.whatsapp.detail}
                   </p>
                   {confirmedOrder.notifications.whatsapp.whatsappUrl && (
@@ -699,7 +699,7 @@ export function CartDrawer({
                       href={confirmedOrder.notifications.whatsapp.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-2 text-xs font-bold text-white hover:bg-[#1fb857] transition text-center"
+                      className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-2 text-xs font-bold text-slate-950 hover:bg-[#1fb857] transition text-center"
                     >
                       <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                       <span>Send / View Medicine List on WhatsApp</span>
@@ -709,55 +709,55 @@ export function CartDrawer({
                 </div>
 
                 {/* Email Notification Status */}
-                <div className="rounded-xl border border-slate-200 p-3.5 bg-white space-y-1.5">
+                <div className="rounded-xl border border-white/10 p-3.5 bg-[#101F1C] space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                      <Mail className="h-4 w-4 text-[#0B6E58]" />
+                    <div className="flex items-center gap-2 text-sm font-bold text-white">
+                      <Mail className="h-4 w-4 text-emerald-400" />
                       Email Alert
                     </div>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                         confirmedOrder.notifications.email.status === "sent"
-                          ? "bg-emerald-100 text-emerald-800"
+                          ? "bg-emerald-500/20 text-emerald-300"
                           : confirmedOrder.notifications.email.status === "preview_ready"
-                          ? "bg-sky-100 text-sky-800"
-                          : "bg-rose-100 text-rose-700"
+                          ? "bg-sky-500/20 text-sky-300"
+                          : "bg-rose-500/20 text-rose-300"
                       }`}
                     >
                       {confirmedOrder.notifications.email.status === "sent"
                         ? "Email Sent"
                         : confirmedOrder.notifications.email.status === "preview_ready"
-                        ? "Logged in Owner Desk"
+                        ? "Logged in Admin"
                         : "Check SMTP Config"}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-300">
                     {confirmedOrder.notifications.email.detail}
                   </p>
-                  <p className="text-[11px] text-slate-500 break-all">
+                  <p className="text-[11px] text-slate-400 break-all">
                     Recipient: {confirmedOrder.notifications.email.recipient}
                   </p>
                 </div>
               </div>
 
               {/* Ordered Medicine Summary */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="rounded-xl border border-white/10 bg-[#081210] p-3.5 space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Ordered Medicine List
                 </p>
-                <ul className="space-y-1.5 text-xs text-slate-800">
+                <ul className="space-y-1.5 text-xs text-slate-200">
                   {confirmedOrder.items.map((item) => (
                     <li key={item.id} className="flex justify-between gap-2">
                       <span>
                         {item.name} × <strong>{item.quantity}</strong>
                       </span>
-                      <span className="font-semibold tabular-nums shrink-0">
+                      <span className="font-semibold tabular-nums shrink-0 text-white">
                         ₹{item.price * item.quantity}
                       </span>
                     </li>
                   ))}
                   {confirmedOrder.customMedicines?.map((c, idx) => (
-                    <li key={idx} className="flex justify-between gap-2 text-emerald-900">
+                    <li key={idx} className="flex justify-between gap-2 text-emerald-300">
                       <span>
                         {c.name} × <strong>{c.quantity}</strong> (Requested)
                       </span>
@@ -765,14 +765,14 @@ export function CartDrawer({
                     </li>
                   ))}
                 </ul>
-                <div className="border-t border-slate-200 pt-2 flex justify-between text-sm font-bold text-slate-900">
+                <div className="border-t border-white/10 pt-2 flex justify-between text-sm font-bold text-white">
                   <span>Total ({confirmedOrder.paymentMethod})</span>
-                  <span className="tabular-nums">
+                  <span className="tabular-nums text-emerald-400">
                     {confirmedOrder.totalAmount > 0 ? `₹${confirmedOrder.totalAmount}` : "TBD"}
                   </span>
                 </div>
-                <div className="flex items-start gap-1.5 text-[11px] text-slate-600 pt-1">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#0B6E58]" />
+                <div className="flex items-start gap-1.5 text-[11px] text-slate-300 pt-1">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-emerald-400" />
                   <div>
                     <span>
                       {confirmedOrder.addressLine}, {confirmedOrder.locality} (
@@ -784,7 +784,7 @@ export function CartDrawer({
                           href={confirmedOrder.location.googleMapsUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-bold text-[#0B6E58] hover:underline"
+                          className="inline-flex items-center gap-1 font-bold text-emerald-300 hover:underline"
                         >
                           GPS Delivery Pin Attached <ExternalLink className="h-3 w-3" />
                         </a>
@@ -799,23 +799,23 @@ export function CartDrawer({
 
         {/* Drawer Footer */}
         {step !== "confirmed" && totalCount > 0 && (
-          <div className="border-t border-slate-100 bg-slate-50/90 px-4 sm:px-5 py-4 space-y-3">
-            <div className="space-y-1 text-xs text-slate-600">
+          <div className="border-t border-white/10 bg-[#081210] px-4 sm:px-5 py-4 space-y-3">
+            <div className="space-y-1 text-xs text-slate-300">
               <div className="flex justify-between">
                 <span>Medicines Subtotal</span>
-                <span className="font-semibold text-slate-900 tabular-nums">
+                <span className="font-semibold text-white tabular-nums">
                   {hasOnlyCustomItems ? "Confirmed by Pharmacist" : `₹${subtotal}`}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>1-Day Local Delivery</span>
-                <span className="font-semibold text-[#0B6E58] tabular-nums">
+                <span className="font-semibold text-emerald-400 tabular-nums">
                   {deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}
                 </span>
               </div>
-              <div className="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
+              <div className="flex justify-between text-sm font-extrabold text-white pt-1 border-t border-white/10">
                 <span>Total Payable</span>
-                <span className="tabular-nums">
+                <span className="tabular-nums text-emerald-400">
                   {hasOnlyCustomItems ? "TBD" : `₹${grandTotal}`}
                 </span>
               </div>
@@ -825,7 +825,7 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={() => setStep("checkout")}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0B6E58] to-[#065F46] py-3 text-sm font-bold text-white shadow-sm hover:from-[#085846] hover:to-[#064E3B] transition cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-3 text-sm font-bold text-slate-950 shadow-sm hover:from-emerald-400 hover:to-teal-500 transition cursor-pointer"
               >
                 Proceed to 1-Day Checkout <ArrowRight className="h-4 w-4" />
               </button>
@@ -834,7 +834,7 @@ export function CartDrawer({
                 <button
                   type="button"
                   onClick={() => setStep("cart")}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
                 >
                   Back
                 </button>
@@ -842,7 +842,7 @@ export function CartDrawer({
                   type="submit"
                   form="medghar-checkout-form"
                   disabled={submitting}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0B6E58] to-[#065F46] py-3 text-sm font-bold text-white shadow-sm hover:from-[#085846] hover:to-[#064E3B] disabled:opacity-60 transition cursor-pointer"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-3 text-sm font-bold text-slate-950 shadow-sm hover:from-emerald-400 hover:to-teal-500 disabled:opacity-60 transition cursor-pointer"
                 >
                   {submitting ? (
                     <>
@@ -863,17 +863,17 @@ export function CartDrawer({
         )}
 
         {step === "confirmed" && (
-          <div className="border-t border-slate-100 bg-white px-4 sm:px-5 py-4 flex flex-col sm:flex-row gap-2.5">
+          <div className="border-t border-white/10 bg-[#081210] px-4 sm:px-5 py-4 flex flex-col sm:flex-row gap-2.5">
             <Link
               href="/admin"
-              className="flex-1 text-center rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+              className="flex-1 text-center rounded-xl border border-white/15 bg-white/5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition"
             >
               Open Admin Panel
             </Link>
             <button
               type="button"
               onClick={handleCloseDrawer}
-              className="flex-1 rounded-xl bg-gradient-to-r from-[#0B6E58] to-[#065F46] py-2.5 text-sm font-bold text-white hover:from-[#085846] hover:to-[#064E3B] transition cursor-pointer"
+              className="flex-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-2.5 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-500 transition cursor-pointer"
             >
               Continue Shopping
             </button>

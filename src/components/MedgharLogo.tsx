@@ -58,11 +58,11 @@ export function MedgharLogo({ size = "md", showTagline = true }: MedgharLogoProp
       </svg>
 
       <div className="leading-none min-w-0">
-        <div className={`font-extrabold tracking-tight text-slate-900 ${titleClass}`}>
-          MED<span className="text-[#0B6E58]">GHAR</span>
+        <div className={`font-extrabold tracking-tight text-white ${titleClass}`}>
+          MED<span className="text-emerald-400">GHAR</span>
         </div>
         {showTagline && (
-          <div className="mt-0.5 text-[9px] sm:text-[10px] font-semibold tracking-[0.06em] sm:tracking-[0.14em] text-[#0B6E58] uppercase truncate">
+          <div className="mt-0.5 text-[9px] sm:text-[10px] font-semibold tracking-[0.06em] sm:tracking-[0.14em] text-emerald-300 uppercase truncate">
             Siliguri • 1-Day
           </div>
         )}
