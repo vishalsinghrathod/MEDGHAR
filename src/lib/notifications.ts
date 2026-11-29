@@ -1,0 +1,535 @@
+import nodemailer from "nodemailer";
+import { ChannelDispatchResult, OrderRecord } from "@/types/medicine";
+import { getEffectiveNotificationConfig } from "./notification-config";
+
+export function formatWhatsAppOrderMessage(order: OrderRecord): string {
+  const lines: string[] = [
+    `*NEW MEDGHAR SILIGURI 1-DAY ORDER*`,
+    `Order ID: *${order.orderId}*`,
+    `Time: ${new Date(order.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}`,
+    ``,
+    `*Medicine List:*`,
+  ];
+
+  order.items.forEach((item, index) => {
+    const rxTag = item.rxRequired ? " [Rx]" : "";
+    lines.push(
+      `${index + 1}. ${item.name} (${item.packSize})${rxTag} x *${item.quantity}* = Rs.${item.price * item.quantity}`
+    );
+  });
+
+  if (order.customMedicines && order.customMedicines.length > 0) {
+    lines.push(``);
+    lines.push(`*Requested / Unlisted Medicines:*`);
+    order.customMedicines.forEach((custom, idx) => {
+      lines.push(
+        `${idx + 1}. ${custom.name} x *${custom.quantity}*${custom.note ? ` (${custom.note})` : ""}`
+      );
+    });
+  }
+
+  lines.push(``);
+  if (order.subtotal > 0) {
+    lines.push(`Subtotal: Rs.${order.subtotal}`);
+    lines.push(
+      `1-Day Delivery Fee: ${order.deliveryFee === 0 ? "FREE" : `Rs.${order.deliveryFee}`}`
+    );
+    lines.push(`*Total Payable: Rs.${order.totalAmount}* (${order.paymentMethod})`);
+  } else {
+    lines.push(`*Total Payable: To be confirmed* (${order.paymentMethod})`);
+  }
+
+  lines.push(``);
+  lines.push(`*Customer & Delivery Address:*`);
+  lines.push(`Name: ${order.customerName}`);
+  lines.push(`Phone: ${order.customerPhone}`);
+  if (order.customerEmail) {
+    lines.push(`Email: ${order.customerEmail}`);
+  }
+  lines.push(`Address: ${order.addressLine}${order.landmark ? ` (Near ${order.landmark})` : ""}`);
+  lines.push(`Area / Pincode: ${order.locality} - ${order.pincode}`);
+  if (order.location?.googleMapsUrl) {
+    lines.push(`GPS Pin (Google Maps): ${order.location.googleMapsUrl}`);
+  }
+  lines.push(`Slot: *${order.deliverySlot}*`);
+
+  if (order.prescriptionNote) {
+    lines.push(`Note / Rx Details: ${order.prescriptionNote}`);
+  }
+
+  return lines.join("\n");
+}
+
+export function buildWhatsAppShareUrl(phoneDigits: string, message: string): string {
+  const cleanPhone = phoneDigits.replace(/[^\d]/g, "");
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+}
+
+export async function sendWhatsAppNotification(order: OrderRecord): Promise<ChannelDispatchResult> {
+  const cfg = await getEffectiveNotificationConfig();
+  const whatsappNumber = cfg.ownerWhatsappNumber;
+  const message = formatWhatsAppOrderMessage(order);
+  const whatsappUrl = buildWhatsAppShareUrl(whatsappNumber, message);
+
+  // 1. Custom Webhook (WATI / AiSensy / Interakt / Pabbly / n8n / Make)
+  if (cfg.whatsappWebhookUrl) {
+    try {
+      const response = await fetch(cfg.whatsappWebhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event: "medghar.order.placed",
+          orderId: order.orderId,
+          createdAt: order.createdAt,
+          ownerWhatsappNumber: whatsappNumber,
+          customerName: order.customerName,
+          customerPhone: order.customerPhone,
+          customerEmail: order.customerEmail,
+          address: {
+            addressLine: order.addressLine,
+            landmark: order.landmark,
+            locality: order.locality,
+            pincode: order.pincode,
+            googleMapsUrl: order.location?.googleMapsUrl,
+          },
+          deliverySlot: order.deliverySlot,
+          paymentMethod: order.paymentMethod,
+          items: order.items,
+          customMedicines: order.customMedicines || [],
+          totalAmount: order.totalAmount,
+          whatsappMessage: message,
+        }),
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        return {
+          channel: "whatsapp",
+          provider: "WhatsApp Webhook",
+          status: "failed",
+          recipient: `+${whatsappNumber}`,
+          detail: `Webhook error (${response.status}): ${errText.slice(0, 140)}`,
+          whatsappUrl,
+          messagePreview: message,
+        };
+      }
+
+      return {
+        channel: "whatsapp",
+        provider: "WhatsApp Webhook",
+        status: "sent",
+        recipient: `+${whatsappNumber}`,
+        detail: "Order address & medicine list automatically pushed to WhatsApp webhook.",
+        whatsappUrl,
+        messagePreview: message,
+      };
+    } catch (error) {
+      return {
+        channel: "whatsapp",
+        provider: "WhatsApp Webhook",
+        status: "failed",
+        recipient: `+${whatsappNumber}`,
+        detail: error instanceof Error ? error.message : "Webhook dispatch failed.",
+        whatsappUrl,
+        messagePreview: message,
+      };
+    }
+  }
+
+  // 2. Twilio WhatsApp API
+  if (cfg.twilioAccountSid && cfg.twilioAuthToken && cfg.twilioWhatsappFrom && whatsappNumber) {
+    try {
+      const toAddress = whatsappNumber.startsWith("whatsapp:")
+        ? whatsappNumber
+        : `whatsapp:+${whatsappNumber}`;
+      const fromAddress = cfg.twilioWhatsappFrom.startsWith("whatsapp:")
+        ? cfg.twilioWhatsappFrom
+        : `whatsapp:${cfg.twilioWhatsappFrom}`;
+
+      const body = new URLSearchParams({
+        From: fromAddress,
+        To: toAddress,
+        Body: message,
+      });
+
+      const response = await fetch(
+        `https://api.twilio.com/2010-04-01/Accounts/${cfg.twilioAccountSid}/Messages.json`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Basic ${Buffer.from(
+              `${cfg.twilioAccountSid}:${cfg.twilioAuthToken}`
+            ).toString("base64")}`,
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: body.toString(),
+        }
+      );
+
+      if (!response.ok) {
+        const errText = await response.text();
+        return {
+          channel: "whatsapp",
+          provider: "Twilio WhatsApp",
+          status: "failed",
+          recipient: `+${whatsappNumber}`,
+          detail: `Twilio error (${response.status}): ${errText.slice(0, 140)}`,
+          whatsappUrl,
+          messagePreview: message,
+        };
+      }
+
+      return {
+        channel: "whatsapp",
+        provider: "Twilio WhatsApp",
+        status: "sent",
+        recipient: `+${whatsappNumber}`,
+        detail: "Automated WhatsApp notification with address & medicine list delivered via Twilio.",
+        whatsappUrl,
+        messagePreview: message,
+      };
+    } catch (error) {
+      return {
+        channel: "whatsapp",
+        provider: "Twilio WhatsApp",
+        status: "failed",
+        recipient: `+${whatsappNumber}`,
+        detail: error instanceof Error ? error.message : "Twilio dispatch failed.",
+        whatsappUrl,
+        messagePreview: message,
+      };
+    }
+  }
+
+  // 3. Meta WhatsApp Cloud API
+  if (cfg.whatsappCloudToken && cfg.whatsappPhoneNumberId && whatsappNumber) {
+    try {
+      const response = await fetch(
+        `https://graph.facebook.com/v20.0/${cfg.whatsappPhoneNumberId}/messages`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${cfg.whatsappCloudToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            messaging_product: "whatsapp",
+            to: whatsappNumber,
+            type: "text",
+            text: { body: message },
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        const errText = await response.text();
+        return {
+          channel: "whatsapp",
+          provider: "Meta WhatsApp Cloud API",
+          status: "failed",
+          recipient: `+${whatsappNumber}`,
+          detail: `Meta Cloud API error (${response.status}): ${errText.slice(0, 140)}`,
+          whatsappUrl,
+          messagePreview: message,
+        };
+      }
+
+      return {
+        channel: "whatsapp",
+        provider: "Meta WhatsApp Cloud API",
+        status: "sent",
+        recipient: `+${whatsappNumber}`,
+        detail: "Automated WhatsApp notification delivered via Meta Cloud API.",
+        whatsappUrl,
+        messagePreview: message,
+      };
+    } catch (error) {
+      return {
+        channel: "whatsapp",
+        provider: "Meta WhatsApp Cloud API",
+        status: "failed",
+        recipient: `+${whatsappNumber}`,
+        detail: error instanceof Error ? error.message : "Meta Cloud API failed.",
+        whatsappUrl,
+        messagePreview: message,
+      };
+    }
+  }
+
+  // 4. CallMeBot free personal WhatsApp alert
+  const targetCallMeBotPhone = cfg.callMeBotPhone || whatsappNumber;
+  if (targetCallMeBotPhone && cfg.callMeBotApiKey) {
+    try {
+      const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(
+        targetCallMeBotPhone
+      )}&text=${encodeURIComponent(message)}&apikey=${encodeURIComponent(cfg.callMeBotApiKey)}`;
+      const response = await fetch(url);
+      const responseText = await response.text();
+      if (response.ok && !/error/i.test(responseText)) {
+        return {
+          channel: "whatsapp",
+          provider: "CallMeBot WhatsApp",
+          status: "sent",
+          recipient: `+${targetCallMeBotPhone}`,
+          detail:
+            "Automated WhatsApp message with customer address & medicine list sent to shop owner.",
+          whatsappUrl,
+          messagePreview: message,
+        };
+      }
+
+      return {
+        channel: "whatsapp",
+        provider: "CallMeBot WhatsApp",
+        status: "failed",
+        recipient: `+${targetCallMeBotPhone}`,
+        detail: `CallMeBot response (${response.status}): ${responseText.slice(0, 140)}`,
+        whatsappUrl,
+        messagePreview: message,
+      };
+    } catch (error) {
+      return {
+        channel: "whatsapp",
+        provider: "CallMeBot WhatsApp",
+        status: "failed",
+        recipient: `+${targetCallMeBotPhone}`,
+        detail: error instanceof Error ? error.message : "CallMeBot request failed.",
+        whatsappUrl,
+        messagePreview: message,
+      };
+    }
+  }
+
+  return {
+    channel: "whatsapp",
+    provider: "WhatsApp Direct Link (Configure Auto-Send in Owner Desk or .env.local)",
+    status: "preview_ready",
+    recipient: `+${whatsappNumber}`,
+    detail:
+      "Order medicine list & address ready. Configure CallMeBot, Twilio, Meta Cloud, or Webhook in Owner Order Desk for automatic WhatsApp delivery.",
+    whatsappUrl,
+    messagePreview: message,
+  };
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function formatOrderEmailHtml(order: OrderRecord): string {
+  const rows = order.items
+    .map(
+      (item, idx) => `
+      <tr>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#0f172a;">${idx + 1}. ${escapeHtml(
+        item.name
+      )}${item.rxRequired ? ' <span style="background:#fef3c7;color:#92400e;font-size:11px;padding:2px 6px;border-radius:4px;">Rx</span>' : ""}
+          <div style="font-size:12px;color:#64748b;">${escapeHtml(item.brand)} • ${escapeHtml(item.packSize)}</div>
+        </td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:center;">${item.quantity}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:right;">₹${item.price * item.quantity}</td>
+      </tr>`
+    )
+    .join("");
+
+  const customRows =
+    order.customMedicines && order.customMedicines.length > 0
+      ? `
+      <div style="margin-top:16px;padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;">
+        <strong style="color:#065f46;font-size:13px;">Requested Unlisted Medicines:</strong>
+        <ul style="margin:8px 0 0 18px;padding:0;color:#0f172a;font-size:13px;">
+          ${order.customMedicines
+            .map(
+              (c) =>
+                `<li>${escapeHtml(c.name)} × ${c.quantity}${c.note ? ` — <em>${escapeHtml(c.note)}</em>` : ""}</li>`
+            )
+            .join("")}
+        </ul>
+      </div>`
+      : "";
+
+  return `
+  <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+    <div style="background:#0b6e58;color:#ffffff;padding:20px 24px;">
+      <div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;opacity:0.9;">MEDGHAR Siliguri • 1-Day Local Medicine Delivery</div>
+      <h2 style="margin:6px 0 0;font-size:20px;">New Medicine Order: ${escapeHtml(order.orderId)}</h2>
+    </div>
+    <div style="padding:24px;">
+      <p style="margin:0 0 16px;color:#334155;font-size:14px;">
+        A new Siliguri order has been placed. Prepare the medicine list below for <strong>${escapeHtml(
+          order.deliverySlot
+        )}</strong>.
+      </p>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;margin-bottom:20px;font-size:13px;color:#1e293b;">
+        <div><strong>Customer:</strong> ${escapeHtml(order.customerName)} (${escapeHtml(order.customerPhone)})</div>
+        ${order.customerEmail ? `<div><strong>Customer Email:</strong> ${escapeHtml(order.customerEmail)}</div>` : ""}
+        <div><strong>Local Area:</strong> ${escapeHtml(order.locality)} — ${escapeHtml(order.pincode)}</div>
+        <div><strong>Address:</strong> ${escapeHtml(order.addressLine)}${
+    order.landmark ? ` (Near ${escapeHtml(order.landmark)})` : ""
+  }</div>
+        <div><strong>Payment:</strong> ${escapeHtml(order.paymentMethod)}</div>
+        ${
+          order.location?.googleMapsUrl
+            ? `<div style="margin-top:8px;"><strong>GPS Delivery Pin:</strong> <a href="${escapeHtml(
+                order.location.googleMapsUrl
+              )}" style="color:#0b6e58;font-weight:bold;text-decoration:underline;">Open Location in Google Maps (${order.location.lat.toFixed(
+                5
+              )}, ${order.location.lng.toFixed(5)})</a></div>`
+            : ""
+        }
+        ${order.prescriptionNote ? `<div><strong>Note / Rx:</strong> ${escapeHtml(order.prescriptionNote)}</div>` : ""}
+      </div>
+
+      ${
+        order.items.length > 0
+          ? `<table style="width:100%;border-collapse:collapse;font-size:14px;">
+              <thead>
+                <tr style="background:#f1f5f9;color:#475569;text-align:left;">
+                  <th style="padding:10px 12px;">Medicine</th>
+                  <th style="padding:10px 12px;text-align:center;">Qty</th>
+                  <th style="padding:10px 12px;text-align:right;">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows}
+              </tbody>
+            </table>`
+          : ""
+      }
+
+      ${customRows}
+
+      <div style="margin-top:18px;text-align:right;font-size:14px;color:#334155;">
+        ${
+          order.totalAmount > 0
+            ? `<div>Subtotal: <strong>₹${order.subtotal}</strong></div>
+               <div>1-Day Local Delivery: <strong>${order.deliveryFee === 0 ? "FREE" : `₹${order.deliveryFee}`}</strong></div>
+               <div style="font-size:18px;color:#0b6e58;margin-top:6px;">Total: <strong>₹${order.totalAmount}</strong></div>`
+            : `<div style="font-size:16px;color:#0b6e58;margin-top:6px;">Total: <strong>To be confirmed</strong></div>`
+        }
+      </div>
+    </div>
+  </div>`;
+}
+
+export async function sendEmailNotification(order: OrderRecord): Promise<ChannelDispatchResult> {
+  const cfg = await getEffectiveNotificationConfig();
+  const { ownerEmail, ownerShopName: shopName } = cfg;
+  const totalItems = order.items.length + (order.customMedicines?.length || 0);
+  const priceTag = order.totalAmount > 0 ? `₹${order.totalAmount}` : "Custom Quote";
+  const subject = `[${shopName}] New 1-Day Order ${order.orderId} (${totalItems} items • ${priceTag})`;
+  const html = formatOrderEmailHtml(order);
+  const text = formatWhatsAppOrderMessage(order).replace(/\*/g, "");
+
+  // 1. Resend API
+  if (cfg.resendApiKey && ownerEmail) {
+    try {
+      const recipients = [ownerEmail];
+      if (order.customerEmail && order.customerEmail !== ownerEmail) {
+        recipients.push(order.customerEmail);
+      }
+
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${cfg.resendApiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: cfg.smtpFrom || "MEDGHAR <onboarding@resend.dev>",
+          to: recipients,
+          subject,
+          html,
+          text,
+        }),
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        return {
+          channel: "email",
+          provider: "Resend Email",
+          status: "failed",
+          recipient: ownerEmail,
+          detail: `Resend error (${response.status}): ${errText.slice(0, 140)}`,
+          messagePreview: text,
+        };
+      }
+
+      return {
+        channel: "email",
+        provider: "Resend Email",
+        status: "sent",
+        recipient: recipients.join(", "),
+        detail: "Order email with address & medicine list sent automatically via Resend.",
+        messagePreview: text,
+      };
+    } catch (error) {
+      return {
+        channel: "email",
+        provider: "Resend Email",
+        status: "failed",
+        recipient: ownerEmail,
+        detail: error instanceof Error ? error.message : "Resend dispatch failed.",
+        messagePreview: text,
+      };
+    }
+  }
+
+  // 2. Nodemailer SMTP (Gmail App Password / Custom SMTP)
+  if (cfg.smtpUser && cfg.smtpPass && ownerEmail) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host: cfg.smtpHost,
+        port: cfg.smtpPort,
+        secure: cfg.smtpSecure,
+        auth: {
+          user: cfg.smtpUser,
+          pass: cfg.smtpPass,
+        },
+      });
+
+      await transporter.sendMail({
+        from: cfg.smtpFrom || `"${shopName}" <${cfg.smtpUser}>`,
+        to: ownerEmail,
+        cc: order.customerEmail || undefined,
+        subject,
+        text,
+        html,
+      });
+
+      return {
+        channel: "email",
+        provider: `SMTP (${cfg.smtpHost})`,
+        status: "sent",
+        recipient: ownerEmail,
+        detail: "Order email with customer address & medicine list sent automatically to owner.",
+        messagePreview: text,
+      };
+    } catch (error) {
+      return {
+        channel: "email",
+        provider: `SMTP (${cfg.smtpHost})`,
+        status: "failed",
+        recipient: ownerEmail,
+        detail: error instanceof Error ? error.message : "SMTP send failed.",
+        messagePreview: text,
+      };
+    }
+  }
+
+  return {
+    channel: "email",
+    provider: "Email Template Ready (Configure Gmail/SMTP or Resend in Owner Desk)",
+    status: "preview_ready",
+    recipient: ownerEmail,
+    detail:
+      "Email payload with full address & medicine list prepared. Configure Gmail App Password or Resend in Owner Order Desk to auto-send.",
+    messagePreview: text,
+  };
+}
