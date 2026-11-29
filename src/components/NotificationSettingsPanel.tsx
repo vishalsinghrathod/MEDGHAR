@@ -18,8 +18,8 @@ import { ChannelDispatchResult } from "@/types/medicine";
 type WhatsAppMode = "callmebot" | "webhook" | "twilio" | "meta";
 type EmailMode = "smtp" | "resend";
 
-export function NotificationSettingsPanel() {
-  const [open, setOpen] = useState(false);
+export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   const [settings, setSettings] = useState<PublicNotificationSettings | null>(null);
   const [waMode, setWaMode] = useState<WhatsAppMode>("callmebot");
   const [emailMode, setEmailMode] = useState<EmailMode>("smtp");

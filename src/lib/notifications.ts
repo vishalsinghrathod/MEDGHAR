@@ -2,6 +2,39 @@ import nodemailer from "nodemailer";
 import { ChannelDispatchResult, OrderRecord } from "@/types/medicine";
 import { getEffectiveNotificationConfig } from "./notification-config";
 
+function buildOrderMapLinks(order: OrderRecord): {
+  viewUrl: string;
+  directionsUrl: string;
+  hasExactGps: boolean;
+} {
+  if (order.location && Number.isFinite(order.location.lat) && Number.isFinite(order.location.lng)) {
+    const coords = `${order.location.lat},${order.location.lng}`;
+    return {
+      viewUrl: order.location.googleMapsUrl || `https://maps.google.com/?q=${coords}`,
+      directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${coords}`,
+      hasExactGps: true,
+    };
+  }
+
+  const addressQuery = [
+    order.addressLine,
+    order.landmark,
+    order.locality,
+    "Siliguri",
+    order.pincode,
+    "West Bengal",
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const encoded = encodeURIComponent(addressQuery);
+  return {
+    viewUrl: `https://www.google.com/maps/search/?api=1&query=${encoded}`,
+    directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encoded}`,
+    hasExactGps: false,
+  };
+}
+
 export function formatWhatsAppOrderMessage(order: OrderRecord): string {
   const rxList = order.prescriptions || [];
   const lines: string[] = [
@@ -58,11 +91,15 @@ export function formatWhatsAppOrderMessage(order: OrderRecord): string {
   if (order.customerEmail) {
     lines.push(`Email: ${order.customerEmail}`);
   }
+  const mapLinks = buildOrderMapLinks(order);
   lines.push(`Address: ${order.addressLine}${order.landmark ? ` (Near ${order.landmark})` : ""}`);
   lines.push(`Area / Pincode: ${order.locality} - ${order.pincode}`);
-  if (order.location?.googleMapsUrl) {
-    lines.push(`GPS Pin (Google Maps): ${order.location.googleMapsUrl}`);
-  }
+  lines.push(
+    mapLinks.hasExactGps
+      ? `GPS Pin (Google Maps): ${mapLinks.viewUrl}`
+      : `Location Map (Google Maps): ${mapLinks.viewUrl}`
+  );
+  lines.push(`Directions: ${mapLinks.directionsUrl}`);
   lines.push(`Slot: *${order.deliverySlot}*`);
 
   if (order.prescriptionNote) {
@@ -382,6 +419,11 @@ export function formatOrderEmailHtml(order: OrderRecord): string {
       </div>`
       : "";
 
+  const mapLinks = buildOrderMapLinks(order);
+  const customerDigits = order.customerPhone.replace(/[^\d]/g, "");
+  const waCustomerPhone =
+    customerDigits.length === 10 ? `91${customerDigits}` : customerDigits;
+
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
     <div style="background:#0b6e58;color:#ffffff;padding:20px 24px;">
@@ -395,24 +437,43 @@ export function formatOrderEmailHtml(order: OrderRecord): string {
         )}</strong>.
       </p>
 
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;margin-bottom:20px;font-size:13px;color:#1e293b;">
-        <div><strong>Customer:</strong> ${escapeHtml(order.customerName)} (${escapeHtml(order.customerPhone)})</div>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:20px;font-size:13px;color:#1e293b;line-height:1.6;">
+        <div><strong>Customer Name:</strong> ${escapeHtml(order.customerName)}</div>
+        <div><strong>Phone:</strong> <a href="tel:${escapeHtml(order.customerPhone)}" style="color:#0b6e58;font-weight:bold;text-decoration:none;">${escapeHtml(order.customerPhone)}</a>
+          ${
+            waCustomerPhone
+              ? ` &nbsp;•&nbsp; <a href="https://wa.me/${escapeHtml(waCustomerPhone)}" style="color:#16a34a;font-weight:bold;text-decoration:underline;">WhatsApp Customer</a>`
+              : ""
+          }
+        </div>
         ${order.customerEmail ? `<div><strong>Customer Email:</strong> ${escapeHtml(order.customerEmail)}</div>` : ""}
-        <div><strong>Local Area:</strong> ${escapeHtml(order.locality)} — ${escapeHtml(order.pincode)}</div>
-        <div><strong>Address:</strong> ${escapeHtml(order.addressLine)}${
+        <div><strong>Area / Pincode:</strong> ${escapeHtml(order.locality)} — ${escapeHtml(order.pincode)}</div>
+        <div><strong>Delivery Address:</strong> ${escapeHtml(order.addressLine)}${
     order.landmark ? ` (Near ${escapeHtml(order.landmark)})` : ""
   }</div>
-        <div><strong>Payment:</strong> ${escapeHtml(order.paymentMethod)}</div>
         ${
-          order.location?.googleMapsUrl
-            ? `<div style="margin-top:8px;"><strong>GPS Delivery Pin:</strong> <a href="${escapeHtml(
-                order.location.googleMapsUrl
-              )}" style="color:#0b6e58;font-weight:bold;text-decoration:underline;">Open Location in Google Maps (${order.location.lat.toFixed(
-                5
-              )}, ${order.location.lng.toFixed(5)})</a></div>`
+          order.location?.detectedAddress
+            ? `<div style="font-size:12px;color:#475569;"><strong>GPS Detected Area:</strong> ${escapeHtml(order.location.detectedAddress)}</div>`
             : ""
         }
-        ${order.prescriptionNote ? `<div><strong>Note / Rx:</strong> ${escapeHtml(order.prescriptionNote)}</div>` : ""}
+        <div><strong>Payment Method:</strong> ${escapeHtml(order.paymentMethod)}</div>
+        ${order.prescriptionNote ? `<div style="margin-top:6px;padding:8px 10px;background:#fef3c7;border-radius:6px;color:#92400e;"><strong>Note / Rx:</strong> ${escapeHtml(order.prescriptionNote)}</div>` : ""}
+
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;">
+          <div style="font-size:12px;font-weight:bold;color:#065f46;margin-bottom:8px;">
+            ${
+              mapLinks.hasExactGps && order.location
+                ? `Exact Live GPS Coordinates: ${order.location.lat.toFixed(5)}, ${order.location.lng.toFixed(5)}`
+                : "Delivery Address Location on Google Maps:"
+            }
+          </div>
+          <a href="${escapeHtml(mapLinks.viewUrl)}" style="display:inline-block;background:#0b6e58;color:#ffffff;font-weight:bold;font-size:12px;text-decoration:none;padding:9px 14px;border-radius:8px;margin-right:8px;margin-bottom:6px;">
+            ${mapLinks.hasExactGps ? "Open Exact GPS Location" : "View Address on Google Maps"}
+          </a>
+          <a href="${escapeHtml(mapLinks.directionsUrl)}" style="display:inline-block;background:#1e293b;color:#ffffff;font-weight:bold;font-size:12px;text-decoration:none;padding:9px 14px;border-radius:8px;margin-bottom:6px;">
+            Get Delivery Directions
+          </a>
+        </div>
       </div>
 
       ${

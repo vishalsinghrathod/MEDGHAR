@@ -563,7 +563,7 @@ export default function AdminPanelPage() {
           <BulkMedicineManager />
         ) : activeTab === "settings" ? (
           <div className="space-y-4">
-            <NotificationSettingsPanel />
+            <NotificationSettingsPanel defaultOpen />
             <div className="rounded-2xl border border-white/10 bg-[#0D1916] p-4 flex items-start gap-3 text-xs text-slate-300">
               <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
               <div>
@@ -1017,14 +1017,26 @@ export default function AdminPanelPage() {
                                   <strong className="text-white">{order.pincode}</strong>
                                 </span>
                               </p>
-                              {order.location?.googleMapsUrl && (
+                              {order.location?.googleMapsUrl ? (
                                 <a
                                   href={order.location.googleMapsUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/25"
                                 >
-                                  Open GPS Pin in Google Maps{" "}
+                                  Open Exact GPS Pin in Google Maps{" "}
+                                  <ExternalLink className="h-3 w-3" />
+                                </a>
+                              ) : (
+                                <a
+                                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                    `${order.addressLine}${order.landmark ? `, ${order.landmark}` : ""}, ${order.locality}, Siliguri ${order.pincode}, West Bengal`
+                                  )}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-white/15 px-2.5 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-white/15"
+                                >
+                                  View Address on Google Maps{" "}
                                   <ExternalLink className="h-3 w-3" />
                                 </a>
                               )}
