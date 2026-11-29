@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import {
   X,
   Trash2,
@@ -727,8 +726,8 @@ export function CartDrawer({
                       {confirmedOrder.notifications.email.status === "sent"
                         ? "Email Sent"
                         : confirmedOrder.notifications.email.status === "preview_ready"
-                        ? "Logged in Admin"
-                        : "Check SMTP Config"}
+                        ? "Order Recorded"
+                        : "Pending Verification"}
                     </span>
                   </div>
                   <p className="text-xs text-slate-300">
@@ -863,17 +862,11 @@ export function CartDrawer({
         )}
 
         {step === "confirmed" && (
-          <div className="border-t border-white/10 bg-[#081210] px-4 sm:px-5 py-4 flex flex-col sm:flex-row gap-2.5">
-            <Link
-              href="/admin"
-              className="flex-1 text-center rounded-xl border border-white/15 bg-white/5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition"
-            >
-              Open Admin Panel
-            </Link>
+          <div className="border-t border-white/10 bg-[#081210] px-4 sm:px-5 py-4">
             <button
               type="button"
               onClick={handleCloseDrawer}
-              className="flex-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-2.5 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-500 transition cursor-pointer"
+              className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-2.5 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-500 transition cursor-pointer"
             >
               Continue Shopping
             </button>

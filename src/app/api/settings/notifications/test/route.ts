@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { sendEmailNotification, sendWhatsAppNotification } from "@/lib/notifications";
 import { OrderRecord } from "@/types/medicine";
 
 export async function POST() {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const testOrder: OrderRecord = {
     orderId: `MG-TEST-${Date.now().toString().slice(-4)}`,
     createdAt: new Date().toISOString(),

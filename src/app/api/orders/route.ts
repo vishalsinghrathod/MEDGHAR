@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { listOrders, saveOrder } from "@/lib/order-store";
 import { sendEmailNotification, sendWhatsAppNotification } from "@/lib/notifications";
 import { OrderRecord, OrderRequestPayload } from "@/types/medicine";
 
 export async function GET() {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   const orders = await listOrders();
   return NextResponse.json({ orders });
 }

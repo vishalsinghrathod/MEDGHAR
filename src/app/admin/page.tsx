@@ -53,9 +53,11 @@ function escapeCsvCell(value: string | number | undefined): string {
 
 export default function AdminPanelPage() {
   const [authChecked, setAuthChecked] = useState(false);
-  const [authRequired, setAuthRequired] = useState(false);
+  const [needsSetup, setNeedsSetup] = useState(false);
+  const [envManaged, setEnvManaged] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [passcodeInput, setPasscodeInput] = useState("");
+  const [confirmPasscodeInput, setConfirmPasscodeInput] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
 
@@ -101,12 +103,14 @@ export default function AdminPanelPage() {
       try {
         const authRes = await fetch("/api/admin/auth", { cache: "no-store" });
         const authData = (await authRes.json()) as {
-          authRequired: boolean;
+          needsSetup: boolean;
           authenticated: boolean;
+          envManaged: boolean;
         };
         if (cancelled) return;
-        setAuthRequired(authData.authRequired);
-        setAuthenticated(authData.authenticated);
+        setNeedsSetup(Boolean(authData.needsSetup));
+        setEnvManaged(Boolean(authData.envManaged));
+        setAuthenticated(Boolean(authData.authenticated));
         setAuthChecked(true);
         if (authData.authenticated) {
           await fetchOrders(false);
@@ -116,8 +120,8 @@ export default function AdminPanelPage() {
       } catch {
         if (!cancelled) {
           setAuthChecked(true);
-          setAuthenticated(true);
-          await fetchOrders(false);
+          setAuthenticated(false);
+          setLoading(false);
         }
       }
     }
@@ -138,6 +142,10 @@ export default function AdminPanelPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
+    if (needsSetup && passcodeInput.trim() !== confirmPasscodeInput.trim()) {
+      setAuthError("Passcodes do not match. Please enter the same passcode twice.");
+      return;
+    }
     setSigningIn(true);
     try {
       const res = await fetch("/api/admin/auth", {
@@ -150,8 +158,10 @@ export default function AdminPanelPage() {
         setAuthError(data.error || "Invalid passcode.");
         return;
       }
+      setNeedsSetup(false);
       setAuthenticated(true);
       setPasscodeInput("");
+      setConfirmPasscodeInput("");
       await fetchOrders(false);
     } catch {
       setAuthError("Unable to verify passcode.");
@@ -343,7 +353,7 @@ export default function AdminPanelPage() {
     );
   }
 
-  if (authRequired && !authenticated) {
+  if (!authenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#060d0b] px-4">
         <div className="animate-modal-pop w-full max-w-sm rounded-3xl border border-emerald-500/20 bg-[#0D1916] p-6 shadow-2xl space-y-5">
@@ -352,9 +362,13 @@ export default function AdminPanelPage() {
             <div className="mt-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300">
               <Lock className="h-5 w-5" />
             </div>
-            <h1 className="text-lg font-extrabold text-white">MEDGHAR Admin Login</h1>
+            <h1 className="text-lg font-extrabold text-white">
+              {needsSetup ? "Create Owner Passcode" : "MEDGHAR Owner Admin Login"}
+            </h1>
             <p className="text-xs text-slate-400">
-              Enter your admin passcode to track incoming Siliguri medicine orders.
+              {needsSetup
+                ? "Set a private passcode (min 4 characters) so only you can access incoming Siliguri orders."
+                : "Private store panel. Enter your owner passcode to manage incoming orders."}
             </p>
           </div>
 
@@ -367,18 +381,34 @@ export default function AdminPanelPage() {
             <input
               type="password"
               required
+              minLength={4}
               autoFocus
               value={passcodeInput}
               onChange={(e) => setPasscodeInput(e.target.value)}
-              placeholder="Enter ADMIN_PASSCODE"
+              placeholder={needsSetup ? "Choose owner passcode (min 4 chars)" : "Enter owner passcode"}
               className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
             />
+            {needsSetup && (
+              <input
+                type="password"
+                required
+                minLength={4}
+                value={confirmPasscodeInput}
+                onChange={(e) => setConfirmPasscodeInput(e.target.value)}
+                placeholder="Confirm owner passcode"
+                className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
+              />
+            )}
             <button
               type="submit"
               disabled={signingIn}
               className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-2.5 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-60 cursor-pointer"
             >
-              {signingIn ? "Verifying..." : "Unlock Admin Panel"}
+              {signingIn
+                ? "Saving & Unlocking..."
+                : needsSetup
+                ? "Save Passcode & Open Admin"
+                : "Unlock Admin Panel"}
             </button>
           </form>
 
@@ -444,16 +474,14 @@ export default function AdminPanelPage() {
               <span className="hidden sm:inline">Refresh</span>
             </button>
 
-            {authRequired && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Lock</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Lock</span>
+            </button>
 
             <Link
               href="/"
@@ -527,20 +555,21 @@ export default function AdminPanelPage() {
         {activeTab === "settings" ? (
           <div className="space-y-4">
             <NotificationSettingsPanel />
-            {!authRequired && (
+            {!envManaged && (
               <div className="rounded-2xl border border-white/10 bg-[#0D1916] p-4 flex items-start gap-3 text-xs text-slate-300">
                 <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
                 <div>
-                  <strong className="text-white">Tip for Public Hosting:</strong> Add{" "}
+                  <strong className="text-white">Owner Access Protected:</strong> This panel is
+                  hidden from the storefront and protected by your owner passcode. You can also fix
+                  a static passcode via{" "}
                   <code className="rounded bg-white/10 px-1.5 py-0.5 text-emerald-300">
-                    ADMIN_PASSCODE=yourcode
+                    ADMIN_PASSCODE
                   </code>{" "}
                   in{" "}
                   <code className="rounded bg-white/10 px-1.5 py-0.5 text-emerald-300">
                     .env.local
-                  </code>{" "}
-                  to protect <code className="rounded bg-white/10 px-1.5 py-0.5">/admin</code> with
-                  a passcode before deploying online.
+                  </code>
+                  .
                 </div>
               </div>
             )}

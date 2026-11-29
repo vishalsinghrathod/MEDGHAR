@@ -1,47 +1,30 @@
-import crypto from "crypto";
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-
-const COOKIE_NAME = "medghar_admin_session";
-
-function signPasscode(passcode: string): string {
-  return crypto.createHmac("sha256", passcode).update("medghar-admin-v1").digest("hex");
-}
-
-function safeEqual(a: string, b: string): boolean {
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
+import {
+  ADMIN_COOKIE_NAME,
+  getAdminAuthState,
+  verifyOrSetupAdminPasscode,
+} from "@/lib/admin-auth";
 
 export async function GET() {
-  const expected = process.env.ADMIN_PASSCODE?.trim() || "";
-  if (!expected) {
-    return NextResponse.json({ authRequired: false, authenticated: true });
-  }
-
-  const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value || "";
-  const authenticated = Boolean(token && safeEqual(token, signPasscode(expected)));
-  return NextResponse.json({ authRequired: true, authenticated });
+  const state = await getAdminAuthState();
+  return NextResponse.json(state);
 }
 
 export async function POST(request: Request) {
-  const expected = process.env.ADMIN_PASSCODE?.trim() || "";
-  if (!expected) {
-    return NextResponse.json({ authRequired: false, authenticated: true });
-  }
-
   try {
     const body = (await request.json()) as { passcode?: string };
-    const provided = (body.passcode || "").trim();
-    if (!provided || !safeEqual(provided, expected)) {
-      return NextResponse.json({ error: "Incorrect admin passcode." }, { status: 401 });
+    const result = await verifyOrSetupAdminPasscode(body.passcode || "");
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: 401 });
     }
 
-    const res = NextResponse.json({ authRequired: true, authenticated: true });
-    res.cookies.set(COOKIE_NAME, signPasscode(expected), {
+    const state = await getAdminAuthState();
+    const res = NextResponse.json({
+      needsSetup: false,
+      authenticated: true,
+      envManaged: state.envManaged,
+    });
+    res.cookies.set(ADMIN_COOKIE_NAME, result.sessionToken, {
       httpOnly: true,
       sameSite: "lax",
       path: "/",
@@ -55,6 +38,6 @@ export async function POST(request: Request) {
 
 export async function DELETE() {
   const res = NextResponse.json({ authenticated: false });
-  res.cookies.delete(COOKIE_NAME);
+  res.cookies.delete(ADMIN_COOKIE_NAME);
   return res;
 }

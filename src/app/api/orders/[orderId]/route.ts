@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { deleteOrder, updateOrderStatus } from "@/lib/order-store";
 import { OrderRecord } from "@/types/medicine";
 
@@ -12,6 +13,9 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ orderId: string }> }
 ) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const { orderId } = await context.params;
     const body = (await request.json()) as { status?: OrderRecord["status"] };
@@ -35,6 +39,9 @@ export async function DELETE(
   _request: Request,
   context: { params: Promise<{ orderId: string }> }
 ) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const { orderId } = await context.params;
     const deleted = await deleteOrder(orderId);

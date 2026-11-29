@@ -78,6 +78,21 @@ export function MedicineStorefront() {
     LOCAL_DELIVERY_ZONES.find((z) => z.pincode === selectedPincode) ||
     LOCAL_DELIVERY_ZONES[0];
 
+  const instantSearchMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return MEDICINES_CATALOG.filter((med) => {
+      if (onlyNonRx && med.rxRequired) return false;
+      return (
+        med.name.toLowerCase().includes(q) ||
+        med.genericName.toLowerCase().includes(q) ||
+        med.brand.toLowerCase().includes(q) ||
+        med.category.toLowerCase().includes(q) ||
+        med.description.toLowerCase().includes(q)
+      );
+    });
+  }, [searchQuery, onlyNonRx]);
+
   const filteredMedicines = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return MEDICINES_CATALOG.filter((med) => {
@@ -207,15 +222,6 @@ export function MedicineStorefront() {
               <span>Request Any Medicine</span>
             </button>
 
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 transition"
-            >
-              <BellRing className="h-3.5 w-3.5 text-emerald-400" />
-              <span className="hidden md:inline">Admin Panel</span>
-              <span className="md:hidden">Admin</span>
-            </Link>
-
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
@@ -289,6 +295,142 @@ export function MedicineStorefront() {
                   Add Unlisted Medicine
                 </button>
               </div>
+
+              {/* Instant Live Search Results Right In Front of User */}
+              {searchQuery.trim().length > 0 && (
+                <div className="animate-fade-up rounded-2xl border border-emerald-400/35 bg-[#0D1916] p-3.5 sm:p-4 shadow-2xl shadow-black/50 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+                    <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
+                      <Search className="h-3.5 w-3.5" />
+                      <span>
+                        Instant Matches for &ldquo;{searchQuery.trim()}&rdquo; (
+                        {instantSearchMatches.length})
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs">
+                      {instantSearchMatches.length > 0 && (
+                        <a
+                          href="#catalog"
+                          className="font-semibold text-slate-300 hover:text-emerald-300"
+                        >
+                          View in catalog ↓
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        className="font-semibold text-slate-400 hover:text-white cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+
+                  {instantSearchMatches.length === 0 ? (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-1">
+                      <div className="text-xs">
+                        <p className="font-bold text-white">
+                          Not in quick list? We still deliver &ldquo;{searchQuery.trim()}&rdquo; in
+                          1 day!
+                        </p>
+                        <p className="text-slate-400 mt-0.5">
+                          Add it directly to your order and our Siliguri pharmacist will arrange it.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setIsCustomModalOpen(true)}
+                        className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition cursor-pointer"
+                      >
+                        <Plus className="h-3.5 w-3.5" /> Request &ldquo;{searchQuery.trim()}&rdquo;
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2 max-h-80 overflow-y-auto pr-0.5">
+                      {instantSearchMatches.slice(0, 6).map((med) => {
+                        const inCartQty = cart[med.id]?.quantity || 0;
+                        return (
+                          <div
+                            key={med.id}
+                            className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#081210] px-3 py-2.5 hover:border-emerald-400/35 transition"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <p className="text-xs sm:text-sm font-bold text-white truncate">
+                                  {med.name}
+                                </p>
+                                {med.rxRequired && (
+                                  <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                                    Rx
+                                  </span>
+                                )}
+                                <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-slate-300">
+                                  {med.category}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                                {med.genericName} • {med.packSize}
+                              </p>
+                            </div>
+
+                            <div className="flex items-center gap-2.5 shrink-0">
+                              <div className="text-right tabular-nums">
+                                <p className="text-sm font-extrabold text-white">₹{med.price}</p>
+                                {med.mrp > med.price && (
+                                  <p className="text-[10px] text-slate-500 line-through">
+                                    ₹{med.mrp}
+                                  </p>
+                                )}
+                              </div>
+
+                              {inCartQty === 0 ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleAddToCart(med)}
+                                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 active:scale-95 transition cursor-pointer"
+                                >
+                                  <Plus className="h-3.5 w-3.5" /> Add
+                                </button>
+                              ) : (
+                                <div className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 p-1 text-slate-950">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpdateQty(med.id, -1)}
+                                    className="flex h-6 w-6 items-center justify-center rounded-lg hover:bg-slate-950/15 cursor-pointer"
+                                    aria-label={`Remove one ${med.name}`}
+                                  >
+                                    <Minus className="h-3 w-3" />
+                                  </button>
+                                  <span className="w-4 text-center text-xs font-extrabold tabular-nums">
+                                    {inCartQty}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleUpdateQty(med.id, 1)}
+                                    className="flex h-6 w-6 items-center justify-center rounded-lg hover:bg-slate-950/15 cursor-pointer"
+                                    aria-label={`Add one more ${med.name}`}
+                                  >
+                                    <Plus className="h-3 w-3" />
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {instantSearchMatches.length > 6 && (
+                        <a
+                          href="#catalog"
+                          className="block text-center pt-1 text-xs font-semibold text-emerald-400 hover:underline"
+                        >
+                          + {instantSearchMatches.length - 6} more matching medicines in catalog
+                          below ↓
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* 3-Step Animated Strip */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
@@ -432,7 +574,7 @@ export function MedicineStorefront() {
       </section>
 
       {/* Main Catalog Section */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-3.5 sm:px-6 py-7 sm:py-10 space-y-6 min-w-0">
+      <main id="catalog" className="mx-auto w-full max-w-7xl flex-1 px-3.5 sm:px-6 py-7 sm:py-10 space-y-6 min-w-0">
         {/* Category Pills + Filter */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 min-w-0 w-full">
           <div className="no-scrollbar flex w-full min-w-0 flex-1 items-center gap-2 overflow-x-auto pb-1">
@@ -650,9 +792,6 @@ export function MedicineStorefront() {
             <span className="inline-flex items-center gap-1.5">
               <Truck className="h-4 w-4 text-emerald-400" /> 1-Day Delivery Across Siliguri
             </span>
-            <Link href="/admin" className="font-semibold text-emerald-400 hover:underline">
-              Admin Order Tracking Panel →
-            </Link>
           </div>
         </div>
       </footer>
@@ -695,7 +834,7 @@ export function MedicineStorefront() {
       {isCustomModalOpen && (
         <CustomMedicineModal
           isOpen={isCustomModalOpen}
-          initialName={filteredMedicines.length === 0 ? searchQuery : ""}
+          initialName={instantSearchMatches.length === 0 ? searchQuery : ""}
           onClose={() => setIsCustomModalOpen(false)}
           onAddCustomMedicine={handleAddCustomMedicine}
         />
