@@ -25,10 +25,15 @@ export async function listOrders(): Promise<OrderRecord[]> {
   }
 }
 
+export async function getOrderById(orderId: string): Promise<OrderRecord | null> {
+  const existing = await listOrders();
+  return existing.find((order) => order.orderId === orderId) || null;
+}
+
 export async function saveOrder(order: OrderRecord): Promise<void> {
   await ensureStoreFile();
   const existing = await listOrders();
-  const updated = [order, ...existing].slice(0, 100);
+  const updated = [order, ...existing].slice(0, 500);
   await fs.writeFile(ORDERS_FILE, JSON.stringify(updated, null, 2), "utf-8");
 }
 
@@ -50,4 +55,35 @@ export async function updateOrderStatus(
     await fs.writeFile(ORDERS_FILE, JSON.stringify(next, null, 2), "utf-8");
   }
   return updatedOrder;
+}
+
+export async function updateOrderNotifications(
+  orderId: string,
+  notifications: OrderRecord["notifications"]
+): Promise<OrderRecord | null> {
+  await ensureStoreFile();
+  const existing = await listOrders();
+  let updatedOrder: OrderRecord | null = null;
+  const next = existing.map((order) => {
+    if (order.orderId === orderId) {
+      updatedOrder = { ...order, notifications };
+      return updatedOrder;
+    }
+    return order;
+  });
+  if (updatedOrder) {
+    await fs.writeFile(ORDERS_FILE, JSON.stringify(next, null, 2), "utf-8");
+  }
+  return updatedOrder;
+}
+
+export async function deleteOrder(orderId: string): Promise<boolean> {
+  await ensureStoreFile();
+  const existing = await listOrders();
+  const next = existing.filter((order) => order.orderId !== orderId);
+  if (next.length === existing.length) {
+    return false;
+  }
+  await fs.writeFile(ORDERS_FILE, JSON.stringify(next, null, 2), "utf-8");
+  return true;
 }

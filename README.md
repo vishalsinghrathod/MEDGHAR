@@ -11,7 +11,8 @@ MEDGHAR is a Next.js + TypeScript web application built for **Siliguri** local p
 - **WhatsApp & Email Notifications (`src/lib/notifications.ts`)**:
   - **WhatsApp**: Supports Twilio WhatsApp API, Meta WhatsApp Cloud API, CallMeBot (free personal WhatsApp alert), and always includes a 1-click `wa.me` formatted order slip fallback.
   - **Email**: Supports Nodemailer SMTP (including Gmail App Password) and Resend API with a styled HTML itemized medicine list.
-- **Owner Order & Alert Desk (`/orders`)**: Live order log showing every order's medicine list, customer address, notification status, and 1-day delivery status updates.
+- **Dedicated Admin Panel (`/admin`)**: Separate tracking dashboard with live KPI cards (total orders, today's orders, preparing, out for delivery, delivered, total order value), search & slot/status filters, CSV export, clickable customer phone/WhatsApp/Google Maps GPS pin links, 1-click alert resend, order deletion, auto-sync polling, and optional `ADMIN_PASSCODE` lock.
+- **Owner Order & Alert Desk (`/orders`)**: Quick order log view linked to the full Admin Panel.
 
 ## Notification Setup (`.env.local`)
 

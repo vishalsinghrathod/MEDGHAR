@@ -1,0 +1,1029 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  BellRing,
+  CheckCircle2,
+  Clock,
+  Download,
+  ExternalLink,
+  IndianRupee,
+  Lock,
+  LogOut,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Package,
+  Phone,
+  RefreshCw,
+  RotateCw,
+  Search,
+  Settings2,
+  ShieldCheck,
+  Trash2,
+  Truck,
+  X,
+} from "lucide-react";
+import { MedgharLogo } from "@/components/MedgharLogo";
+import { NotificationSettingsPanel } from "@/components/NotificationSettingsPanel";
+import { DeliverySlot, OrderRecord } from "@/types/medicine";
+
+const STATUS_OPTIONS: OrderRecord["status"][] = [
+  "Confirmed — Preparing 1-Day Dispatch",
+  "Out for Local Delivery",
+  "Delivered",
+];
+
+const DELIVERY_SLOTS: DeliverySlot[] = [
+  "Express 4-Hour Delivery (Today)",
+  "Evening Slot (5 PM - 9 PM Today)",
+  "Next Morning (8 AM - 12 PM, Within 24h)",
+];
+
+type StatusFilter = "All" | OrderRecord["status"];
+type SlotFilter = "All" | DeliverySlot;
+type AdminTab = "tracker" | "settings";
+
+function escapeCsvCell(value: string | number | undefined): string {
+  const str = String(value ?? "").replace(/"/g, '""');
+  return `"${str}"`;
+}
+
+export default function AdminPanelPage() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [passcodeInput, setPasscodeInput] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<AdminTab>("tracker");
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [liveSync, setLiveSync] = useState(true);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string>("");
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("All");
+  const [slotFilter, setSlotFilter] = useState<SlotFilter>("All");
+
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [resendingId, setResendingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [expandedSlipId, setExpandedSlipId] = useState<string | null>(null);
+
+  const fetchOrders = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
+    try {
+      const res = await fetch("/api/orders", { cache: "no-store" });
+      const data = await res.json();
+      setOrders(Array.isArray(data.orders) ? data.orders : []);
+      setLastSyncedAt(
+        new Date().toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        })
+      );
+    } catch {
+      if (!silent) setOrders([]);
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function initAdmin() {
+      try {
+        const authRes = await fetch("/api/admin/auth", { cache: "no-store" });
+        const authData = (await authRes.json()) as {
+          authRequired: boolean;
+          authenticated: boolean;
+        };
+        if (cancelled) return;
+        setAuthRequired(authData.authRequired);
+        setAuthenticated(authData.authenticated);
+        setAuthChecked(true);
+        if (authData.authenticated) {
+          await fetchOrders(false);
+        } else {
+          setLoading(false);
+        }
+      } catch {
+        if (!cancelled) {
+          setAuthChecked(true);
+          setAuthenticated(true);
+          await fetchOrders(false);
+        }
+      }
+    }
+    initAdmin();
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchOrders]);
+
+  useEffect(() => {
+    if (!authenticated || !liveSync) return;
+    const interval = setInterval(() => {
+      fetchOrders(true);
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [authenticated, liveSync, fetchOrders]);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setSigningIn(true);
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passcode: passcodeInput }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAuthError(data.error || "Invalid passcode.");
+        return;
+      }
+      setAuthenticated(true);
+      setPasscodeInput("");
+      await fetchOrders(false);
+    } catch {
+      setAuthError("Unable to verify passcode.");
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/auth", { method: "DELETE" });
+    setAuthenticated(false);
+  };
+
+  const handleStatusChange = async (orderId: string, status: OrderRecord["status"]) => {
+    setUpdatingId(orderId);
+    try {
+      const res = await fetch(`/api/orders/${orderId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setOrders((prev) =>
+          prev.map((o) => (o.orderId === orderId ? (data.order as OrderRecord) : o))
+        );
+      }
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleResendNotifications = async (orderId: string) => {
+    setResendingId(orderId);
+    try {
+      const res = await fetch(`/api/orders/${orderId}/resend`, { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        setOrders((prev) =>
+          prev.map((o) => (o.orderId === orderId ? (data.order as OrderRecord) : o))
+        );
+      }
+    } finally {
+      setResendingId(null);
+    }
+  };
+
+  const handleDeleteOrder = async (orderId: string) => {
+    setDeletingId(orderId);
+    try {
+      const res = await fetch(`/api/orders/${orderId}`, { method: "DELETE" });
+      if (res.ok) {
+        setOrders((prev) => prev.filter((o) => o.orderId !== orderId));
+        setConfirmDeleteId(null);
+      }
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const metrics = useMemo(() => {
+    const todayStr = new Date().toDateString();
+    let todayCount = 0;
+    let preparingCount = 0;
+    let outCount = 0;
+    let deliveredCount = 0;
+    let totalRevenue = 0;
+    let pendingCollection = 0;
+
+    for (const order of orders) {
+      if (new Date(order.createdAt).toDateString() === todayStr) todayCount += 1;
+      if (order.status === "Confirmed — Preparing 1-Day Dispatch") preparingCount += 1;
+      if (order.status === "Out for Local Delivery") outCount += 1;
+      if (order.status === "Delivered") deliveredCount += 1;
+      totalRevenue += order.totalAmount || 0;
+      if (order.status !== "Delivered") {
+        pendingCollection += order.totalAmount || 0;
+      }
+    }
+
+    return {
+      totalCount: orders.length,
+      todayCount,
+      preparingCount,
+      outCount,
+      deliveredCount,
+      totalRevenue,
+      pendingCollection,
+    };
+  }, [orders]);
+
+  const filteredOrders = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return orders.filter((order) => {
+      if (statusFilter !== "All" && order.status !== statusFilter) return false;
+      if (slotFilter !== "All" && order.deliverySlot !== slotFilter) return false;
+      if (!q) return true;
+
+      const medText = [
+        ...order.items.map((i) => `${i.name} ${i.brand}`),
+        ...(order.customMedicines || []).map((c) => c.name),
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return (
+        order.orderId.toLowerCase().includes(q) ||
+        order.customerName.toLowerCase().includes(q) ||
+        order.customerPhone.toLowerCase().includes(q) ||
+        order.locality.toLowerCase().includes(q) ||
+        order.pincode.toLowerCase().includes(q) ||
+        order.addressLine.toLowerCase().includes(q) ||
+        medText.includes(q)
+      );
+    });
+  }, [orders, searchQuery, statusFilter, slotFilter]);
+
+  const handleExportCsv = () => {
+    const headers = [
+      "Order ID",
+      "Created At",
+      "Status",
+      "Delivery Slot",
+      "Customer Name",
+      "Phone",
+      "Email",
+      "Address",
+      "Landmark",
+      "Siliguri Area",
+      "Pincode",
+      "Google Maps GPS",
+      "Medicine List",
+      "Subtotal",
+      "Delivery Fee",
+      "Total Payable",
+      "Payment Method",
+      "WhatsApp Alert Status",
+      "Email Alert Status",
+      "Note",
+    ];
+
+    const rows = filteredOrders.map((order) => {
+      const meds = [
+        ...order.items.map((i) => `${i.name} (${i.packSize}) x${i.quantity} = Rs.${i.price * i.quantity}`),
+        ...(order.customMedicines || []).map((c) => `${c.name} x${c.quantity} (Requested)`),
+      ].join(" | ");
+
+      return [
+        order.orderId,
+        new Date(order.createdAt).toLocaleString("en-IN"),
+        order.status,
+        order.deliverySlot,
+        order.customerName,
+        order.customerPhone,
+        order.customerEmail || "",
+        order.addressLine,
+        order.landmark || "",
+        order.locality,
+        order.pincode,
+        order.location?.googleMapsUrl || "",
+        meds,
+        order.subtotal,
+        order.deliveryFee,
+        order.totalAmount,
+        order.paymentMethod,
+        order.notifications.whatsapp.status,
+        order.notifications.email.status,
+        order.prescriptionNote || "",
+      ]
+        .map(escapeCsvCell)
+        .join(",");
+    });
+
+    const csv = [headers.map(escapeCsvCell).join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `medghar-siliguri-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f4f8f7] text-sm text-slate-500">
+        Loading MEDGHAR Admin Panel...
+      </div>
+    );
+  }
+
+  if (authRequired && !authenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f4f8f7] px-4">
+        <div className="animate-modal-pop w-full max-w-sm rounded-3xl border border-teal-950/10 bg-white p-6 shadow-xl space-y-5">
+          <div className="flex flex-col items-center text-center space-y-2">
+            <MedgharLogo size="md" />
+            <div className="mt-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-[#0B6E58]">
+              <Lock className="h-5 w-5" />
+            </div>
+            <h1 className="text-lg font-extrabold text-slate-900">MEDGHAR Admin Login</h1>
+            <p className="text-xs text-slate-500">
+              Enter your admin passcode to track incoming Siliguri medicine orders.
+            </p>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-3.5">
+            {authError && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                {authError}
+              </div>
+            )}
+            <input
+              type="password"
+              required
+              autoFocus
+              value={passcodeInput}
+              onChange={(e) => setPasscodeInput(e.target.value)}
+              placeholder="Enter ADMIN_PASSCODE"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#0B6E58] focus:outline-none focus:ring-3 focus:ring-emerald-500/15"
+            />
+            <button
+              type="submit"
+              disabled={signingIn}
+              className="w-full rounded-xl bg-gradient-to-r from-[#0B6E58] to-[#065F46] py-2.5 text-sm font-bold text-white hover:from-[#085846] hover:to-[#064E3B] disabled:opacity-60 cursor-pointer"
+            >
+              {signingIn ? "Verifying..." : "Unlock Admin Panel"}
+            </button>
+          </form>
+
+          <Link
+            href="/"
+            className="block text-center text-xs font-semibold text-[#0B6E58] hover:underline"
+          >
+            ← Back to MEDGHAR Storefront
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen w-full overflow-x-clip bg-[#f4f8f7]">
+      {/* Admin Header */}
+      <header className="sticky top-0 z-30 border-b border-emerald-950/15 bg-slate-900 text-white shadow-sm">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-3.5 sm:px-6 py-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-2.5 py-1.5 shadow-xs shrink-0"
+            >
+              <MedgharLogo size="sm" showTagline={false} />
+            </Link>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="text-sm sm:text-base font-extrabold tracking-tight truncate">
+                  Admin Control Panel
+                </h1>
+                <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                  Siliguri Live
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-400 truncate">
+                Track incoming orders, customer addresses, GPS pins &amp; alerts
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLiveSync((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                liveSync
+                  ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
+                  : "border-slate-700 bg-slate-800 text-slate-300"
+              }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  liveSync ? "bg-emerald-400 animate-pulse" : "bg-slate-500"
+                }`}
+              />
+              <span>Auto-Sync {liveSync ? "ON" : "OFF"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => fetchOrders(false)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-700 cursor-pointer"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              <span className="hidden sm:inline">Refresh</span>
+            </button>
+
+            {authRequired && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Lock</span>
+              </button>
+            )}
+
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B6E58] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#085846]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Store
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-3.5 sm:px-6 py-6 sm:py-8 space-y-6 min-w-0">
+        {/* Top Tab Switcher + Export */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="inline-flex rounded-2xl border border-slate-200 bg-white p-1 shadow-2xs self-start">
+            <button
+              type="button"
+              onClick={() => setActiveTab("tracker")}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                activeTab === "tracker"
+                  ? "bg-[#0B6E58] text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Package className="h-3.5 w-3.5" />
+              Order Tracker
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] tabular-nums ${
+                  activeTab === "tracker" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
+                }`}
+              >
+                {orders.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("settings")}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                activeTab === "settings"
+                  ? "bg-[#0B6E58] text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Settings2 className="h-3.5 w-3.5" />
+              WhatsApp &amp; Email Settings
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {lastSyncedAt && (
+              <span className="text-[11px] font-medium text-slate-500">
+                Last synced: {lastSyncedAt}
+              </span>
+            )}
+            {activeTab === "tracker" && (
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={filteredOrders.length === 0}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-bold text-[#0B6E58] hover:bg-emerald-50 disabled:opacity-50 transition cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export CSV ({filteredOrders.length})
+              </button>
+            )}
+          </div>
+        </div>
+
+        {activeTab === "settings" ? (
+          <div className="space-y-4">
+            <NotificationSettingsPanel />
+            {!authRequired && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 flex items-start gap-3 text-xs text-slate-600">
+                <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[#0B6E58]" />
+                <div>
+                  <strong className="text-slate-900">Tip for Public Hosting:</strong> Add{" "}
+                  <code className="rounded bg-slate-100 px-1.5 py-0.5">ADMIN_PASSCODE=yourcode</code>{" "}
+                  in <code className="rounded bg-slate-100 px-1.5 py-0.5">.env.local</code> to
+                  protect <code className="rounded bg-slate-100 px-1.5 py-0.5">/admin</code> with a
+                  passcode before deploying online.
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            {/* KPI Metrics Grid */}
+            <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+              <div className="rounded-2xl border border-teal-950/10 bg-white p-4 shadow-2xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                  <span>Total Orders</span>
+                  <Package className="h-4 w-4 text-[#0B6E58]" />
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">
+                  {metrics.totalCount}
+                </p>
+                <p className="mt-0.5 text-[11px] font-semibold text-[#0B6E58]">
+                  {metrics.todayCount} placed today
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 shadow-2xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-amber-900">
+                  <span>Preparing</span>
+                  <Clock className="h-4 w-4 text-amber-700" />
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-amber-950 tabular-nums">
+                  {metrics.preparingCount}
+                </p>
+                <p className="mt-0.5 text-[11px] text-amber-800">Ready to pack</p>
+              </div>
+
+              <div className="rounded-2xl border border-sky-200/80 bg-sky-50/50 p-4 shadow-2xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-sky-900">
+                  <span>Out for Delivery</span>
+                  <Truck className="h-4 w-4 text-sky-700" />
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-sky-950 tabular-nums">
+                  {metrics.outCount}
+                </p>
+                <p className="mt-0.5 text-[11px] text-sky-800">On Siliguri route</p>
+              </div>
+
+              <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 shadow-2xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-emerald-900">
+                  <span>Delivered</span>
+                  <CheckCircle2 className="h-4 w-4 text-[#0B6E58]" />
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-emerald-950 tabular-nums">
+                  {metrics.deliveredCount}
+                </p>
+                <p className="mt-0.5 text-[11px] text-[#0B6E58]">Completed 1-day drops</p>
+              </div>
+
+              <div className="col-span-2 sm:col-span-1 rounded-2xl border border-teal-950/10 bg-white p-4 shadow-2xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+                  <span>Order Value</span>
+                  <IndianRupee className="h-4 w-4 text-[#0B6E58]" />
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">
+                  ₹{metrics.totalRevenue}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+                  ₹{metrics.pendingCollection} pending COD/UPI
+                </p>
+              </div>
+            </section>
+
+            {/* Search & Filters */}
+            <section className="rounded-2xl border border-teal-950/10 bg-white p-4 shadow-2xs space-y-3.5 min-w-0">
+              <div className="flex flex-col md:flex-row gap-3">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search Order ID, customer name, phone, Siliguri area, pincode, or medicine..."
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-9 py-2.5 text-sm text-slate-900 focus:border-[#0B6E58] focus:bg-white focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 cursor-pointer"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+
+                <select
+                  value={slotFilter}
+                  onChange={(e) => setSlotFilter(e.target.value as SlotFilter)}
+                  aria-label="Filter by delivery slot"
+                  className="w-full md:w-64 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-xs font-semibold text-slate-800 focus:border-[#0B6E58] focus:outline-none cursor-pointer"
+                >
+                  <option value="All">All 1-Day Delivery Slots</option>
+                  {DELIVERY_SLOTS.map((slot) => (
+                    <option key={slot} value={slot}>
+                      {slot}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="no-scrollbar flex w-full min-w-0 items-center gap-2 overflow-x-auto pb-0.5">
+                {(["All", ...STATUS_OPTIONS] as StatusFilter[]).map((tab) => {
+                  const active = statusFilter === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setStatusFilter(tab)}
+                      className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                        active
+                          ? "bg-[#0B6E58] text-white shadow-xs"
+                          : "border border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300"
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Incoming Order List */}
+            {loading ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
+                Loading incoming orders...
+              </div>
+            ) : filteredOrders.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-10 sm:p-12 text-center space-y-3">
+                <BellRing className="mx-auto h-10 w-10 text-slate-300" />
+                <h2 className="text-base font-bold text-slate-900">
+                  {orders.length === 0
+                    ? "No incoming orders yet"
+                    : "No orders match your current search or filter"}
+                </h2>
+                <p className="text-sm text-slate-500 max-w-md mx-auto">
+                  {orders.length === 0
+                    ? "Every medicine order placed on the MEDGHAR storefront will appear here automatically with full customer address, GPS pin, and medicine list."
+                    : "Try clearing the search box or switching status/slot filters."}
+                </p>
+                {orders.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setStatusFilter("All");
+                      setSlotFilter("All");
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B6E58] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                  >
+                    Reset Filters
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {filteredOrders.map((order, idx) => {
+                  const isExpanded = expandedSlipId === order.orderId;
+                  const cleanCustomerDigits = order.customerPhone.replace(/[^\d]/g, "");
+                  const customerWaPhone =
+                    cleanCustomerDigits.length === 10
+                      ? `91${cleanCustomerDigits}`
+                      : cleanCustomerDigits;
+
+                  return (
+                    <article
+                      key={order.orderId}
+                      style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
+                      className="animate-fade-up rounded-2xl border border-teal-950/10 bg-white p-4 sm:p-5 shadow-2xs space-y-4 transition hover:shadow-md min-w-0"
+                    >
+                      {/* Order Card Header */}
+                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-base font-extrabold text-slate-900">
+                              {order.orderId}
+                            </span>
+                            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-[#0B6E58]">
+                              {order.deliverySlot}
+                            </span>
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                              {order.paymentMethod}
+                            </span>
+                            <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 tabular-nums">
+                              {order.totalAmount > 0 ? `₹${order.totalAmount}` : "Custom Quote"}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500 mt-1">
+                            Received:{" "}
+                            {new Date(order.createdAt).toLocaleString("en-IN", {
+                              timeZone: "Asia/Kolkata",
+                            })}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="flex items-center gap-1.5 flex-1 sm:flex-initial">
+                            <Truck className="h-4 w-4 shrink-0 text-[#0B6E58]" />
+                            <select
+                              value={order.status}
+                              disabled={updatingId === order.orderId}
+                              onChange={(e) =>
+                                handleStatusChange(
+                                  order.orderId,
+                                  e.target.value as OrderRecord["status"]
+                                )
+                              }
+                              aria-label={`Order status for ${order.orderId}`}
+                              className="w-full sm:w-auto max-w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus:border-[#0B6E58] focus:outline-none cursor-pointer"
+                            >
+                              {STATUS_OPTIONS.map((opt) => (
+                                <option key={opt} value={opt}>
+                                  {opt}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          {confirmDeleteId === order.orderId ? (
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={deletingId === order.orderId}
+                                onClick={() => handleDeleteOrder(order.orderId)}
+                                className="rounded-xl bg-rose-600 px-2.5 py-2 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer"
+                              >
+                                {deletingId === order.orderId ? "Deleting..." : "Confirm Delete"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(order.orderId)}
+                              title="Delete order record"
+                              className="rounded-xl border border-slate-200 p-2 text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* 3-Column Order Data Grid */}
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+                        {/* Col 1: Medicine List */}
+                        <div className="lg:col-span-5 min-w-0 space-y-2">
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                            Ordered Medicines (
+                            {order.items.length + (order.customMedicines?.length || 0)})
+                          </p>
+                          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 space-y-2">
+                            {order.items.map((item) => (
+                              <div key={item.id} className="flex justify-between gap-2 text-xs">
+                                <span className="text-slate-800">
+                                  <strong>{item.name}</strong>{" "}
+                                  <span className="text-slate-500">({item.packSize})</span> ×{" "}
+                                  <strong>{item.quantity}</strong>
+                                  {item.rxRequired && (
+                                    <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                      Rx
+                                    </span>
+                                  )}
+                                </span>
+                                <span className="font-bold text-slate-900 tabular-nums shrink-0">
+                                  ₹{item.price * item.quantity}
+                                </span>
+                              </div>
+                            ))}
+
+                            {order.customMedicines && order.customMedicines.length > 0 && (
+                              <div className="border-t border-slate-200 pt-2 space-y-1">
+                                <p className="text-[11px] font-bold text-[#0B6E58]">
+                                  Requested Unlisted Medicines:
+                                </p>
+                                {order.customMedicines.map((c, cIdx) => (
+                                  <div key={cIdx} className="text-xs text-slate-800">
+                                    • <strong>{c.name}</strong> × {c.quantity}
+                                    {c.note ? ` (${c.note})` : ""}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className="border-t border-slate-200 pt-2 space-y-1 text-xs">
+                              <div className="flex justify-between text-slate-600">
+                                <span>Subtotal</span>
+                                <span className="tabular-nums">
+                                  {order.subtotal > 0 ? `₹${order.subtotal}` : "TBD"}
+                                </span>
+                              </div>
+                              <div className="flex justify-between text-slate-600">
+                                <span>1-Day Delivery Fee</span>
+                                <span className="tabular-nums font-semibold text-[#0B6E58]">
+                                  {order.deliveryFee === 0 ? "FREE" : `₹${order.deliveryFee}`}
+                                </span>
+                              </div>
+                              <div className="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200/80">
+                                <span>Total Payable</span>
+                                <span className="text-[#0B6E58] tabular-nums">
+                                  {order.totalAmount > 0 ? `₹${order.totalAmount}` : "TBD"}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Col 2: Customer Contact & Siliguri Delivery Address */}
+                        <div className="lg:col-span-4 min-w-0 space-y-2">
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                            Customer &amp; Delivery Location
+                          </p>
+                          <div className="rounded-xl border border-slate-200/80 p-3.5 text-xs space-y-2.5">
+                            <div>
+                              <p className="text-sm font-extrabold text-slate-900">
+                                {order.customerName}
+                              </p>
+                              <div className="mt-1 flex flex-wrap items-center gap-2">
+                                <a
+                                  href={`tel:${order.customerPhone}`}
+                                  className="inline-flex items-center gap-1 font-semibold text-[#0B6E58] hover:underline"
+                                >
+                                  <Phone className="h-3.5 w-3.5" /> {order.customerPhone}
+                                </a>
+                                <a
+                                  href={`https://wa.me/${customerWaPhone}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-[#0B6E58] hover:bg-emerald-100"
+                                >
+                                  Chat Customer
+                                </a>
+                              </div>
+                              {order.customerEmail && (
+                                <p className="mt-1 text-slate-500 break-all">
+                                  Email: {order.customerEmail}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="border-t border-slate-100 pt-2 space-y-1.5">
+                              <p className="flex items-start gap-1.5 text-slate-700 leading-relaxed">
+                                <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#0B6E58]" />
+                                <span>
+                                  <strong>{order.addressLine}</strong>
+                                  {order.landmark ? ` (Near ${order.landmark})` : ""},{" "}
+                                  {order.locality} — <strong>{order.pincode}</strong>
+                                </span>
+                              </p>
+                              {order.location?.googleMapsUrl && (
+                                <a
+                                  href={order.location.googleMapsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 text-[11px] font-bold text-[#0B6E58] hover:bg-emerald-100"
+                                >
+                                  Open GPS Pin in Google Maps{" "}
+                                  <ExternalLink className="h-3 w-3" />
+                                </a>
+                              )}
+                              {order.prescriptionNote && (
+                                <p className="rounded-lg bg-amber-50 border border-amber-200/70 px-2.5 py-1.5 text-[11px] font-medium text-amber-900">
+                                  Note: {order.prescriptionNote}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Col 3: WhatsApp & Email Dispatch Tracking */}
+                        <div className="lg:col-span-3 min-w-0 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                              Alert Dispatch
+                            </p>
+                            <button
+                              type="button"
+                              disabled={resendingId === order.orderId}
+                              onClick={() => handleResendNotifications(order.orderId)}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0B6E58] hover:underline disabled:opacity-50 cursor-pointer"
+                            >
+                              <RotateCw
+                                className={`h-3 w-3 ${
+                                  resendingId === order.orderId ? "animate-spin" : ""
+                                }`}
+                              />
+                              Resend
+                            </button>
+                          </div>
+
+                          <div className="space-y-2">
+                            <div className="rounded-xl border border-slate-200 p-3 text-xs space-y-1.5">
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="inline-flex items-center gap-1 font-bold text-slate-900">
+                                  <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
+                                  WhatsApp
+                                </span>
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                    order.notifications.whatsapp.status === "sent"
+                                      ? "bg-emerald-100 text-emerald-800"
+                                      : order.notifications.whatsapp.status === "failed"
+                                      ? "bg-rose-100 text-rose-700"
+                                      : "bg-sky-100 text-sky-800"
+                                  }`}
+                                >
+                                  {order.notifications.whatsapp.status}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-500 line-clamp-2">
+                                {order.notifications.whatsapp.detail}
+                              </p>
+                              {order.notifications.whatsapp.whatsappUrl && (
+                                <a
+                                  href={order.notifications.whatsapp.whatsappUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#1fb857]"
+                                >
+                                  Open WhatsApp Slip <ExternalLink className="h-3 w-3" />
+                                </a>
+                              )}
+                            </div>
+
+                            <div className="rounded-xl border border-slate-200 p-3 text-xs space-y-1">
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="inline-flex items-center gap-1 font-bold text-slate-900">
+                                  <Mail className="h-3.5 w-3.5 text-[#0B6E58]" />
+                                  Email
+                                </span>
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                    order.notifications.email.status === "sent"
+                                      ? "bg-emerald-100 text-emerald-800"
+                                      : order.notifications.email.status === "failed"
+                                      ? "bg-rose-100 text-rose-700"
+                                      : "bg-sky-100 text-sky-800"
+                                  }`}
+                                >
+                                  {order.notifications.email.status}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-600 break-all">
+                                {order.notifications.email.recipient}
+                              </p>
+                            </div>
+
+                            {order.notifications.whatsapp.messagePreview && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedSlipId(isExpanded ? null : order.orderId)
+                                }
+                                className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                              >
+                                {isExpanded ? "Hide Order Slip" : "View Full Order Slip"}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {isExpanded && order.notifications.whatsapp.messagePreview && (
+                        <pre className="max-w-full rounded-xl border border-slate-200 bg-slate-900 p-3.5 text-[11px] text-emerald-100 whitespace-pre-wrap break-words overflow-x-auto leading-relaxed">
+                          {order.notifications.whatsapp.messagePreview}
+                        </pre>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

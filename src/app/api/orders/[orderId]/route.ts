@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { updateOrderStatus } from "@/lib/order-store";
+import { deleteOrder, updateOrderStatus } from "@/lib/order-store";
 import { OrderRecord } from "@/types/medicine";
 
 const ALLOWED_STATUSES: OrderRecord["status"][] = [
@@ -28,5 +28,21 @@ export async function PATCH(
     return NextResponse.json({ order: updated });
   } catch {
     return NextResponse.json({ error: "Failed to update order status." }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  _request: Request,
+  context: { params: Promise<{ orderId: string }> }
+) {
+  try {
+    const { orderId } = await context.params;
+    const deleted = await deleteOrder(orderId);
+    if (!deleted) {
+      return NextResponse.json({ error: "Order not found." }, { status: 404 });
+    }
+    return NextResponse.json({ deleted: true, orderId });
+  } catch {
+    return NextResponse.json({ error: "Failed to delete order." }, { status: 500 });
   }
 }

@@ -865,10 +865,10 @@ export function CartDrawer({
         {step === "confirmed" && (
           <div className="border-t border-slate-100 bg-white px-4 sm:px-5 py-4 flex flex-col sm:flex-row gap-2.5">
             <Link
-              href="/orders"
+              href="/admin"
               className="flex-1 text-center rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
             >
-              Open Owner Order Desk
+              Open Admin Panel
             </Link>
             <button
               type="button"

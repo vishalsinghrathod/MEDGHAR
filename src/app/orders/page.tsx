@@ -107,6 +107,12 @@ export default function OwnerOrdersPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-bold text-[#0B6E58] hover:bg-emerald-100"
+            >
+              Full Admin Panel →
+            </Link>
             <button
               type="button"
               onClick={fetchOrders}
