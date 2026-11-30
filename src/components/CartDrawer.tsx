@@ -835,13 +835,13 @@ export function CartDrawer({
                           </p>
                           <div className="grid grid-cols-2 gap-2">
                             <a
-                              href={`upi://pay?pa=${encodeURIComponent(merchantUpiId)}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${grandTotal.toFixed(2)}&cu=INR&tn=${encodeURIComponent("MEDGHAR Siliguri Medicine")}`}
+                              href={`upi://pay?pa=${encodeURIComponent(merchantUpiId)}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${grandTotal.toFixed(2)}&cu=INR&tn=${encodeURIComponent("MEDGHAR Siliguri")}&mode=02&purpose=00`}
                               className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 px-2.5 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 cursor-pointer"
                             >
                               <span>⚡ Open UPI App (₹{grandTotal})</span>
                             </a>
                             <a
-                              href={`phonepe://pay?pa=${encodeURIComponent(merchantUpiId)}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${grandTotal.toFixed(2)}&cu=INR&tn=${encodeURIComponent("MEDGHAR Siliguri Medicine")}`}
+                              href={`upi://pay?pa=${encodeURIComponent(merchantUpiId)}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${grandTotal.toFixed(2)}&cu=INR&tn=${encodeURIComponent("MEDGHAR Siliguri")}&mode=02&purpose=00`}
                               className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#5f259f] border border-purple-400/40 px-2.5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#6c2bb3] cursor-pointer"
                             >
                               <span>Open PhonePe</span>
@@ -936,13 +936,13 @@ export function CartDrawer({
                           </p>
                           <div className="grid grid-cols-2 gap-2">
                             <a
-                              href={`upi://pay?pa=${encodeURIComponent(confirmedOrder.merchantUpiId || merchantUpiId)}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${confirmedOrder.totalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${confirmedOrder.orderId}`)}`}
+                              href={`upi://pay?pa=${encodeURIComponent(confirmedOrder.merchantUpiId || merchantUpiId)}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${confirmedOrder.totalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${confirmedOrder.orderId}`)}&mode=02&purpose=00`}
                               className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 cursor-pointer text-center"
                             >
                               ⚡ Pay in Any UPI App
                             </a>
                             <a
-                              href={`phonepe://pay?pa=${encodeURIComponent(confirmedOrder.merchantUpiId || merchantUpiId)}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${confirmedOrder.totalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${confirmedOrder.orderId}`)}`}
+                              href={`upi://pay?pa=${encodeURIComponent(confirmedOrder.merchantUpiId || merchantUpiId)}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${confirmedOrder.totalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${confirmedOrder.orderId}`)}&mode=02&purpose=00`}
                               className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#5f259f] border border-purple-400/40 px-3 py-2 text-xs font-bold text-white shadow-md hover:bg-[#6c2bb3] cursor-pointer text-center"
                             >
                               Pay with PhonePe

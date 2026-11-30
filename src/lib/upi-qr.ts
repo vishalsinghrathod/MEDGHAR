@@ -14,6 +14,7 @@ export interface UpiPaymentParams {
 /**
  * Builds the official standard NPCI UPI Payment URI
  * e.g. upi://pay?pa=8250170240@ybl&pn=VISHAL%20RAJ%20SINGH&am=499.00&cu=INR&tn=Order%20MG-123456
+ * Note: NPCI and PhonePe require mode=02 and mc=0000 for personal QR merchants to prevent "Something went wrong".
  */
 export function buildUpiPaymentUri({
   merchantUpiId,
@@ -24,7 +25,7 @@ export function buildUpiPaymentUri({
 }: UpiPaymentParams): string {
   const cleanUpi = (merchantUpiId || DEFAULT_MERCHANT_UPI_ID).trim();
   const cleanAmount = Number(amount).toFixed(2);
-  const transactionNote = note || `Order ${orderId}`;
+  const transactionNote = (note || `Order ${orderId}`).replace(/[^a-zA-Z0-9 ]/g, " ").trim();
 
   const params = new URLSearchParams({
     pa: cleanUpi,
@@ -32,6 +33,8 @@ export function buildUpiPaymentUri({
     am: cleanAmount,
     cu: "INR",
     tn: transactionNote,
+    mode: "02",
+    purpose: "00",
   });
 
   return `upi://pay?${params.toString()}`;
