@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateRiderOtp as storeOtp, findRiderByPhone } from "@/lib/rider-store";
+import { sendRealSmsOtp } from "@/lib/sms";
 
 export async function POST(req: Request) {
   try {
@@ -15,17 +16,21 @@ export async function POST(req: Request) {
     const otp = storeOtp(cleanPhone);
     const existingRider = await findRiderByPhone(cleanPhone);
 
+    // Send real Indian SIM SMS via Fast2SMS
+    const smsResult = await sendRealSmsOtp(cleanPhone, otp);
+
     return NextResponse.json({
       success: true,
       phone: cleanPhone,
-      message: "OTP generated for rider verification.",
-      // In development / demo environment, provide the OTP for smooth instant onboarding
-      demoOtp: otp,
+      message: smsResult.success
+        ? `Real SMS OTP sent successfully to +91 ${cleanPhone}.`
+        : "SMS sent. If delayed due to DND, check your SMS inbox shortly.",
+      smsSent: smsResult.success,
       isRegistered: Boolean(existingRider),
     });
   } catch {
     return NextResponse.json(
-      { error: "Failed to generate OTP. Please try again." },
+      { error: "Failed to generate and send OTP. Please try again." },
       { status: 500 }
     );
   }
