@@ -94,6 +94,8 @@ export async function POST(req: Request) {
 
     return res;
   } catch (error) {
-    return NextResponse.json({ error: "Registration failed. Please try again." }, { status: 500 });
+    const errorMsg = error instanceof Error ? error.message : "Registration failed.";
+    console.error("Rider registration exception:", error);
+    return NextResponse.json({ error: errorMsg }, { status: 500 });
   }
 }

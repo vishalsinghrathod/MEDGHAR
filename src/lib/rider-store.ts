@@ -44,24 +44,29 @@ export async function listRiders(): Promise<RiderProfile[]> {
 }
 
 export async function saveRider(rider: RiderProfile): Promise<RiderProfile> {
+  // If Supabase is connected, attempt saving but don't crash if 'riders' table isn't created yet
   const supabase = getSupabaseAdminClient();
   if (supabase) {
     try {
       await supabase.from("riders").upsert(rider, { onConflict: "id" });
-    } catch {
-      // fallback
+    } catch (e) {
+      console.warn("Supabase rider upsert ignored, falling back to local file:", e);
     }
   }
 
-  await ensureDataDir();
-  const existing = await listRiders();
-  const idx = existing.findIndex((r) => r.id === rider.id || r.phone === rider.phone);
-  if (idx >= 0) {
-    existing[idx] = rider;
-  } else {
-    existing.unshift(rider);
+  try {
+    await ensureDataDir();
+    const existing = await listRiders();
+    const idx = existing.findIndex((r) => r.id === rider.id || r.phone === rider.phone);
+    if (idx >= 0) {
+      existing[idx] = rider;
+    } else {
+      existing.unshift(rider);
+    }
+    await fs.writeFile(RIDERS_FILE, JSON.stringify(existing, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Local file save error for rider:", err);
   }
-  await fs.writeFile(RIDERS_FILE, JSON.stringify(existing, null, 2), "utf-8");
   return rider;
 }
 
