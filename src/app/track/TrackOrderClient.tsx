@@ -449,9 +449,9 @@ export default function TrackOrderClient() {
                         <img
                           src={customPaymentQrUrl || searchedOrder.upiQrDataUrl}
                           alt="Order UPI Payment QR Code"
-                          className="h-48 w-48 rounded-xl shadow-lg border border-white/10 bg-white p-1 object-contain"
+                          className="h-48 w-48 rounded-2xl shadow-2xl border-2 border-emerald-500/40 bg-[#060D0B] p-2 object-contain"
                         />
-                        <p className="text-xs font-bold text-white mt-2">
+                        <p className="text-xs font-bold text-white mt-2.5">
                           Exact Amount: ₹{searchedOrder.totalAmount}
                         </p>
                         <div className="flex items-center gap-2 mt-3">
@@ -466,7 +466,7 @@ export default function TrackOrderClient() {
                           <a
                             href={customPaymentQrUrl || searchedOrder.upiQrDataUrl}
                             download={`medghar-upi-${searchedOrder.orderId}.png`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/20 transition cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer"
                           >
                             <Download className="h-3.5 w-3.5" />
                             <span>Save QR</span>

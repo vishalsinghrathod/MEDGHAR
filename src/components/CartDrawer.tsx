@@ -783,21 +783,24 @@ export function CartDrawer({
 
                     <div className="flex flex-col sm:flex-row items-center gap-3 bg-[#061510] p-3 rounded-xl border border-emerald-500/20">
                       {customPaymentQrUrl ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={customPaymentQrUrl}
-                          alt="MEDGHAR Payment Barcode QR"
-                          className="h-28 w-28 shrink-0 object-contain rounded-lg border border-white/10 bg-white p-1"
-                        />
+                        <div className="relative flex flex-col items-center">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={customPaymentQrUrl}
+                            alt="MEDGHAR Payment Barcode QR"
+                            className="h-32 w-32 shrink-0 object-contain rounded-xl border-2 border-emerald-500/40 bg-[#060D0B] p-1.5 shadow-lg"
+                          />
+                          <span className="mt-1 text-[10px] font-bold text-emerald-400">Scan via Any UPI App</span>
+                        </div>
                       ) : checkoutQrUrl ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
                           src={checkoutQrUrl}
                           alt="Dynamic UPI QR"
-                          className="h-28 w-28 shrink-0 object-contain rounded-lg border border-white/10 bg-white p-1"
+                          className="h-32 w-32 shrink-0 object-contain rounded-xl border-2 border-emerald-500/40 bg-white p-1 shadow-lg"
                         />
                       ) : (
-                        <div className="h-28 w-28 shrink-0 rounded-lg bg-white/5 flex items-center justify-center text-xs text-slate-400">
+                        <div className="h-32 w-32 shrink-0 rounded-xl bg-white/5 flex items-center justify-center text-xs text-slate-400">
                           Generating QR...
                         </div>
                       )}
@@ -874,14 +877,14 @@ export function CartDrawer({
                         <img
                           src={customPaymentQrUrl || confirmedOrder.upiQrDataUrl}
                           alt="Payment QR"
-                          className="h-36 w-36 object-contain rounded-xl border border-white/20 bg-white p-1"
+                          className="h-40 w-40 object-contain rounded-2xl border-2 border-emerald-500/40 bg-[#060D0B] p-2 shadow-2xl"
                         />
                         <a
                           href={customPaymentQrUrl || confirmedOrder.upiQrDataUrl}
                           download={`medghar-upi-${confirmedOrder.orderId}.png`}
-                          className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:underline"
+                          className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer"
                         >
-                          <Download className="h-3 w-3" /> Save QR Code
+                          <Download className="h-3.5 w-3.5" /> Save QR Code
                         </a>
                       </div>
                     )}
