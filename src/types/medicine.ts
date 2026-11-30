@@ -210,3 +210,23 @@ export interface CustomerUser {
   createdAt: string;
   savedAddresses: CustomerAddress[];
 }
+
+export interface RiderProfile {
+  id: string;
+  name: string;
+  phone: string;
+  passcode: string;
+  status: "active" | "pending_approval" | "suspended";
+  vehicleNumber?: string;
+  aadharNumber?: string;
+  aadharDocUrl?: string;
+  panNumber?: string;
+  panDocUrl?: string;
+  registeredAt: string;
+  lastActiveAt?: string;
+  currentLocation?: {
+    lat: number;
+    lng: number;
+    updatedAt: string;
+  };
+}

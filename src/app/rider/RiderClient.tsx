@@ -1,0 +1,947 @@
+"use client";
+
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import Link from "next/link";
+import {
+  Bike,
+  ShieldCheck,
+  Phone,
+  Lock,
+  ArrowRight,
+  Upload,
+  FileText,
+  MapPin,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  LogOut,
+  Navigation,
+  RefreshCw,
+  Bell,
+  Check,
+  ChevronRight,
+  Eye,
+  X,
+  CreditCard,
+  User,
+  Search,
+} from "lucide-react";
+import { MedgharLogo } from "@/components/MedgharLogo";
+import { OrderRecord, OrderStatus, RiderProfile } from "@/types/medicine";
+
+export default function RiderClient() {
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [currentRider, setCurrentRider] = useState<Partial<RiderProfile> | null>(null);
+
+  // Auth Modes: "login" | "otp" | "register"
+  const [authMode, setAuthMode] = useState<"login" | "otp" | "register">("login");
+  const [phoneInput, setPhoneInput] = useState("");
+  const [passcodeInput, setPasscodeInput] = useState("");
+  const [otpInput, setOtpInput] = useState("");
+  const [riderName, setRiderName] = useState("");
+  const [newPasscode, setNewPasscode] = useState("");
+  const [vehicleNo, setVehicleNo] = useState("");
+  const [aadharNo, setAadharNo] = useState("");
+  const [panNo, setPanNo] = useState("");
+  const [aadharDoc, setAadharDoc] = useState<string | null>(null);
+  const [panDoc, setPanDoc] = useState<string | null>(null);
+
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authMessage, setAuthMessage] = useState<string | null>(null);
+
+  // Orders State
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState(false);
+  const [activeTab, setActiveTab] = useState<"active" | "all" | "completed">("active");
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const prevOrdersCountRef = useRef(0);
+
+  // Play audio alert on new active order
+  const playAlertSound = useCallback(() => {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1760, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.4);
+    } catch {
+      // Audio not permitted without interaction
+    }
+  }, [soundEnabled]);
+
+  // Check existing session
+  const verifySession = useCallback(async () => {
+    try {
+      const res = await fetch("/api/rider/orders", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.authenticated && data.rider) {
+          setAuthenticated(true);
+          setCurrentRider(data.rider);
+          setOrders(Array.isArray(data.orders) ? data.orders : []);
+          prevOrdersCountRef.current = (data.orders || []).length;
+        }
+      }
+    } catch {
+      // Ignore
+    } finally {
+      setCheckingAuth(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    verifySession();
+  }, [verifySession]);
+
+  // Periodic poll for orders (Live Dispatch Alerts)
+  useEffect(() => {
+    if (!authenticated) return;
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch("/api/rider/orders", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          const incoming = Array.isArray(data.orders) ? data.orders : [];
+          if (incoming.length > prevOrdersCountRef.current) {
+            playAlertSound();
+          }
+          prevOrdersCountRef.current = incoming.length;
+          setOrders(incoming);
+        }
+      } catch {
+        // Ignore
+      }
+    }, 12000);
+    return () => clearInterval(interval);
+  }, [authenticated, playAlertSound]);
+
+  // Document file reader helper
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, type: "aadhar" | "pan") => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      alert("File size must be under 5MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        if (type === "aadhar") setAadharDoc(reader.result);
+        else setPanDoc(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Step 1: Send OTP for Phone Verification
+  const handleSendOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    setAuthError(null);
+    setAuthMessage(null);
+    try {
+      const res = await fetch("/api/rider/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: phoneInput }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to send OTP");
+      setAuthMessage(
+        data.demoOtp
+          ? `OTP Sent! Demo code: ${data.demoOtp}`
+          : "OTP sent to your WhatsApp / mobile."
+      );
+      setAuthMode("otp");
+    } catch (err: unknown) {
+      setAuthError((err as Error).message);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  // Step 2: Verify OTP and proceed to KYC or direct login
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      if (authMode === "otp" && !riderName) {
+        // Go to registration details
+        setAuthMode("register");
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  // Step 3: Complete KYC & Registration
+  const handleCompleteRegistration = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      const res = await fetch("/api/rider/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: phoneInput,
+          otp: otpInput,
+          name: riderName,
+          passcode: newPasscode,
+          vehicleNumber: vehicleNo,
+          aadharNumber: aadharNo,
+          aadharDocUrl: aadharDoc,
+          panNumber: panNo,
+          panDocUrl: panDoc,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Registration failed");
+      setAuthenticated(true);
+      setCurrentRider(data.rider);
+      verifySession();
+    } catch (err: unknown) {
+      setAuthError((err as Error).message);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  // Step 4: Normal Passcode Login
+  const handlePasscodeLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      const res = await fetch("/api/rider/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: phoneInput, passcode: passcodeInput }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Login failed");
+      setAuthenticated(true);
+      setCurrentRider(data.rider);
+      verifySession();
+    } catch (err: unknown) {
+      setAuthError((err as Error).message);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  // Logout
+  const handleLogout = async () => {
+    await fetch("/api/rider/logout", { method: "POST" });
+    setAuthenticated(false);
+    setCurrentRider(null);
+    setAuthMode("login");
+  };
+
+  // Status transitions: "Out for Delivery" or "Delivered"
+  const handleUpdateStatus = async (orderId: string, nextStatus: OrderStatus, cashCollected = false) => {
+    setUpdatingOrderId(orderId);
+    try {
+      const res = await fetch("/api/rider/status", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId, status: nextStatus, cashCollected }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setOrders((prev) =>
+          prev.map((o) => (o.orderId === orderId ? (data.order as OrderRecord) : o))
+        );
+      }
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  };
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#060D0B] text-slate-400 text-sm font-semibold">
+        Loading MED GHAR Rider Portal...
+      </div>
+    );
+  }
+
+  // LOGIN / ONBOARDING VIEW
+  if (!authenticated) {
+    return (
+      <div className="min-h-screen bg-[#060D0B] text-slate-100 flex flex-col justify-center items-center px-4 py-8">
+        <div className="w-full max-w-md rounded-3xl border border-emerald-500/25 bg-[#091B16] p-6 sm:p-8 shadow-2xl space-y-6">
+          <div className="text-center space-y-2">
+            <MedgharLogo size="md" theme="dark" />
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-300 mt-2">
+              <Bike className="h-4 w-4" /> Siliguri 12-Hour Rider Fleet
+            </div>
+            <h1 className="text-xl font-extrabold text-white">Rider Delivery Portal</h1>
+            <p className="text-xs text-slate-400">
+              Deliver local medicines across Siliguri within the 12-hour guarantee.
+            </p>
+          </div>
+
+          {authError && (
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/15 p-3 text-xs text-rose-300">
+              {authError}
+            </div>
+          )}
+
+          {authMessage && (
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/15 p-3 text-xs text-emerald-300">
+              {authMessage}
+            </div>
+          )}
+
+          {/* MODE 1: Login with Passcode */}
+          {authMode === "login" && (
+            <form onSubmit={handlePasscodeLogin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">
+                  Rider Mobile Number (10 Digits) *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={phoneInput}
+                  onChange={(e) => setPhoneInput(e.target.value)}
+                  placeholder="e.g. 9832012345"
+                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">
+                  Rider Secret Passcode *
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={passcodeInput}
+                  onChange={(e) => setPasscodeInput(e.target.value)}
+                  placeholder="Enter your 4+ digit passcode"
+                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-60 cursor-pointer shadow-lg shadow-emerald-500/20"
+              >
+                {authLoading ? "Logging in..." : "Login to Delivery Dashboard"}
+              </button>
+
+              <div className="pt-2 text-center border-t border-emerald-500/20 space-y-2">
+                <p className="text-xs text-slate-400">New Rider joining the fleet?</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("otp");
+                    setAuthError(null);
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:underline cursor-pointer"
+                >
+                  Register as New Delivery Rider (OTP Verification) <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* MODE 2: Send & Verify OTP */}
+          {authMode === "otp" && (
+            <form onSubmit={otpInput ? handleVerifyOtp : handleSendOtp} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">
+                  Mobile Number for OTP Verification *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={phoneInput}
+                  onChange={(e) => setPhoneInput(e.target.value)}
+                  placeholder="e.g. 9832012345"
+                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+
+              {authMessage && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                    Enter 6-Digit OTP *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={6}
+                    value={otpInput}
+                    onChange={(e) => setOtpInput(e.target.value)}
+                    placeholder="e.g. 123456"
+                    className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest text-center text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  />
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-60 cursor-pointer shadow-lg shadow-emerald-500/20"
+              >
+                {authLoading ? "Verifying..." : otpInput ? "Verify OTP & Continue KYC" : "Send WhatsApp / SMS OTP"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAuthMode("login")}
+                className="w-full text-center text-xs text-slate-400 hover:text-white cursor-pointer"
+              >
+                ← Back to Passcode Login
+              </button>
+            </form>
+          )}
+
+          {/* MODE 3: Full Rider KYC & Document Upload */}
+          {authMode === "register" && (
+            <form onSubmit={handleCompleteRegistration} className="space-y-4">
+              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300">
+                Verified Phone: <strong>+91 {phoneInput}</strong>. Complete your rider KYC to activate your Siliguri delivery account.
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">
+                  Full Name (As per Aadhar / ID) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={riderName}
+                  onChange={(e) => setRiderName(e.target.value)}
+                  placeholder="e.g. Amit Kumar Das"
+                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">
+                  Create Daily Login Passcode (4+ Digits) *
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={newPasscode}
+                  onChange={(e) => setNewPasscode(e.target.value)}
+                  placeholder="e.g. 5678"
+                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">
+                  Bike / Scooter Number (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={vehicleNo}
+                  onChange={(e) => setVehicleNo(e.target.value)}
+                  placeholder="e.g. WB 74 AB 1234"
+                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+
+              {/* Aadhar Details & Photo */}
+              <div className="space-y-1.5 p-3 rounded-xl bg-[#061510] border border-emerald-500/20">
+                <label className="block text-xs font-bold text-slate-300">
+                  Aadhar Card Details
+                </label>
+                <input
+                  type="text"
+                  maxLength={12}
+                  value={aadharNo}
+                  onChange={(e) => setAadharNo(e.target.value)}
+                  placeholder="12-digit Aadhar Number"
+                  className="w-full rounded-lg border border-white/10 bg-[#091B16] px-3 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                />
+                <div className="flex items-center gap-2 pt-1">
+                  <label className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/15 px-2.5 py-1 text-[11px] font-bold text-slate-200">
+                    <Upload className="h-3 w-3" /> Upload Aadhar Photo
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf"
+                      onChange={(e) => handleFileUpload(e, "aadhar")}
+                      className="hidden"
+                    />
+                  </label>
+                  {aadharDoc && (
+                    <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
+                      <Check className="h-3 w-3" /> Aadhar Uploaded
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* PAN Details & Photo */}
+              <div className="space-y-1.5 p-3 rounded-xl bg-[#061510] border border-emerald-500/20">
+                <label className="block text-xs font-bold text-slate-300">
+                  PAN Card Details
+                </label>
+                <input
+                  type="text"
+                  maxLength={10}
+                  value={panNo}
+                  onChange={(e) => setPanNo(e.target.value.toUpperCase())}
+                  placeholder="10-character PAN (e.g. ABCDE1234F)"
+                  className="w-full rounded-lg border border-white/10 bg-[#091B16] px-3 py-1.5 text-xs text-white uppercase focus:border-emerald-400 focus:outline-none"
+                />
+                <div className="flex items-center gap-2 pt-1">
+                  <label className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/15 px-2.5 py-1 text-[11px] font-bold text-slate-200">
+                    <Upload className="h-3 w-3" /> Upload PAN Photo
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf"
+                      onChange={(e) => handleFileUpload(e, "pan")}
+                      className="hidden"
+                    />
+                  </label>
+                  {panDoc && (
+                    <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
+                      <Check className="h-3 w-3" /> PAN Uploaded
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-60 cursor-pointer shadow-lg shadow-emerald-500/20"
+              >
+                {authLoading ? "Submitting KYC..." : "Submit & Open Rider Dashboard"}
+              </button>
+            </form>
+          )}
+
+          <Link
+            href="/"
+            className="block text-center text-xs font-semibold text-emerald-400 hover:underline"
+          >
+            ← Back to MED GHAR Storefront
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // LOGGED-IN RIDER DELIVERY DASHBOARD
+  const filteredOrders = orders.filter((order) => {
+    if (activeTab === "active") {
+      return (
+        order.status === "Order Confirmed" ||
+        order.status === "Preparing Order" ||
+        order.status === "Packed" ||
+        order.status === "Out for Delivery"
+      );
+    }
+    if (activeTab === "completed") {
+      return order.status === "Delivered";
+    }
+    return true;
+  }).filter((order) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      order.orderId.toLowerCase().includes(q) ||
+      order.customerName.toLowerCase().includes(q) ||
+      order.customerPhone.includes(q) ||
+      order.addressLine.toLowerCase().includes(q) ||
+      order.pincode.includes(q)
+    );
+  });
+
+  return (
+    <div className="min-h-screen bg-[#060D0B] text-slate-100 flex flex-col">
+      {/* Top Rider Header */}
+      <header className="sticky top-0 z-30 border-b border-emerald-500/20 bg-[#081512] shadow-2xl">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <Link href="/" className="shrink-0">
+              <MedgharLogo size="sm" showTagline={false} theme="dark" />
+            </Link>
+            <div className="h-6 w-px bg-white/10 hidden sm:block" />
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                <Bike className="h-4 w-4" />
+              </span>
+              <div>
+                <h1 className="text-sm font-extrabold text-white">Rider Delivery Hub</h1>
+                <p className="text-[11px] text-emerald-300 font-medium">
+                  Siliguri 12-Hour Active Dispatch
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Top Right: Rider Profile Badge & Logout */}
+          <div className="flex items-center gap-2.5">
+            {/* Live Audio Alert Toggle */}
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((v) => !v)}
+              className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
+                soundEnabled
+                  ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                  : "border-white/10 bg-white/5 text-slate-500"
+              }`}
+              title="Toggle Audio Alert on New Orders"
+            >
+              <Bell className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Alerts {soundEnabled ? "ON" : "OFF"}</span>
+            </button>
+
+            {/* Rider Info Card */}
+            <div className="rounded-xl border border-emerald-500/30 bg-[#0B241C] px-3 py-1 text-right">
+              <p className="text-xs font-extrabold text-white flex items-center gap-1 justify-end">
+                <User className="h-3.5 w-3.5 text-emerald-400" /> {currentRider?.name || "Rider"}
+              </p>
+              <p className="text-[10px] text-slate-400 font-mono">
+                +91 {currentRider?.phone} {currentRider?.vehicleNumber ? `• ${currentRider.vehicleNumber}` : ""}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+              title="Logout from Rider Portal"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto max-w-7xl w-full px-4 py-6 space-y-6 flex-1">
+        {/* KPI Strip */}
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div className="rounded-2xl border border-emerald-500/20 bg-[#091B16] p-4 shadow-xl">
+            <span className="text-xs font-semibold text-slate-400 block">Deliveries for Pickup</span>
+            <p className="mt-1 text-2xl font-black text-white tabular-nums">
+              {orders.filter((o) => o.status === "Order Confirmed" || o.status === "Packed").length}
+            </p>
+            <span className="text-[11px] text-emerald-400 font-medium">Ready at pharmacy</span>
+          </div>
+
+          <div className="rounded-2xl border border-sky-500/30 bg-[#0A1D24] p-4 shadow-xl">
+            <span className="text-xs font-semibold text-sky-300 block">Out for Delivery</span>
+            <p className="mt-1 text-2xl font-black text-sky-100 tabular-nums">
+              {orders.filter((o) => o.status === "Out for Delivery").length}
+            </p>
+            <span className="text-[11px] text-sky-300 font-medium">On Siliguri roads</span>
+          </div>
+
+          <div className="rounded-2xl border border-amber-500/30 bg-[#1F1A08] p-4 shadow-xl">
+            <span className="text-xs font-semibold text-amber-300 block">Pending COD Collection</span>
+            <p className="mt-1 text-2xl font-black text-amber-100 tabular-nums">
+              ₹
+              {orders
+                .filter((o) => o.paymentMethod === "Cash on Delivery" && o.paymentStatus !== "Verified / Paid")
+                .reduce((sum, o) => sum + o.totalAmount, 0)}
+            </p>
+            <span className="text-[11px] text-amber-300 font-medium">Cash to collect at door</span>
+          </div>
+
+          <div className="rounded-2xl border border-emerald-500/30 bg-[#09221A] p-4 shadow-xl">
+            <span className="text-xs font-semibold text-emerald-300 block">Delivered Today</span>
+            <p className="mt-1 text-2xl font-black text-emerald-100 tabular-nums">
+              {orders.filter((o) => o.status === "Delivered").length}
+            </p>
+            <span className="text-[11px] text-emerald-300 font-medium">Successful drops</span>
+          </div>
+        </section>
+
+        {/* Tab Filter & Search */}
+        <section className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="flex rounded-2xl border border-emerald-500/20 bg-[#081813] p-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab("active")}
+              className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                activeTab === "active"
+                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md shadow-emerald-500/20"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              Active Deliveries ({orders.filter((o) => ["Order Confirmed", "Preparing Order", "Packed", "Out for Delivery"].includes(o.status)).length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("completed")}
+              className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                activeTab === "completed"
+                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md shadow-emerald-500/20"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              Delivered ({orders.filter((o) => o.status === "Delivered").length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("all")}
+              className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                activeTab === "all"
+                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md shadow-emerald-500/20"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              All Orders ({orders.length})
+            </button>
+          </div>
+
+          <div className="relative flex-1 sm:max-w-xs">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search order ID, locality, customer..."
+              className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            />
+          </div>
+        </section>
+
+        {/* Orders Card Grid */}
+        {filteredOrders.length === 0 ? (
+          <div className="rounded-3xl border border-emerald-500/20 bg-[#091B16] p-12 text-center space-y-3">
+            <Bike className="mx-auto h-12 w-12 text-slate-600" />
+            <h3 className="text-base font-bold text-white">No deliveries matching current view</h3>
+            <p className="text-xs text-slate-400 max-w-sm mx-auto">
+              New medicine delivery orders assigned in Siliguri will appear here with instant live notification.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {filteredOrders.map((order) => {
+              const cleanDigits = order.customerPhone.replace(/[^\d]/g, "");
+              const waLink = `https://wa.me/91${cleanDigits.slice(-10)}`;
+              const isCOD = order.paymentMethod === "Cash on Delivery";
+              const isUnpaid = order.paymentStatus !== "Verified / Paid";
+
+              return (
+                <article
+                  key={order.orderId}
+                  className="rounded-3xl border border-emerald-500/25 bg-[#091B16] p-5 shadow-2xl space-y-4 hover:border-emerald-500/40 transition"
+                >
+                  {/* Card Header: Order ID + Status + 12h SLA */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/15 pb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-base font-black text-white">
+                        Order #{order.orderId}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                          order.status === "Delivered"
+                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                            : order.status === "Out for Delivery"
+                            ? "bg-sky-500/20 text-sky-300 border border-sky-500/30"
+                            : "bg-amber-400/20 text-amber-300 border border-amber-400/30"
+                        }`}
+                      >
+                        {order.status}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 text-xs font-bold">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full border ${
+                          isCOD
+                            ? "bg-amber-400/15 border-amber-400/30 text-amber-300"
+                            : "bg-purple-500/15 border-purple-500/30 text-purple-300"
+                        }`}
+                      >
+                        {isCOD ? "COD" : "UPI QR"} • ₹{order.totalAmount}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* 12-Hour SLA Timer Pill */}
+                  {order.slaDeadline && (
+                    <div className="flex items-center justify-between rounded-xl bg-[#061510] border border-emerald-500/20 px-3 py-2 text-xs">
+                      <span className="flex items-center gap-1.5 font-bold text-slate-300">
+                        <Clock className="h-3.5 w-3.5 text-emerald-400" /> 12h SLA Deadline:
+                      </span>
+                      <span className="font-mono font-bold text-emerald-300">
+                        {new Date(order.slaDeadline).toLocaleTimeString("en-IN", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Customer Contact & Call Action */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-xl bg-[#061510] border border-emerald-500/20 p-3 space-y-1">
+                      <span className="text-[10px] font-bold uppercase text-slate-400">
+                        Customer Details
+                      </span>
+                      <p className="text-sm font-extrabold text-white">{order.customerName}</p>
+                      <p className="text-xs text-slate-300 font-mono">+91 {order.customerPhone}</p>
+                      <div className="flex items-center gap-2 pt-1">
+                        <a
+                          href={`tel:${order.customerPhone}`}
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-bold text-emerald-300"
+                        >
+                          <Phone className="h-3 w-3" /> Call Customer
+                        </a>
+                        <a
+                          href={waLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#25D366]/20 hover:bg-[#25D366]/30 border border-[#25D366]/30 px-2.5 py-1 text-[11px] font-bold text-emerald-200"
+                        >
+                          WhatsApp
+                        </a>
+                      </div>
+                    </div>
+
+                    {/* Delivery Destination & GPS Navigation */}
+                    <div className="rounded-xl bg-[#061510] border border-emerald-500/20 p-3 space-y-1">
+                      <span className="text-[10px] font-bold uppercase text-slate-400">
+                        Drop Location (Siliguri)
+                      </span>
+                      <p className="text-xs text-slate-200 leading-snug line-clamp-2">
+                        {order.addressLine}
+                        {order.landmark ? ` (Near ${order.landmark})` : ""}
+                      </p>
+                      <p className="text-[11px] font-bold text-emerald-400">
+                        Pincode: {order.pincode}
+                      </p>
+                      <div className="pt-1">
+                        {order.location?.googleMapsUrl ? (
+                          <a
+                            href={order.location.googleMapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 px-2.5 py-1 text-[11px] font-bold text-sky-200"
+                          >
+                            <Navigation className="h-3 w-3 text-sky-400" /> Start GPS Navigation
+                          </a>
+                        ) : (
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                              `${order.addressLine}, Siliguri ${order.pincode}`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/15 px-2.5 py-1 text-[11px] font-bold text-slate-300"
+                          >
+                            <Navigation className="h-3 w-3" /> Open in Google Maps
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Medicines Packet Checklist */}
+                  <div className="rounded-xl bg-[#061510] border border-emerald-500/20 p-3 space-y-1.5">
+                    <span className="text-[10px] font-bold uppercase text-slate-400">
+                      Medicines Inside Packet ({order.items.length + (order.customMedicines?.length || 0)})
+                    </span>
+                    <ul className="text-xs space-y-1 text-slate-300 max-h-24 overflow-y-auto">
+                      {order.items.map((it) => (
+                        <li key={it.id} className="flex justify-between">
+                          <span>
+                            • <strong>{it.name}</strong> × {it.quantity}
+                          </span>
+                          <span className="text-slate-400 font-mono">₹{it.price * it.quantity}</span>
+                        </li>
+                      ))}
+                      {order.customMedicines?.map((c, i) => (
+                        <li key={i} className="flex justify-between text-emerald-300">
+                          <span>
+                            • <strong>{c.name}</strong> × {c.quantity} (Custom)
+                          </span>
+                          <span>Special</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Payment Alert Banner */}
+                  {isCOD && isUnpaid && (
+                    <div className="rounded-xl bg-amber-500/15 border border-amber-500/30 p-3 flex items-center justify-between text-xs text-amber-200">
+                      <span className="font-bold flex items-center gap-1">
+                        <CreditCard className="h-4 w-4 text-amber-400" /> Cash on Delivery (COD):
+                      </span>
+                      <strong className="text-sm font-extrabold text-white font-mono">
+                        Collect ₹{order.totalAmount} Cash
+                      </strong>
+                    </div>
+                  )}
+
+                  {/* Rider Status Action Buttons */}
+                  <div className="pt-1 flex flex-wrap items-center gap-2">
+                    {order.status !== "Out for Delivery" && order.status !== "Delivered" && (
+                      <button
+                        type="button"
+                        disabled={updatingOrderId === order.orderId}
+                        onClick={() => handleUpdateStatus(order.orderId, "Out for Delivery")}
+                        className="flex-1 rounded-xl bg-sky-600 hover:bg-sky-500 py-2.5 text-xs font-bold text-white shadow-lg cursor-pointer transition flex items-center justify-center gap-1.5"
+                      >
+                        <Bike className="h-4 w-4" /> Start Delivery (Out for Delivery)
+                      </button>
+                    )}
+
+                    {order.status === "Out for Delivery" && (
+                      <>
+                        {isCOD && isUnpaid ? (
+                          <button
+                            type="button"
+                            disabled={updatingOrderId === order.orderId}
+                            onClick={() => handleUpdateStatus(order.orderId, "Delivered", true)}
+                            className="flex-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 cursor-pointer transition flex items-center justify-center gap-1.5"
+                          >
+                            <CheckCircle2 className="h-4 w-4" /> Collect ₹{order.totalAmount} &amp; Complete Delivery
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={updatingOrderId === order.orderId}
+                            onClick={() => handleUpdateStatus(order.orderId, "Delivered", false)}
+                            className="flex-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 cursor-pointer transition flex items-center justify-center gap-1.5"
+                          >
+                            <CheckCircle2 className="h-4 w-4" /> Mark Order Delivered ✓
+                          </button>
+                        )}
+                      </>
+                    )}
+
+                    {order.status === "Delivered" && (
+                      <div className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 py-2 text-xs font-bold text-emerald-300">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-400" /> Delivered Successfully
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
