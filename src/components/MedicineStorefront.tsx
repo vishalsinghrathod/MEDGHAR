@@ -73,6 +73,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
   const [geoSuggestion, setGeoSuggestion] = useState<DetectedLocationResult["suggestion"]>(null);
   const [detectingGeo, setDetectingGeo] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
+  const [useGpsAsActive, setUseGpsAsActive] = useState(false);
 
   const handleDetectStorefrontLocation = async () => {
     setGeoError(null);
@@ -81,6 +82,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
       const result = await detectBrowserLocation();
       setGeoLocation(result.location);
       setGeoSuggestion(result.suggestion);
+      setUseGpsAsActive(true);
       if (result.suggestion?.pincode) {
         const matchedZone = LOCAL_DELIVERY_ZONES.find(
           (z) => z.pincode === result.suggestion?.pincode
@@ -233,18 +235,36 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
           <div className="hidden lg:flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-3.5 py-1.5 text-xs">
             <MapPin className="h-3.5 w-3.5 text-emerald-600" />
             <span className="font-semibold text-slate-600">Siliguri Area:</span>
-            <select
-              value={selectedPincode}
-              onChange={(e) => setSelectedPincode(e.target.value)}
-              aria-label="Select Siliguri delivery area"
-              className="bg-transparent font-bold text-emerald-900 focus:outline-none cursor-pointer max-w-[240px] truncate"
-            >
-              {LOCAL_DELIVERY_ZONES.map((zone) => (
-                <option key={zone.pincode} value={zone.pincode} className="bg-white text-slate-800">
-                  {zone.area} ({zone.pincode})
-                </option>
-              ))}
-            </select>
+            {useGpsAsActive && geoSuggestion ? (
+              <div className="flex items-center gap-1.5">
+                <span className="max-w-[200px] truncate font-bold text-emerald-950">
+                  {geoSuggestion.locality || geoSuggestion.displayName}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setUseGpsAsActive(false)}
+                  className="text-[10px] text-emerald-700 underline font-semibold hover:text-emerald-900 cursor-pointer"
+                >
+                  Change
+                </button>
+              </div>
+            ) : (
+              <select
+                value={selectedPincode}
+                onChange={(e) => {
+                  setSelectedPincode(e.target.value);
+                  setUseGpsAsActive(false);
+                }}
+                aria-label="Select Siliguri delivery area"
+                className="bg-transparent font-bold text-emerald-900 focus:outline-none cursor-pointer max-w-[240px] truncate"
+              >
+                {LOCAL_DELIVERY_ZONES.map((zone) => (
+                  <option key={zone.pincode} value={zone.pincode} className="bg-white text-slate-800">
+                    {zone.area} ({zone.pincode})
+                  </option>
+                ))}
+              </select>
+            )}
             <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
               12 Hours
             </span>
@@ -565,7 +585,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                     <label className="block text-xs font-semibold text-slate-700">
-                      Select Local Area or Detect GPS
+                      Delivery Address / Coverage Area
                     </label>
                     <button
                       type="button"
@@ -575,7 +595,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                     >
                       {detectingGeo ? (
                         <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Detecting...
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Detecting Current Location...
                         </>
                       ) : (
                         <>
@@ -584,40 +604,89 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                       )}
                     </button>
                   </div>
-                  <select
-                    value={selectedPincode}
-                    onChange={(e) => setSelectedPincode(e.target.value)}
-                    className="w-full max-w-full min-w-0 truncate rounded-xl border border-slate-300 bg-slate-50 px-3 sm:px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
-                  >
-                    {LOCAL_DELIVERY_ZONES.map((zone) => (
-                      <option
-                        key={zone.pincode}
-                        value={zone.pincode}
-                        className="bg-white text-slate-900"
+
+                  {geoLocation && useGpsAsActive ? (
+                    <div className="rounded-2xl border-2 border-emerald-500 bg-emerald-50/90 p-3.5 space-y-2 shadow-xs animate-fade-up">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2 min-w-0">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white mt-0.5">
+                            <MapPin className="h-3.5 w-3.5" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                              Current Detected Location
+                            </p>
+                            <p className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug break-words">
+                              {geoSuggestion?.displayName ||
+                                geoSuggestion?.addressLine ||
+                                `${geoLocation.lat.toFixed(4)}, ${geoLocation.lng.toFixed(4)}`}
+                            </p>
+                            {geoSuggestion?.locality && (
+                              <p className="text-[11px] text-emerald-950 font-semibold mt-0.5">
+                                {geoSuggestion.locality} {geoSuggestion.pincode ? `— ${geoSuggestion.pincode}` : ""}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setUseGpsAsActive(false)}
+                          className="shrink-0 text-[11px] font-bold text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                        >
+                          Change
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between border-t border-emerald-200/60 pt-2 text-[11px]">
+                        <span className="text-emerald-800 font-medium">
+                          GPS Coordinates: {geoLocation.lat.toFixed(4)}, {geoLocation.lng.toFixed(4)}
+                        </span>
+                        <a
+                          href={geoLocation.googleMapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-bold text-emerald-700 hover:underline"
+                        >
+                          View on Map <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <select
+                        value={selectedPincode}
+                        onChange={(e) => {
+                          setSelectedPincode(e.target.value);
+                          setUseGpsAsActive(false);
+                        }}
+                        className="w-full max-w-full min-w-0 truncate rounded-xl border border-slate-300 bg-slate-50 px-3 sm:px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
                       >
-                        {zone.area} — {zone.pincode}
-                      </option>
-                    ))}
-                  </select>
+                        {LOCAL_DELIVERY_ZONES.map((zone) => (
+                          <option
+                            key={zone.pincode}
+                            value={zone.pincode}
+                            className="bg-white text-slate-900"
+                          >
+                            {zone.area} — {zone.pincode}
+                          </option>
+                        ))}
+                      </select>
+
+                      {geoLocation && (
+                        <button
+                          type="button"
+                          onClick={() => setUseGpsAsActive(true)}
+                          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer"
+                        >
+                          <MapPin className="h-3 w-3" /> Switch back to detected GPS location
+                        </button>
+                      )}
+                    </div>
+                  )}
+
                   {geoError && (
                     <p className="mt-1.5 text-[11px] text-rose-600">{geoError}</p>
-                  )}
-                  {geoLocation && (
-                    <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-800">
-                      <span className="truncate font-medium">
-                        GPS Pin Attached:{" "}
-                        {geoSuggestion?.locality ||
-                          `${geoLocation.lat.toFixed(4)}, ${geoLocation.lng.toFixed(4)}`}
-                      </span>
-                      <a
-                        href={geoLocation.googleMapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center gap-1 font-bold text-emerald-700 hover:underline"
-                      >
-                        Map <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
                   )}
                 </div>
 
@@ -627,7 +696,17 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                     <p className="text-sm font-bold text-emerald-950">
                       Serviceable: Delivery within 12 Hours
                     </p>
-                    <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                    {useGpsAsActive && geoSuggestion ? (
+                      <p className="text-xs text-emerald-900 font-semibold mt-0.5">
+                        Delivering directly to your location in{" "}
+                        <strong className="text-emerald-950">{geoSuggestion.locality || geoSuggestion.displayName}</strong>.
+                      </p>
+                    ) : (
+                      <p className="text-xs text-slate-600 mt-0.5">
+                        Delivering to <strong className="text-slate-800">{activeZone.area} ({activeZone.pincode})</strong>.
+                      </p>
+                    )}
+                    <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
                       12-Hour delivery countdown begins once order is confirmed and prescription (if required) is verified by our pharmacist.
                     </p>
                   </div>
