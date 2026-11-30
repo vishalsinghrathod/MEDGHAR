@@ -1,7 +1,7 @@
 import QRCode from "qrcode";
 
-export const DEFAULT_MERCHANT_UPI_ID = "medghar@upi";
-export const MERCHANT_NAME = "MEDGHAR Siliguri Pharmacy";
+export const DEFAULT_MERCHANT_UPI_ID = "8250170240@ybl";
+export const MERCHANT_NAME = "VISHAL RAJ SINGH";
 
 export interface UpiPaymentParams {
   merchantUpiId: string;
@@ -13,7 +13,7 @@ export interface UpiPaymentParams {
 
 /**
  * Builds the official standard NPCI UPI Payment URI
- * e.g. upi://pay?pa=medghar@upi&pn=MEDGHAR%20Siliguri%20Pharmacy&am=499.00&cu=INR&tn=Order%20MG-123456
+ * e.g. upi://pay?pa=8250170240@ybl&pn=VISHAL%20RAJ%20SINGH&am=499.00&cu=INR&tn=Order%20MG-123456
  */
 export function buildUpiPaymentUri({
   merchantUpiId,
@@ -22,7 +22,7 @@ export function buildUpiPaymentUri({
   orderId,
   note,
 }: UpiPaymentParams): string {
-  const cleanUpi = merchantUpiId.trim();
+  const cleanUpi = (merchantUpiId || DEFAULT_MERCHANT_UPI_ID).trim();
   const cleanAmount = Number(amount).toFixed(2);
   const transactionNote = note || `Order ${orderId}`;
 
@@ -70,4 +70,25 @@ export function validateUtrReference(utr: string): boolean {
   const clean = (utr || "").trim();
   // Standard UPI UTRs are 12 digits, but some netbanking ref IDs are alphanumeric (10-22 chars)
   return /^[A-Za-z0-9]{8,24}$/.test(clean);
+}
+
+/**
+ * Builds app-specific UPI deep link intents for mobile users:
+ * - Generic UPI (system app chooser)
+ * - Google Pay
+ * - PhonePe
+ * - Paytm
+ * - BHIM
+ */
+export function buildUpiAppLinks(params: UpiPaymentParams) {
+  const genericUri = buildUpiPaymentUri(params);
+  const rawQuery = genericUri.replace("upi://pay?", "");
+
+  return {
+    generic: genericUri,
+    phonepe: `phonepe://pay?${rawQuery}`,
+    gpay: `gpay://upi/pay?${rawQuery}`,
+    paytm: `paytmmp://pay?${rawQuery}`,
+    bhim: `bhim://pay?${rawQuery}`,
+  };
 }

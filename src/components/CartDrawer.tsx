@@ -805,7 +805,7 @@ export function CartDrawer({
                         </div>
                       )}
 
-                      <div className="min-w-0 flex-1 space-y-1.5 text-xs text-slate-300">
+                      <div className="min-w-0 flex-1 space-y-2 text-xs text-slate-300">
                         <p>
                           <strong className="text-white">Merchant UPI ID:</strong>{" "}
                           <code className="bg-white/10 px-1.5 py-0.5 rounded font-bold text-emerald-300">
@@ -827,8 +827,30 @@ export function CartDrawer({
                             </>
                           )}
                         </button>
-                        <p className="text-[11px] text-slate-400">
-                          Place order to lock your 12-hour delivery slot, then enter your 12-digit UTR number.
+
+                        {/* Mobile Direct Pay Buttons */}
+                        <div className="pt-1.5 space-y-1.5">
+                          <p className="text-[11px] font-bold text-white flex items-center gap-1">
+                            <span>Direct Pay via Mobile UPI App:</span>
+                          </p>
+                          <div className="grid grid-cols-2 gap-2">
+                            <a
+                              href={`upi://pay?pa=${encodeURIComponent(merchantUpiId)}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${grandTotal.toFixed(2)}&cu=INR&tn=${encodeURIComponent("MEDGHAR Siliguri Medicine")}`}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 px-2.5 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 cursor-pointer"
+                            >
+                              <span>⚡ Open UPI App (₹{grandTotal})</span>
+                            </a>
+                            <a
+                              href={`phonepe://pay?pa=${encodeURIComponent(merchantUpiId)}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${grandTotal.toFixed(2)}&cu=INR&tn=${encodeURIComponent("MEDGHAR Siliguri Medicine")}`}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#5f259f] border border-purple-400/40 px-2.5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#6c2bb3] cursor-pointer"
+                            >
+                              <span>Open PhonePe</span>
+                            </a>
+                          </div>
+                        </div>
+
+                        <p className="text-[11px] text-slate-400 pt-0.5">
+                          Tap button on mobile to pay directly, or scan the QR code from another device.
                         </p>
                       </div>
                     </div>
@@ -889,28 +911,52 @@ export function CartDrawer({
                       </div>
                     )}
 
-                    <div className="flex-1 space-y-2 text-xs text-slate-300">
-                      <div>
-                        <span className="text-slate-400 block font-medium">Merchant UPI ID:</span>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <code className="bg-[#09221B] px-2 py-1 rounded border border-emerald-500/30 font-bold text-emerald-300 text-xs">
-                            {confirmedOrder.merchantUpiId || merchantUpiId}
-                          </code>
-                          <button
-                            type="button"
-                            onClick={handleCopyUpiId}
-                            className="p-1 text-slate-400 hover:text-emerald-300 cursor-pointer"
-                            title="Copy UPI ID"
-                          >
-                            {copiedUpi ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
-                          </button>
+                      <div className="flex-1 space-y-2.5 text-xs text-slate-300">
+                        <div>
+                          <span className="text-slate-400 block font-medium">Merchant UPI ID:</span>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <code className="bg-[#09221B] px-2 py-1 rounded border border-emerald-500/30 font-bold text-emerald-300 text-xs">
+                              {confirmedOrder.merchantUpiId || merchantUpiId}
+                            </code>
+                            <button
+                              type="button"
+                              onClick={handleCopyUpiId}
+                              className="p-1 text-slate-400 hover:text-emerald-300 cursor-pointer"
+                              title="Copy UPI ID"
+                            >
+                              {copiedUpi ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Direct Mobile UPI Pay Link */}
+                        <div className="p-3 rounded-xl bg-[#09221B] border border-emerald-500/30 space-y-2">
+                          <p className="font-extrabold text-white text-xs flex items-center gap-1.5">
+                            <span>Direct Pay ₹{confirmedOrder.totalAmount} on your Mobile:</span>
+                          </p>
+                          <div className="grid grid-cols-2 gap-2">
+                            <a
+                              href={`upi://pay?pa=${encodeURIComponent(confirmedOrder.merchantUpiId || merchantUpiId)}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${confirmedOrder.totalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${confirmedOrder.orderId}`)}`}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 cursor-pointer text-center"
+                            >
+                              ⚡ Pay in Any UPI App
+                            </a>
+                            <a
+                              href={`phonepe://pay?pa=${encodeURIComponent(confirmedOrder.merchantUpiId || merchantUpiId)}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${confirmedOrder.totalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${confirmedOrder.orderId}`)}`}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#5f259f] border border-purple-400/40 px-3 py-2 text-xs font-bold text-white shadow-md hover:bg-[#6c2bb3] cursor-pointer text-center"
+                            >
+                              Pay with PhonePe
+                            </a>
+                          </div>
+                          <p className="text-[10px] text-slate-400">
+                            Click above to open PhonePe / GPay with the exact ₹{confirmedOrder.totalAmount} amount prefilled automatically.
+                          </p>
+                        </div>
+
+                        <div className="text-[11px] text-slate-400 leading-relaxed bg-amber-400/10 p-2.5 rounded-lg border border-amber-400/25 text-amber-200">
+                          <strong>Verification Policy:</strong> After completing payment in your UPI app, submit the 12-digit UTR below so our admin can verify against bank records.
                         </div>
                       </div>
-
-                      <div className="text-[11px] text-slate-400 leading-relaxed bg-amber-400/10 p-2.5 rounded-lg border border-amber-400/25 text-amber-200">
-                        <strong>Manual Verification Policy:</strong> After scanning &amp; paying ₹{confirmedOrder.totalAmount}, please submit your 12-digit UPI UTR number below. Our store administrator will verify against bank records before marking Paid.
-                      </div>
-                    </div>
                   </div>
 
                   {/* UTR Submission Box */}

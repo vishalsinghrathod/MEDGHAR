@@ -477,6 +477,30 @@ export default function TrackOrderClient() {
 
                     {/* UTR Input Form */}
                     <div className="space-y-3">
+                      {/* Direct Mobile Pay CTA */}
+                      <div className="p-3.5 rounded-2xl bg-[#061510] border border-emerald-500/25 space-y-2">
+                        <p className="text-xs font-extrabold text-white">
+                          Pay Directly Using Mobile UPI App:
+                        </p>
+                        <div className="grid grid-cols-2 gap-2">
+                          <a
+                            href={`upi://pay?pa=${encodeURIComponent(searchedOrder.merchantUpiId || "8250170240@ybl")}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${searchedOrder.totalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${searchedOrder.orderId}`)}`}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 cursor-pointer text-center"
+                          >
+                            ⚡ Pay in UPI App (₹{searchedOrder.totalAmount})
+                          </a>
+                          <a
+                            href={`phonepe://pay?pa=${encodeURIComponent(searchedOrder.merchantUpiId || "8250170240@ybl")}&pn=${encodeURIComponent("VISHAL RAJ SINGH")}&am=${searchedOrder.totalAmount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Order ${searchedOrder.orderId}`)}`}
+                            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#5f259f] border border-purple-400/40 px-3 py-2 text-xs font-bold text-white shadow-md hover:bg-[#6c2bb3] cursor-pointer text-center"
+                          >
+                            Pay with PhonePe
+                          </a>
+                        </div>
+                        <p className="text-[10px] text-slate-400">
+                          Opens your UPI app with exact amount ₹{searchedOrder.totalAmount} ready to pay.
+                        </p>
+                      </div>
+
                       <div className="space-y-1">
                         <label className="text-xs font-bold text-white block">
                           Submit 12-Digit UTR / Transaction Reference Number

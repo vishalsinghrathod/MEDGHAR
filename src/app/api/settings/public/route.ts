@@ -19,14 +19,16 @@ export async function GET() {
     }
 
     return NextResponse.json({
-      merchantUpiId: config.merchantUpiId || "medghar@upi",
+      merchantUpiId: config.merchantUpiId || "8250170240@ybl",
       ownerShopName: config.ownerShopName || "MEDGHAR Siliguri Pharmacy",
+      merchantName: "VISHAL RAJ SINGH",
       customPaymentQrUrl: config.customPaymentQrUrl || staticQrPath || null,
     });
   } catch {
     return NextResponse.json({
-      merchantUpiId: "medghar@upi",
+      merchantUpiId: "8250170240@ybl",
       ownerShopName: "MEDGHAR Siliguri Pharmacy",
+      merchantName: "VISHAL RAJ SINGH",
       customPaymentQrUrl: null,
     });
   }
