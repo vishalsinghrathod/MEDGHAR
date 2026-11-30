@@ -7,37 +7,96 @@ export interface UpiPaymentParams {
   merchantUpiId: string;
   merchantName?: string;
   amount: number;
-  orderId: string;
+  orderId?: string;
   note?: string;
 }
 
 /**
- * Builds the official standard NPCI UPI Payment URI
- * e.g. upi://pay?pa=8250170240@ybl&pn=VISHAL%20RAJ%20SINGH&am=499.00&cu=INR&tn=Order%20MG-123456
- * Note: NPCI and PhonePe require mode=02 and mc=0000 for personal QR merchants to prevent "Something went wrong".
+ * Builds the official minimal standard NPCI UPI Payment URI
+ * e.g. upi://pay?pa=8250170240@ybl&pn=VISHAL%20RAJ%20SINGH&am=499.00&cu=INR
+ * Note: Keeping strictly minimal (pa, pn, am, cu) is required by PhonePe & GPay
+ * to avoid "Something went wrong" validation crashes.
  */
 export function buildUpiPaymentUri({
   merchantUpiId,
   merchantName = MERCHANT_NAME,
   amount,
-  orderId,
-  note,
 }: UpiPaymentParams): string {
   const cleanUpi = (merchantUpiId || DEFAULT_MERCHANT_UPI_ID).trim();
   const cleanAmount = Number(amount).toFixed(2);
-  const transactionNote = (note || `Order ${orderId}`).replace(/[^a-zA-Z0-9 ]/g, " ").trim();
 
   const params = new URLSearchParams({
     pa: cleanUpi,
     pn: merchantName,
     am: cleanAmount,
     cu: "INR",
-    tn: transactionNote,
-    mode: "02",
-    purpose: "00",
   });
 
   return `upi://pay?${params.toString()}`;
+}
+
+/**
+ * Builds Android Chrome Intent URI specifically targeted to the PhonePe package
+ * to cleanly launch the app directly without generic chooser failure.
+ */
+export function buildPhonePeIntentUri({
+  merchantUpiId,
+  merchantName = MERCHANT_NAME,
+  amount,
+}: UpiPaymentParams): string {
+  const cleanUpi = (merchantUpiId || DEFAULT_MERCHANT_UPI_ID).trim();
+  const cleanAmount = Number(amount).toFixed(2);
+
+  const query = new URLSearchParams({
+    pa: cleanUpi,
+    pn: merchantName,
+    am: cleanAmount,
+    cu: "INR",
+  }).toString();
+
+  return `intent://pay?${query}#Intent;scheme=upi;package=com.phonepe.app;end;`;
+}
+
+/**
+ * Builds Android Chrome Intent URI specifically targeted to Google Pay
+ */
+export function buildGPayIntentUri({
+  merchantUpiId,
+  merchantName = MERCHANT_NAME,
+  amount,
+}: UpiPaymentParams): string {
+  const cleanUpi = (merchantUpiId || DEFAULT_MERCHANT_UPI_ID).trim();
+  const cleanAmount = Number(amount).toFixed(2);
+
+  const query = new URLSearchParams({
+    pa: cleanUpi,
+    pn: merchantName,
+    am: cleanAmount,
+    cu: "INR",
+  }).toString();
+
+  return `intent://pay?${query}#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end;`;
+}
+
+/**
+ * Builds Android Chrome Intent URI specifically targeted to Paytm
+ */
+export function buildPaytmIntentUri({
+  merchantUpiId,
+  merchantName = MERCHANT_NAME,
+  amount,
+}: UpiPaymentParams): string {
+  const cleanUpi = (merchantUpiId || DEFAULT_MERCHANT_UPI_ID).trim();
+  const cleanAmount = Number(amount).toFixed(2);
+
+  const query = new URLSearchParams({
+    pa: cleanUpi,
+    pn: merchantName,
+    am: cleanAmount,
+    cu: "INR",
+  }).toString();
+
+  return `intent://pay?${query}#Intent;scheme=upi;package=net.one97.paytm;end;`;
 }
 
 /**
