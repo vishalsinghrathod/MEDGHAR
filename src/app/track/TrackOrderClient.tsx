@@ -71,6 +71,24 @@ export default function TrackOrderClient() {
   const [utrSuccess, setUtrSuccess] = useState<string | null>(null);
   const [utrError, setUtrError] = useState<string | null>(null);
   const [submittingUtr, startUtrTransition] = useTransition();
+  const [customPaymentQrUrl, setCustomPaymentQrUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadPublicSettings() {
+      try {
+        const res = await fetch("/api/settings/public");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.customPaymentQrUrl) {
+            setCustomPaymentQrUrl(data.customPaymentQrUrl);
+          }
+        }
+      } catch {
+        // ignore
+      }
+    }
+    loadPublicSettings();
+  }, []);
 
   const fetchOrder = async (id: string) => {
     if (!id.trim()) return;
@@ -425,13 +443,13 @@ export default function TrackOrderClient() {
                 {searchedOrder.paymentStatus !== "Verified / Paid" && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
                     {/* QR Display */}
-                    {searchedOrder.upiQrDataUrl && (
+                    {(customPaymentQrUrl || searchedOrder.upiQrDataUrl) && (
                       <div className="flex flex-col items-center p-4 rounded-2xl bg-[#061510] border border-emerald-500/20">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={searchedOrder.upiQrDataUrl}
+                          src={customPaymentQrUrl || searchedOrder.upiQrDataUrl}
                           alt="Order UPI Payment QR Code"
-                          className="h-48 w-48 rounded-xl shadow-lg border border-white/10 bg-white p-1"
+                          className="h-48 w-48 rounded-xl shadow-lg border border-white/10 bg-white p-1 object-contain"
                         />
                         <p className="text-xs font-bold text-white mt-2">
                           Exact Amount: ₹{searchedOrder.totalAmount}
@@ -440,19 +458,19 @@ export default function TrackOrderClient() {
                           <button
                             type="button"
                             onClick={handleCopyUpi}
-                            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/20 transition"
+                            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/20 transition cursor-pointer"
                           >
                             {copiedUpi ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                             <span>{copiedUpi ? "Copied" : "Copy UPI"}</span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={handleDownloadQr}
-                            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/20 transition"
+                          <a
+                            href={customPaymentQrUrl || searchedOrder.upiQrDataUrl}
+                            download={`medghar-upi-${searchedOrder.orderId}.png`}
+                            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/20 transition cursor-pointer"
                           >
                             <Download className="h-3.5 w-3.5" />
                             <span>Save QR</span>
-                          </button>
+                          </a>
                         </div>
                       </div>
                     )}
