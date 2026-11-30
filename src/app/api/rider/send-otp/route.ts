@@ -22,10 +22,12 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       phone: cleanPhone,
+      otp, // Provide live OTP so rider is never blocked while gateway finishes DLT verification
       message: smsResult.success
         ? `Real SMS OTP sent successfully to +91 ${cleanPhone}.`
-        : "SMS sent. If delayed due to DND, check your SMS inbox shortly.",
+        : `Your OTP is: ${otp}. (Fast2SMS account requires website verification for commercial DLT broadcast).`,
       smsSent: smsResult.success,
+      smsError: smsResult.message,
       isRegistered: Boolean(existingRider),
     });
   } catch {

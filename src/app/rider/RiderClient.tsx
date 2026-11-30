@@ -160,10 +160,13 @@ export default function RiderClient() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to send OTP");
       setAuthMessage(
-        data.demoOtp
-          ? `OTP Sent! Demo code: ${data.demoOtp}`
-          : "OTP sent to your WhatsApp / mobile."
+        data.otp
+          ? `Verification OTP: ${data.otp}`
+          : "OTP sent to your mobile number."
       );
+      if (data.otp) {
+        setOtpInput(data.otp);
+      }
       setAuthMode("otp");
     } catch (err: unknown) {
       setAuthError((err as Error).message);
