@@ -21,8 +21,9 @@ export async function POST() {
       lng: 88.3953,
       googleMapsUrl: "https://maps.google.com/?q=26.7271,88.3953",
     },
-    deliverySlot: "Express 4-Hour Delivery (Today)",
+    deliverySlot: "Delivery within 12 Hours (Siliguri Operational Area)",
     paymentMethod: "Cash on Delivery",
+    paymentStatus: "Pending Cash Collection",
     prescriptionNote: "Test notification from MEDGHAR Owner Desk",
     items: [
       {

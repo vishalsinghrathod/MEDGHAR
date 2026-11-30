@@ -10,6 +10,8 @@ export type MedicineCategory =
   | "Skin & First Aid"
   | "Baby & Mother Care";
 
+export type ScheduleCategory = "OTC" | "Schedule H" | "Schedule H1" | "Schedule X";
+
 export interface Medicine {
   id: string;
   name: string;
@@ -21,10 +23,15 @@ export interface Medicine {
   mrp: number;
   inStock: boolean;
   rxRequired: boolean;
+  scheduleCategory?: ScheduleCategory;
   popular?: boolean;
   isCustomAdded?: boolean;
   description: string;
   dosageForm: "Tablet" | "Syrup" | "Capsule" | "Gel / Cream" | "Drops" | "Liquid" | "Device / Strips" | "Care";
+  manufacturer?: string;
+  compositionStrength?: string;
+  composition?: string;
+  imageUrl?: string;
 }
 
 export interface CartItem {
@@ -47,12 +54,34 @@ export interface PrescriptionAttachment {
   uploadedAt: string;
 }
 
+export type PrescriptionReviewStatus =
+  | "No Rx Required"
+  | "Pending Review"
+  | "Approved"
+  | "Rejected";
+
 export type DeliverySlot =
+  | "Delivery within 12 Hours (Siliguri Operational Area)"
   | "Express 4-Hour Delivery (Today)"
   | "Evening Slot (5 PM - 9 PM Today)"
   | "Next Morning (8 AM - 12 PM, Within 24h)";
 
-export type PaymentMethod = "Cash on Delivery" | "UPI on Delivery";
+export type PaymentMethod =
+  | "Cash on Delivery"
+  | "UPI Dynamic QR Code";
+
+export type PaymentStatus =
+  | "Pending Cash Collection"
+  | "Pending UPI Verification"
+  | "Verified / Paid"
+  | "Failed / Rejected";
+
+export interface PaymentAuditLog {
+  timestamp: string;
+  action: string;
+  actor: string;
+  notes?: string;
+}
 
 export interface GeoLocationData {
   lat: number;
@@ -61,6 +90,20 @@ export interface GeoLocationData {
   accuracyMeters?: number;
   detectedAddress?: string;
 }
+
+export type OrderStatus =
+  | "Order Placed"
+  | "Prescription Pending"
+  | "Prescription Under Review"
+  | "Order Confirmed"
+  | "Preparing Order"
+  | "Packed"
+  | "Out for Delivery"
+  | "Delivered"
+  | "Cancelled"
+  | "Rejected"
+  // Legacy backward-compatibility status support
+  | "Confirmed — Preparing 1-Day Dispatch";
 
 export interface OrderRequestPayload {
   customerName: string;
@@ -71,8 +114,10 @@ export interface OrderRequestPayload {
   addressLine: string;
   landmark?: string;
   location?: GeoLocationData;
-  deliverySlot: DeliverySlot;
+  deliverySlot?: DeliverySlot | string;
+  deliveryInstructions?: string;
   paymentMethod: PaymentMethod;
+  upiTransactionRef?: string; // UTR reference submitted by customer
   prescriptionNote?: string;
   prescriptions?: PrescriptionAttachment[];
   items: Array<{
@@ -83,6 +128,7 @@ export interface OrderRequestPayload {
     price: number;
     quantity: number;
     rxRequired: boolean;
+    scheduleCategory?: ScheduleCategory;
   }>;
   customMedicines?: CustomMedicineItem[];
 }
@@ -103,9 +149,64 @@ export interface OrderRecord extends OrderRequestPayload {
   subtotal: number;
   deliveryFee: number;
   totalAmount: number;
-  status: "Confirmed — Preparing 1-Day Dispatch" | "Out for Local Delivery" | "Delivered";
+  status: OrderStatus;
+  
+  // 12-Hour SLA timing fields
+  confirmedAt?: string;
+  slaDeadline?: string;
+  isDelayed?: boolean;
+  deliveredAt?: string;
+  cancelledAt?: string;
+  cancellationReason?: string;
+  internalNotes?: string;
+
+  // Prescription verification lifecycle
+  prescriptionStatus?: PrescriptionReviewStatus;
+  prescriptionRejectionReason?: string;
+  prescriptionReviewedAt?: string;
+  prescriptionReviewedBy?: string;
+
+  // Payment status & verification lifecycle
+  paymentStatus: PaymentStatus;
+  merchantUpiId?: string;
+  upiQrDataUrl?: string;
+  paymentVerifiedAt?: string;
+  paymentVerifiedBy?: string;
+  cashCollectedAt?: string;
+  cashCollectedBy?: string;
+  paymentAuditLogs?: PaymentAuditLog[];
+
   notifications: {
     whatsapp: ChannelDispatchResult;
     email: ChannelDispatchResult;
   };
+}
+
+export interface DeliveryZone {
+  pincode: string;
+  area: string;
+  active: boolean;
+  deliveryFee: number;
+  minFreeDeliveryThreshold: number;
+  deliveryCommitment: string;
+}
+
+export interface CustomerAddress {
+  id: string;
+  name: string;
+  phone: string;
+  locality: string;
+  pincode: string;
+  addressLine: string;
+  landmark?: string;
+  isDefault?: boolean;
+}
+
+export interface CustomerUser {
+  id: string;
+  phone: string;
+  name: string;
+  email?: string;
+  createdAt: string;
+  savedAddresses: CustomerAddress[];
 }

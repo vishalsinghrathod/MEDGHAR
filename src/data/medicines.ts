@@ -14,14 +14,14 @@ export const MEDICINE_CATEGORIES: MedicineCategory[] = [
 ];
 
 export const LOCAL_DELIVERY_ZONES = [
-  { pincode: "734001", area: "Sevoke Road, Hakim Para & Bidhan Market", eta: "Within 2–4 Hours" },
-  { pincode: "734003", area: "Pradhan Nagar & Champasari", eta: "Within 4 Hours" },
-  { pincode: "734004", area: "Hill Cart Road, Khalpara & Mahabirsthan", eta: "Within 3–5 Hours" },
-  { pincode: "734005", area: "Ashram Para, Deshbandhu Para & Milanpally", eta: "Same Day (Under 6 Hours)" },
-  { pincode: "734006", area: "Matigara, City Centre & Uttorayon", eta: "Guaranteed 1-Day Delivery" },
-  { pincode: "734007", area: "Salugara & Dabgram", eta: "Guaranteed 1-Day Delivery" },
-  { pincode: "734008", area: "Shivmandir & Bagdogra Road", eta: "Guaranteed 1-Day Delivery" },
-  { pincode: "734010", area: "Bhaktinagar & Eastern Bypass", eta: "Same Day (Under 6 Hours)" },
+  { pincode: "734001", area: "Sevoke Road, Hakim Para & Bidhan Market", eta: "Delivery within 12 Hours" },
+  { pincode: "734003", area: "Pradhan Nagar & Champasari", eta: "Delivery within 12 Hours" },
+  { pincode: "734004", area: "Hill Cart Road, Khalpara & Mahabirsthan", eta: "Delivery within 12 Hours" },
+  { pincode: "734005", area: "Ashram Para, Deshbandhu Para & Milanpally", eta: "Delivery within 12 Hours" },
+  { pincode: "734006", area: "Matigara, City Centre & Uttorayon", eta: "Delivery within 12 Hours" },
+  { pincode: "734007", area: "Salugara & Dabgram", eta: "Delivery within 12 Hours" },
+  { pincode: "734008", area: "Shivmandir & Bagdogra Road", eta: "Delivery within 12 Hours" },
+  { pincode: "734010", area: "Bhaktinagar & Eastern Bypass", eta: "Delivery within 12 Hours" },
 ];
 
 export const MEDICINES_CATALOG: Medicine[] = [

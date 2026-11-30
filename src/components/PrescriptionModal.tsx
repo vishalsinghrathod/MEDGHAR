@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { X, FileImage, ArrowRight, CheckCircle2 } from "lucide-react";
+import { X, FileImage, ArrowRight, CheckCircle2, ShieldCheck, Clock } from "lucide-react";
 import { PrescriptionAttachment } from "@/types/medicine";
 import { PrescriptionUploader } from "./PrescriptionUploader";
 
@@ -39,40 +39,43 @@ export function PrescriptionModal({
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-xs p-0 sm:p-4"
+      className="animate-fade-in fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="rx-modal-title"
     >
       <div
-        className="animate-modal-pop w-full sm:max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-[#0D1916] text-slate-100 shadow-2xl border border-emerald-500/20 overflow-hidden"
+        className="animate-modal-pop w-full sm:max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white text-slate-800 shadow-2xl border border-slate-200 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 bg-gradient-to-r from-emerald-950/80 to-[#0D1916]">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 bg-emerald-50/60">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300">
-              <FileImage className="h-4.5 w-4.5" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 font-bold">
+              <FileImage className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h3 id="rx-modal-title" className="text-base font-bold text-white truncate">
+              <h3 id="rx-modal-title" className="text-base font-extrabold text-slate-900 truncate">
                 Upload Doctor Prescription (Rx)
               </h3>
-              <p className="text-xs text-slate-400 truncate">
-                Send prescription photo or PDF — we pack &amp; deliver in 1 day
+              <p className="text-xs text-slate-500 truncate flex items-center gap-1 font-medium mt-0.5">
+                <Clock className="h-3.5 w-3.5 text-emerald-600" />
+                <span>Delivered within 12 Hours in Siliguri after approval</span>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
             aria-label="Close prescription upload"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
+        {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           <PrescriptionUploader
             prescriptions={prescriptions}
@@ -81,37 +84,36 @@ export function PrescriptionModal({
           />
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              Instructions for Pharmacist (Optional)
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              Doctor Instructions or Dosage Notes (Optional)
             </label>
             <textarea
               rows={2}
               value={prescriptionNote}
               onChange={(e) => onChangeNote(e.target.value)}
-              placeholder="e.g., Give all medicines for 5 days, or call me before billing..."
-              className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
+              placeholder="e.g. Please provide for 10 days / call before packing..."
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 shadow-2xs"
             />
           </div>
 
-          <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 text-xs text-slate-300 leading-relaxed space-y-1">
-            <p className="font-bold text-emerald-300 flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5" /> How Prescription Orders Work:
+          <div className="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-3.5 text-xs text-slate-700 leading-relaxed space-y-1.5">
+            <p className="font-bold text-emerald-800 flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-emerald-600" /> Pharmacist Verification &amp; 12-Hour SLA Policy:
             </p>
-            <p>
-              1. Upload your doctor&apos;s parchi/prescription photo or PDF.
-              <br />
-              2. Enter your Siliguri delivery address &amp; confirm order.
-              <br />
-              3. Our licensed pharmacist verifies dosages, confirms total on WhatsApp, and delivers within 24 hours.
-            </p>
+            <ul className="list-disc list-inside space-y-1 text-slate-600 text-[11px]">
+              <li>Our registered Siliguri pharmacist verifies your doctor&apos;s prescription before dispensing.</li>
+              <li><strong>The 12-hour delivery commitment begins immediately upon order confirmation and prescription approval.</strong></li>
+              <li>Pay via <strong>Cash on Delivery</strong> or <strong>UPI Dynamic QR</strong> at your doorstep.</li>
+            </ul>
           </div>
         </div>
 
-        <div className="border-t border-white/10 bg-[#081210] px-5 py-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+        {/* Footer */}
+        <div className="border-t border-slate-100 bg-slate-50 px-5 py-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
+            className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs"
           >
             {prescriptions.length > 0 ? "Save & Keep Browsing" : "Cancel"}
           </button>
@@ -122,7 +124,7 @@ export function PrescriptionModal({
               onClose();
               onProceedToCheckout();
             }}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-sm hover:from-emerald-400 hover:to-teal-500 disabled:opacity-45 disabled:cursor-not-allowed transition cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
           >
             Proceed to Order ({prescriptions.length} Rx) <ArrowRight className="h-4 w-4" />
           </button>

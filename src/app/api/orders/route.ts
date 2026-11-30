@@ -3,7 +3,10 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { listOrders, saveOrder } from "@/lib/order-store";
 import { sendEmailNotification, sendWhatsAppNotification } from "@/lib/notifications";
 import { isSupabaseConfigured } from "@/lib/supabase";
-import { OrderRecord, OrderRequestPayload, PrescriptionAttachment } from "@/types/medicine";
+import { OrderRecord, OrderRequestPayload, PaymentMethod, PaymentStatus, PrescriptionAttachment } from "@/types/medicine";
+import { isServiceableSiliguri, calculateDeliveryFee } from "@/lib/delivery-config";
+import { getEffectiveNotificationConfig } from "@/lib/notification-config";
+import { generateUpiQrDataUrl } from "@/lib/upi-qr";
 
 const ALLOWED_RX_DATA_URL_RE = /^data:(image\/(?:jpeg|jpg|png|webp|heic|heif)|application\/pdf);base64,([A-Za-z0-9+/=]+)$/i;
 const MAX_RX_FILES = 4;
@@ -61,10 +64,41 @@ export async function POST(request: Request) {
 
     if (!payload.customerName?.trim() || !payload.customerPhone?.trim() || !payload.addressLine?.trim()) {
       return NextResponse.json(
-        { error: "Customer name, phone number, and local delivery address are required." },
+        { error: "Customer name, valid 10-digit phone number, and Siliguri delivery address are required." },
         { status: 400 }
       );
     }
+
+    const cleanPhone = payload.customerPhone.replace(/[^\d]/g, "");
+    if (cleanPhone.length < 10) {
+      return NextResponse.json(
+        { error: "Please enter a valid 10-digit mobile number." },
+        { status: 400 }
+      );
+    }
+
+    // Strict Serviceability Check for Siliguri
+    const serviceability = isServiceableSiliguri(payload.pincode, payload.locality);
+    if (!serviceability.serviceable) {
+      return NextResponse.json(
+        { error: serviceability.reason || "Delivery address is outside our active Siliguri 12-hour coverage." },
+        { status: 400 }
+      );
+    }
+
+    // Strict Payment Method Check: ONLY TWO ALLOWED
+    const requestedPayment = payload.paymentMethod as string;
+    const isUpi = requestedPayment === "UPI Dynamic QR Code" || requestedPayment === "UPI on Delivery";
+    const isCod = requestedPayment === "Cash on Delivery";
+
+    if (!isUpi && !isCod) {
+      return NextResponse.json(
+        { error: "Invalid payment method. MED GHAR strictly supports only 'Cash on Delivery' and 'UPI Dynamic QR Code'." },
+        { status: 400 }
+      );
+    }
+
+    const paymentMethod: PaymentMethod = isUpi ? "UPI Dynamic QR Code" : "Cash on Delivery";
 
     const sanitizedPrescriptions = sanitizePrescriptions(payload.prescriptions);
     const hasCartItems = Array.isArray(payload.items) && payload.items.length > 0;
@@ -73,20 +107,60 @@ export async function POST(request: Request) {
 
     if (!hasCartItems && !hasCustomItems && !hasPrescriptions) {
       return NextResponse.json(
-        { error: "Please add a medicine, custom request, or upload a prescription before placing an order." },
+        { error: "Please add a medicine or upload a doctor prescription to place an order." },
         { status: 400 }
       );
     }
+
+    // Prescription validation: If any cart item requires Rx and no prescription is provided, flag it
+    const requiresRx = (payload.items || []).some((item) => item.rxRequired);
+    const rxUploaded = sanitizedPrescriptions.length > 0;
 
     const subtotal = (payload.items || []).reduce(
       (sum, item) => sum + Number(item.price) * Number(item.quantity),
       0
     );
-    const deliveryFee = subtotal === 0 || subtotal >= 499 ? 0 : 40;
+    const deliveryFee = calculateDeliveryFee(subtotal, serviceability.zone);
     const totalAmount = subtotal + deliveryFee;
 
     const orderId = `MG-${Date.now().toString().slice(-6)}-${Math.floor(10 + Math.random() * 90)}`;
     const createdAt = new Date().toISOString();
+
+    const notifConfig = await getEffectiveNotificationConfig();
+    const merchantUpiId = notifConfig.merchantUpiId || "medghar@upi";
+
+    // Dynamic UPI QR code generation if UPI is selected
+    let upiQrDataUrl: string | undefined = undefined;
+    if (isUpi) {
+      upiQrDataUrl = await generateUpiQrDataUrl({
+        merchantUpiId,
+        merchantName: notifConfig.ownerShopName || "MEDGHAR Siliguri Pharmacy",
+        amount: totalAmount,
+        orderId,
+        note: `MEDGHAR Order ${orderId}`,
+      });
+    }
+
+    const initialPaymentStatus: PaymentStatus = isUpi
+      ? "Pending UPI Verification"
+      : "Pending Cash Collection";
+
+    // Prescription review lifecycle:
+    // If Rx required or prescription uploaded, initial status is "Prescription Under Review"
+    // Otherwise "Order Placed"
+    const initialStatus = requiresRx
+      ? rxUploaded
+        ? "Prescription Under Review"
+        : "Prescription Pending"
+      : rxUploaded
+      ? "Prescription Under Review"
+      : "Order Placed";
+
+    const prescriptionStatus = requiresRx || rxUploaded
+      ? rxUploaded
+        ? "Pending Review"
+        : "Pending Review"
+      : "No Rx Required";
 
     const sanitizedLocation =
       payload.location &&
@@ -103,6 +177,7 @@ export async function POST(request: Request) {
 
     const baseOrder: OrderRecord = {
       ...payload,
+      customerPhone: cleanPhone,
       location: sanitizedLocation,
       items: payload.items || [],
       customMedicines: payload.customMedicines || [],
@@ -112,7 +187,23 @@ export async function POST(request: Request) {
       subtotal,
       deliveryFee,
       totalAmount,
-      status: "Confirmed — Preparing 1-Day Dispatch",
+      deliverySlot: "Delivery within 12 Hours (Siliguri Operational Area)",
+      deliveryInstructions: payload.deliveryInstructions?.trim() || undefined,
+      paymentMethod,
+      paymentStatus: initialPaymentStatus,
+      merchantUpiId: isUpi ? merchantUpiId : undefined,
+      upiQrDataUrl,
+      upiTransactionRef: payload.upiTransactionRef?.trim() || undefined,
+      paymentAuditLogs: [
+        {
+          timestamp: createdAt,
+          action: `Order placed with ${paymentMethod}`,
+          actor: payload.customerName,
+          notes: isUpi ? "Generated Dynamic UPI QR" : "Cash on delivery selected",
+        },
+      ],
+      status: initialStatus,
+      prescriptionStatus,
       notifications: {
         whatsapp: {
           channel: "whatsapp",
@@ -150,7 +241,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Order placement error:", error);
     return NextResponse.json(
-      { error: "Unable to place order right now. Please try again." },
+      { error: "Unable to place order right now. Please verify details and try again." },
       { status: 500 }
     );
   }

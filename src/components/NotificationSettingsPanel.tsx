@@ -26,6 +26,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
 
   const [ownerWhatsappNumber, setOwnerWhatsappNumber] = useState("");
   const [ownerEmail, setOwnerEmail] = useState("");
+  const [merchantUpiId, setMerchantUpiId] = useState("");
   const [callMeBotApiKey, setCallMeBotApiKey] = useState("");
   const [whatsappWebhookUrl, setWhatsappWebhookUrl] = useState("");
   const [twilioAccountSid, setTwilioAccountSid] = useState("");
@@ -60,6 +61,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
         setSettings(s);
         setOwnerWhatsappNumber(s.ownerWhatsappNumber || "");
         setOwnerEmail(s.ownerEmail || "");
+        setMerchantUpiId(s.merchantUpiId || "");
         setWhatsappWebhookUrl(s.whatsappWebhookUrl || "");
         setTwilioAccountSid(s.twilioAccountSid || "");
         setTwilioWhatsappFrom(s.twilioWhatsappFrom || "whatsapp:+14155238886");
@@ -97,6 +99,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
           ownerWhatsappNumber,
           callMeBotPhone: ownerWhatsappNumber,
           ownerEmail,
+          merchantUpiId,
           callMeBotApiKey: callMeBotApiKey || undefined,
           whatsappWebhookUrl,
           twilioAccountSid,
@@ -205,6 +208,25 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
           onSubmit={handleSave}
           className="animate-fade-up border-t border-white/10 px-4 sm:px-5 py-5 space-y-5 bg-[#081210]"
         >
+          <div className="rounded-2xl border border-white/10 bg-[#0D1916] p-4 space-y-3">
+            <h3 className="inline-flex items-center gap-2 text-sm font-extrabold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 text-xs">₹</span>
+              Owner Merchant UPI ID (for Dynamic QR Payment)
+            </h3>
+            <p className="text-xs text-slate-400">
+              Payments from customers go directly to this UPI ID. Dynamic QR codes with the exact order total are generated with this address.
+            </p>
+            <div className="max-w-md">
+              <input
+                type="text"
+                value={merchantUpiId}
+                onChange={(e) => setMerchantUpiId(e.target.value)}
+                placeholder="e.g. medghar@okaxis, yourname@upi"
+                className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2 text-sm font-mono font-semibold text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              />
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* WhatsApp Auto-Send Configuration */}
             <div className="min-w-0 rounded-2xl border border-white/10 bg-[#0D1916] p-4 space-y-3.5">

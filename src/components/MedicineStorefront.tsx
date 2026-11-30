@@ -21,6 +21,9 @@ import {
   ExternalLink,
   X,
   FileImage,
+  Info,
+  PackageCheck,
+  ChevronRight,
 } from "lucide-react";
 import {
   LOCAL_DELIVERY_ZONES,
@@ -37,10 +40,12 @@ import {
 } from "@/types/medicine";
 import { MAX_PRESCRIPTION_FILES } from "@/lib/prescription-upload";
 import { detectBrowserLocation, DetectedLocationResult } from "@/lib/geolocation";
+import { DELIVERY_PROMISE, DELIVERY_PROMISE_FULL } from "@/lib/delivery-config";
 import { MedgharLogo } from "./MedgharLogo";
 import { CartDrawer } from "./CartDrawer";
 import { CustomMedicineModal } from "./CustomMedicineModal";
 import { PrescriptionModal } from "./PrescriptionModal";
+import { ProductDetailModal } from "./ProductDetailModal";
 
 interface MedicineStorefrontProps {
   initialMedicines?: Medicine[];
@@ -62,6 +67,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
   const [isRxModalOpen, setIsRxModalOpen] = useState(false);
+  const [selectedProductForModal, setSelectedProductForModal] = useState<Medicine | null>(null);
   const [preferredCartStep, setPreferredCartStep] = useState<"cart" | "checkout">("cart");
   const [geoLocation, setGeoLocation] = useState<GeoLocationData | null>(null);
   const [geoSuggestion, setGeoSuggestion] = useState<DetectedLocationResult["suggestion"]>(null);
@@ -188,9 +194,9 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
   );
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[#060d0b] text-slate-100">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-slate-50 text-slate-800">
       {/* Top Announcement Strip */}
-      <div className="border-b border-emerald-500/20 bg-gradient-to-r from-[#04241B] via-[#07382B] to-[#04241B] text-emerald-100 text-[11px] sm:text-xs py-2 px-3 sm:px-4">
+      <div className="border-b border-emerald-100 bg-emerald-700 text-white text-[11px] sm:text-xs py-2 px-3 sm:px-4">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 min-w-0">
           <div className="flex items-center gap-2 font-medium min-w-0">
             <span className="relative flex h-2 w-2 shrink-0">
@@ -198,59 +204,72 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
               <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-300" />
             </span>
             <span className="leading-snug">
-              <strong className="text-white">1-Day Guaranteed Delivery Across Siliguri</strong> •
-              Free above ₹499
+              <strong className="text-white font-bold">{DELIVERY_PROMISE}</strong> across Siliguri •
+              Free delivery on orders above ₹499
             </span>
           </div>
-          <div className="hidden sm:flex items-center gap-4 text-emerald-200/90">
-            <span className="inline-flex items-center gap-1.5">
-              <BellRing className="h-3.5 w-3.5 text-amber-300" /> Instant WhatsApp &amp; Email
-              Order Alerts
+          <div className="flex items-center gap-4 text-emerald-100">
+            <Link
+              href="/track"
+              className="inline-flex items-center gap-1.5 font-bold hover:text-white underline underline-offset-2"
+            >
+              <PackageCheck className="h-3.5 w-3.5 text-amber-300" /> Track My Order
+            </Link>
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-emerald-100">
+              <BellRing className="h-3.5 w-3.5 text-amber-300" /> WhatsApp &amp; Email Updates
             </span>
           </div>
         </div>
       </div>
 
       {/* Main Sticky Header */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#08120F]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3 min-w-0">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-xs">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 sm:py-3.5 min-w-0">
           <Link href="/" className="min-w-0 shrink-0">
             <MedgharLogo size="sm" />
           </Link>
 
           {/* Local Area Selector Pill (Desktop) */}
-          <div className="hidden lg:flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-950/50 px-3.5 py-1.5 text-xs">
-            <MapPin className="h-3.5 w-3.5 text-emerald-400" />
-            <span className="font-medium text-slate-300">Siliguri Area:</span>
+          <div className="hidden lg:flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-3.5 py-1.5 text-xs">
+            <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+            <span className="font-semibold text-slate-600">Siliguri Area:</span>
             <select
               value={selectedPincode}
               onChange={(e) => setSelectedPincode(e.target.value)}
               aria-label="Select Siliguri delivery area"
-              className="bg-transparent font-bold text-white focus:outline-none cursor-pointer max-w-[240px] truncate"
+              className="bg-transparent font-bold text-emerald-900 focus:outline-none cursor-pointer max-w-[240px] truncate"
             >
               {LOCAL_DELIVERY_ZONES.map((zone) => (
-                <option key={zone.pincode} value={zone.pincode} className="bg-[#0D1916] text-white">
+                <option key={zone.pincode} value={zone.pincode} className="bg-white text-slate-800">
                   {zone.area} ({zone.pincode})
                 </option>
               ))}
             </select>
-            <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-slate-950">
-              1-Day
+            <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+              12 Hours
             </span>
           </div>
 
           {/* Right Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <Link
+              href="/track"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 transition cursor-pointer"
+            >
+              <PackageCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <span>Track Order</span>
+            </Link>
+
             <button
               type="button"
               onClick={() => setIsRxModalOpen(true)}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 sm:px-3.5 py-2 text-xs font-semibold transition cursor-pointer shrink-0 ${
                 prescriptions.length > 0
-                  ? "border-amber-400/50 bg-amber-400/15 text-amber-200 hover:bg-amber-400/25"
-                  : "border-emerald-400/35 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400/60 hover:bg-emerald-500/20"
+                  ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:border-emerald-300 hover:bg-emerald-100"
               }`}
             >
-              <FileImage className="h-3.5 w-3.5 text-emerald-300 shrink-0" />
+              <FileImage className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
               <span className="sm:hidden">
                 {prescriptions.length > 0 ? `Rx (${prescriptions.length})` : "Add Rx"}
               </span>
@@ -262,9 +281,9 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
             <button
               type="button"
               onClick={() => setIsCustomModalOpen(true)}
-              className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-400/50 hover:bg-emerald-500/10 transition cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 transition cursor-pointer shadow-xs"
             >
-              <FilePlus2 className="h-3.5 w-3.5 text-emerald-400" />
+              <FilePlus2 className="h-3.5 w-3.5 text-emerald-600" />
               <span>Request Any Medicine</span>
             </button>
 
@@ -274,15 +293,15 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                 setPreferredCartStep("cart");
                 setIsCartOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-emerald-950/60 hover:from-emerald-400 hover:to-teal-500 transition cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl bg-emerald-600 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-700/20 hover:bg-emerald-500 transition cursor-pointer shrink-0"
             >
               <ShoppingCart className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Cart</span>
-              <span className="rounded-lg bg-slate-950/20 px-1.5 sm:px-2 py-0.5 text-xs font-extrabold tabular-nums">
+              <span className="rounded-lg bg-emerald-800/40 px-1.5 sm:px-2 py-0.5 text-xs font-extrabold tabular-nums">
                 {cartCount}
               </span>
               {cartTotal > 0 && (
-                <span className="hidden sm:inline border-l border-slate-950/25 pl-2 tabular-nums">
+                <span className="hidden sm:inline border-l border-emerald-500 pl-2 tabular-nums">
                   ₹{cartTotal}
                 </span>
               )}
@@ -292,25 +311,25 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-white/10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-emerald-900/30 via-[#081310] to-[#060d0b]">
-        <div className="mx-auto max-w-7xl px-3.5 sm:px-6 py-7 sm:py-12 lg:py-14">
+      <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-emerald-50/70 via-white to-slate-50">
+        <div className="mx-auto max-w-7xl px-3.5 sm:px-6 py-8 sm:py-12 lg:py-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
             <div className="animate-fade-up lg:col-span-7 min-w-0 space-y-4 sm:space-y-5">
-              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold text-amber-300">
-                <Sparkles className="h-3.5 w-3.5 text-amber-300 shrink-0" />
-                <span className="truncate">Siliguri&apos;s Trusted Local Medical Store</span>
+              <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-emerald-200 bg-emerald-100/60 px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold text-emerald-900 shadow-xs">
+                <Sparkles className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                <span className="truncate">Siliguri&apos;s Trusted Local Online Pharmacy</span>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.14]">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.16]">
                 Every medicine Siliguri needs, delivered{" "}
-                <span className="text-emerald-400">within 1 day.</span>
+                <span className="text-emerald-700 underline decoration-emerald-300 decoration-wavy underline-offset-6">
+                  within 12 hours.
+                </span>
               </h1>
 
-              <p className="max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
-                Serving Sevoke Road, Pradhan Nagar, Hakim Para, Matigara, Shivmandir &amp; all
-                nearby Siliguri wards. Your order instantly sends your{" "}
-                <strong className="text-white">GPS pin, address &amp; medicine list</strong> to our
-                pharmacist on <strong className="text-white">WhatsApp &amp; Email</strong>.
+              <p className="max-w-2xl text-sm sm:text-base text-slate-600 leading-relaxed">
+                {DELIVERY_PROMISE_FULL} Serving Sevoke Road, Pradhan Nagar, Hakim Para, Matigara,
+                Shivmandir &amp; all local wards. Direct Cash on Delivery or Dynamic UPI QR.
               </p>
 
               {/* Search Bar in Hero */}
@@ -322,14 +341,14 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search Dolo 650, Pan 40, Telma, Cetirizine, syrup..."
-                    className="w-full rounded-2xl border border-white/15 bg-[#0D1916] pl-10 pr-10 py-3.5 text-sm text-white shadow-lg shadow-black/30 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-4 focus:ring-emerald-500/20 transition"
+                    className="w-full rounded-2xl border border-slate-300 bg-white pl-10 pr-10 py-3.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/15 transition"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
                       aria-label="Clear search"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -339,9 +358,9 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                   <button
                     type="button"
                     onClick={() => setIsRxModalOpen(true)}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-400/40 bg-amber-400/15 px-4 py-3.5 text-sm font-bold text-amber-200 hover:bg-amber-400/25 active:scale-[0.98] transition cursor-pointer shrink-0"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm font-bold text-amber-900 hover:bg-amber-100 shadow-xs transition cursor-pointer shrink-0"
                   >
-                    <FileImage className="h-4 w-4" />
+                    <FileImage className="h-4 w-4 text-amber-700" />
                     {prescriptions.length > 0
                       ? `Rx (${prescriptions.length})`
                       : "Upload Prescription"}
@@ -349,20 +368,20 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                   <button
                     type="button"
                     onClick={() => setIsCustomModalOpen(true)}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3.5 text-sm font-bold text-emerald-300 hover:bg-emerald-500/25 active:scale-[0.98] transition cursor-pointer shrink-0"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3.5 text-sm font-bold text-emerald-900 hover:bg-emerald-100 shadow-xs transition cursor-pointer shrink-0"
                   >
-                    <FilePlus2 className="h-4 w-4" />
+                    <FilePlus2 className="h-4 w-4 text-emerald-700" />
                     Add Unlisted Medicine
                   </button>
                 </div>
               </div>
 
-              {/* Instant Live Search Results Right In Front of User */}
+              {/* Instant Live Search Results */}
               {searchQuery.trim().length > 0 && (
-                <div className="animate-fade-up rounded-2xl border border-emerald-400/35 bg-[#0D1916] p-3.5 sm:p-4 shadow-2xl shadow-black/50 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
-                    <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
-                      <Search className="h-3.5 w-3.5" />
+                <div className="animate-fade-up rounded-2xl border border-emerald-200 bg-white p-3.5 sm:p-4 shadow-xl space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <div className="flex items-center gap-2 text-xs font-bold text-emerald-800">
+                      <Search className="h-3.5 w-3.5 text-emerald-600" />
                       <span>
                         Instant Matches for &ldquo;{searchQuery.trim()}&rdquo; (
                         {instantSearchMatches.length})
@@ -372,7 +391,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                       {instantSearchMatches.length > 0 && (
                         <a
                           href="#catalog"
-                          className="font-semibold text-slate-300 hover:text-emerald-300"
+                          className="font-semibold text-slate-600 hover:text-emerald-700"
                         >
                           View in catalog ↓
                         </a>
@@ -380,7 +399,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                       <button
                         type="button"
                         onClick={() => setSearchQuery("")}
-                        className="font-semibold text-slate-400 hover:text-white cursor-pointer"
+                        className="font-semibold text-slate-400 hover:text-slate-700 cursor-pointer"
                       >
                         Clear
                       </button>
@@ -390,18 +409,17 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                   {instantSearchMatches.length === 0 ? (
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-1">
                       <div className="text-xs">
-                        <p className="font-bold text-white">
-                          Not in quick list? We still deliver &ldquo;{searchQuery.trim()}&rdquo; in
-                          1 day!
+                        <p className="font-bold text-slate-900">
+                          Not listed in catalog? We still deliver &ldquo;{searchQuery.trim()}&rdquo; within 12 hours!
                         </p>
-                        <p className="text-slate-400 mt-0.5">
-                          Add it directly to your order and our Siliguri pharmacist will arrange it.
+                        <p className="text-slate-500 mt-0.5">
+                          Add it directly as a request and our licensed Siliguri pharmacist will arrange it.
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setIsCustomModalOpen(true)}
-                        className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition cursor-pointer"
+                        className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500 transition cursor-pointer shadow-xs"
                       >
                         <Plus className="h-3.5 w-3.5" /> Request &ldquo;{searchQuery.trim()}&rdquo;
                       </button>
@@ -413,32 +431,35 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                         return (
                           <div
                             key={med.id}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#081210] px-3 py-2.5 hover:border-emerald-400/35 transition"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 sm:p-3 hover:border-emerald-300 hover:bg-emerald-50/30 transition"
                           >
-                            <div className="min-w-0 flex-1">
+                            <div
+                              className="min-w-0 flex-1 cursor-pointer"
+                              onClick={() => setSelectedProductForModal(med)}
+                            >
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <p className="text-xs sm:text-sm font-bold text-white truncate">
+                                <p className="text-xs sm:text-sm font-bold text-slate-900 truncate hover:text-emerald-700">
                                   {med.name}
                                 </p>
                                 {med.rxRequired && (
-                                  <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
-                                    Rx
+                                  <span className="rounded bg-amber-100 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                    Rx Required
                                   </span>
                                 )}
-                                <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-slate-300">
+                                <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
                                   {med.category}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                                {med.genericName} • {med.packSize}
+                              <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                                {med.composition || med.genericName} • {med.packSize}
                               </p>
                             </div>
 
                             <div className="flex items-center gap-2.5 shrink-0">
                               <div className="text-right tabular-nums">
-                                <p className="text-sm font-extrabold text-white">₹{med.price}</p>
+                                <p className="text-sm font-extrabold text-slate-900">₹{med.price}</p>
                                 {med.mrp > med.price && (
-                                  <p className="text-[10px] text-slate-500 line-through">
+                                  <p className="text-[10px] text-slate-400 line-through">
                                     ₹{med.mrp}
                                   </p>
                                 )}
@@ -448,16 +469,16 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                                 <button
                                   type="button"
                                   onClick={() => handleAddToCart(med)}
-                                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 active:scale-95 transition cursor-pointer"
+                                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 active:scale-95 transition cursor-pointer shadow-xs"
                                 >
                                   <Plus className="h-3.5 w-3.5" /> Add
                                 </button>
                               ) : (
-                                <div className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 p-1 text-slate-950">
+                                <div className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 p-1 text-white shadow-xs">
                                   <button
                                     type="button"
                                     onClick={() => handleUpdateQty(med.id, -1)}
-                                    className="flex h-6 w-6 items-center justify-center rounded-lg hover:bg-slate-950/15 cursor-pointer"
+                                    className="flex h-6 w-6 items-center justify-center rounded-lg hover:bg-emerald-700 cursor-pointer"
                                     aria-label={`Remove one ${med.name}`}
                                   >
                                     <Minus className="h-3 w-3" />
@@ -468,7 +489,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                                   <button
                                     type="button"
                                     onClick={() => handleUpdateQty(med.id, 1)}
-                                    className="flex h-6 w-6 items-center justify-center rounded-lg hover:bg-slate-950/15 cursor-pointer"
+                                    className="flex h-6 w-6 items-center justify-center rounded-lg hover:bg-emerald-700 cursor-pointer"
                                     aria-label={`Add one more ${med.name}`}
                                   >
                                     <Plus className="h-3 w-3" />
@@ -482,10 +503,9 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                       {instantSearchMatches.length > 6 && (
                         <a
                           href="#catalog"
-                          className="block text-center pt-1 text-xs font-semibold text-emerald-400 hover:underline"
+                          className="block text-center pt-1 text-xs font-bold text-emerald-700 hover:underline"
                         >
-                          + {instantSearchMatches.length - 6} more matching medicines in catalog
-                          below ↓
+                          + {instantSearchMatches.length - 6} more matching medicines in catalog below ↓
                         </a>
                       )}
                     </div>
@@ -493,33 +513,33 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                 </div>
               )}
 
-              {/* 3-Step Animated Strip */}
+              {/* 3-Step Strip */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
-                <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-[#0D1916]/90 px-3.5 py-2.5 transition hover:-translate-y-0.5 hover:border-emerald-400/40">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-xs font-extrabold text-emerald-300">
+                <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-xs transition hover:border-emerald-300">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-xs font-extrabold text-emerald-800">
                     1
                   </span>
                   <div className="text-xs">
-                    <p className="font-bold text-white">Select Medicines</p>
-                    <p className="text-[11px] text-slate-400">Catalog or custom request</p>
+                    <p className="font-bold text-slate-900">Select Medicines</p>
+                    <p className="text-[11px] text-slate-500">Catalog or custom request</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-[#0D1916]/90 px-3.5 py-2.5 transition hover:-translate-y-0.5 hover:border-emerald-400/40">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-xs font-extrabold text-emerald-300">
+                <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-xs transition hover:border-emerald-300">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-xs font-extrabold text-emerald-800">
                     2
                   </span>
                   <div className="text-xs">
-                    <p className="font-bold text-white">Instant Alert</p>
-                    <p className="text-[11px] text-slate-400">WhatsApp &amp; Email sent</p>
+                    <p className="font-bold text-slate-900">Order Confirmed</p>
+                    <p className="text-[11px] text-slate-500">Pharmacist Rx verification</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-[#0D1916]/90 px-3.5 py-2.5 transition hover:-translate-y-0.5 hover:border-amber-400/40">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-400/15 text-xs font-extrabold text-amber-300">
+                <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-2.5 shadow-xs transition hover:border-emerald-300">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-xs font-extrabold text-white">
                     3
                   </span>
                   <div className="text-xs">
-                    <p className="font-bold text-white">1-Day Siliguri Drop</p>
-                    <p className="text-[11px] text-slate-400">Cash or UPI at doorstep</p>
+                    <p className="font-bold text-emerald-950">12-Hour Siliguri Drop</p>
+                    <p className="text-[11px] text-emerald-800">COD or Dynamic UPI QR</p>
                   </div>
                 </div>
               </div>
@@ -527,31 +547,31 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
 
             {/* Right Promise & GPS Card */}
             <div className="animate-fade-up lg:col-span-5 min-w-0" style={{ animationDelay: "100ms" }}>
-              <div className="lg:animate-float-gentle rounded-3xl border border-emerald-500/20 bg-[#0D1916] p-4 sm:p-6 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.7)] space-y-4 sm:space-y-5 min-w-0">
+              <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xl shadow-slate-200/50 space-y-4 sm:space-y-5 min-w-0">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
-                      Siliguri Area Coverage
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                      Siliguri Local Coverage
                     </p>
-                    <h2 className="text-lg font-extrabold text-white mt-0.5">
-                      1-Day Delivery Checker
+                    <h2 className="text-lg font-extrabold text-slate-900 mt-0.5">
+                      Serviceability &amp; SLA Checker
                     </h2>
                   </div>
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700">
                     <Clock className="h-5 w-5" />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-300">
+                    <label className="block text-xs font-semibold text-slate-700">
                       Select Local Area or Detect GPS
                     </label>
                     <button
                       type="button"
                       onClick={handleDetectStorefrontLocation}
                       disabled={detectingGeo}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 hover:underline disabled:opacity-60 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline disabled:opacity-60 cursor-pointer"
                     >
                       {detectingGeo ? (
                         <>
@@ -567,23 +587,23 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                   <select
                     value={selectedPincode}
                     onChange={(e) => setSelectedPincode(e.target.value)}
-                    className="w-full max-w-full min-w-0 truncate rounded-xl border border-white/15 bg-[#081210] px-3 sm:px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-white focus:border-emerald-400 focus:outline-none"
+                    className="w-full max-w-full min-w-0 truncate rounded-xl border border-slate-300 bg-slate-50 px-3 sm:px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
                   >
                     {LOCAL_DELIVERY_ZONES.map((zone) => (
                       <option
                         key={zone.pincode}
                         value={zone.pincode}
-                        className="bg-[#0D1916] text-white"
+                        className="bg-white text-slate-900"
                       >
                         {zone.area} — {zone.pincode}
                       </option>
                     ))}
                   </select>
                   {geoError && (
-                    <p className="mt-1.5 text-[11px] text-rose-400">{geoError}</p>
+                    <p className="mt-1.5 text-[11px] text-rose-600">{geoError}</p>
                   )}
                   {geoLocation && (
-                    <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-200">
+                    <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-800">
                       <span className="truncate font-medium">
                         GPS Pin Attached:{" "}
                         {geoSuggestion?.locality ||
@@ -593,7 +613,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                         href={geoLocation.googleMapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center gap-1 font-bold text-emerald-300 hover:underline"
+                        className="inline-flex shrink-0 items-center gap-1 font-bold text-emerald-700 hover:underline"
                       >
                         Map <ExternalLink className="h-3 w-3" />
                       </a>
@@ -601,31 +621,30 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                   )}
                 </div>
 
-                <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/25 p-3.5 sm:p-4 flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
+                <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 sm:p-4 flex items-start gap-3">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-bold text-white">
-                      Serviceable: {activeZone.eta}
+                    <p className="text-sm font-bold text-emerald-950">
+                      Serviceable: Delivery within 12 Hours
                     </p>
-                    <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
-                      Pay via Cash or UPI at your doorstep. Address &amp; medicine slip sent
-                      directly on WhatsApp &amp; Email.
+                    <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                      12-Hour delivery countdown begins once order is confirmed and prescription (if required) is verified by our pharmacist.
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 pt-0.5 text-center">
-                  <div className="rounded-xl bg-[#081210] border border-white/10 py-2.5 px-2">
-                    <p className="text-sm font-extrabold text-white">24 Hr</p>
-                    <p className="text-[11px] text-slate-400">Max Delivery</p>
+                  <div className="rounded-xl bg-slate-50 border border-slate-200 py-2.5 px-2">
+                    <p className="text-sm font-extrabold text-slate-900">12 Hours</p>
+                    <p className="text-[11px] text-slate-500">Fixed SLA</p>
                   </div>
-                  <div className="rounded-xl bg-[#081210] border border-white/10 py-2.5 px-2">
-                    <p className="text-sm font-extrabold text-white">100%</p>
-                    <p className="text-[11px] text-slate-400">Genuine Meds</p>
+                  <div className="rounded-xl bg-slate-50 border border-slate-200 py-2.5 px-2">
+                    <p className="text-sm font-extrabold text-slate-900">100%</p>
+                    <p className="text-[11px] text-slate-500">Genuine Meds</p>
                   </div>
-                  <div className="rounded-xl bg-amber-400/10 border border-amber-400/25 py-2.5 px-2">
-                    <p className="text-sm font-extrabold text-amber-300 tabular-nums">₹0</p>
-                    <p className="text-[11px] text-amber-200/90">Fee ₹499+</p>
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 py-2.5 px-2">
+                    <p className="text-sm font-extrabold text-emerald-800 tabular-nums">₹0</p>
+                    <p className="text-[11px] text-emerald-700">Orders ₹499+</p>
                   </div>
                 </div>
               </div>
@@ -648,8 +667,8 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                   onClick={() => setSelectedCategory(category)}
                   className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer ${
                     active
-                      ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 font-bold shadow-sm"
-                      : "border border-white/10 bg-[#0D1916] text-slate-300 hover:border-emerald-400/40 hover:text-emerald-300"
+                      ? "bg-emerald-600 text-white font-bold shadow-xs"
+                      : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
                   }`}
                 >
                   {category}
@@ -658,12 +677,12 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
             })}
           </div>
 
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 shrink-0 cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 shrink-0 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={onlyNonRx}
               onChange={(e) => setOnlyNonRx(e.target.checked)}
-              className="h-4 w-4 rounded accent-emerald-500"
+              className="h-4 w-4 rounded accent-emerald-600"
             />
             Hide Rx-only medicines
           </label>
@@ -671,9 +690,9 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
 
         {/* Results Header */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg sm:text-xl font-extrabold text-white">
+          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
             {selectedCategory === "All" ? "All Available Medicines" : selectedCategory}
-            <span className="ml-2 text-sm font-semibold text-slate-400 tabular-nums">
+            <span className="ml-2 text-sm font-semibold text-slate-500 tabular-nums">
               ({filteredMedicines.length})
             </span>
           </h2>
@@ -685,7 +704,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                 setSelectedCategory("All");
                 setOnlyNonRx(false);
               }}
-              className="text-xs font-semibold text-emerald-400 hover:underline cursor-pointer"
+              className="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
             >
               Reset filters
             </button>
@@ -694,24 +713,23 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
 
         {/* Medicine Grid */}
         {filteredMedicines.length === 0 ? (
-          <div className="rounded-3xl border border-white/10 bg-[#0D1916] p-8 sm:p-10 text-center space-y-3">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300">
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 sm:p-10 text-center space-y-3 shadow-sm">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
               <Pill className="h-7 w-7" />
             </div>
-            <h3 className="text-lg font-bold text-white">
-              Need &ldquo;{searchQuery}&rdquo;? We can still deliver it in 1 day!
+            <h3 className="text-lg font-bold text-slate-900">
+              Need &ldquo;{searchQuery}&rdquo;? We can still deliver it within 12 hours!
             </h3>
-            <p className="mx-auto max-w-md text-sm text-slate-400">
-              Add it as a custom medicine request and our local pharmacist will confirm &amp; deliver
+            <p className="mx-auto max-w-md text-sm text-slate-500">
+              Add it as a custom medicine request and our Siliguri pharmacist will confirm &amp; deliver
               it right to your home.
             </p>
             <button
               type="button"
               onClick={() => setIsCustomModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-3 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-500 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-500 transition cursor-pointer shadow-sm"
             >
-              <Plus className="h-4 w-4" /> Add &ldquo;{searchQuery || "Custom Medicine"}&rdquo; to
-              Order
+              <Plus className="h-4 w-4" /> Add &ldquo;{searchQuery || "Custom Medicine"}&rdquo; to Order
             </button>
           </div>
         ) : (
@@ -725,50 +743,56 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                 <article
                   key={med.id}
                   style={{ animationDelay: `${Math.min(idx * 30, 240)}ms` }}
-                  className="animate-fade-up min-w-0 group flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0D1916] p-4 sm:p-5 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400/40 hover:bg-[#10211D]"
+                  className="animate-fade-up min-w-0 group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-md"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-start justify-between gap-1.5">
-                      <span className="inline-flex items-center rounded-lg bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+                      <span className="inline-flex items-center rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
                         {med.category}
                       </span>
                       <div className="flex flex-wrap items-center justify-end gap-1.5">
                         {med.popular && (
-                          <span className="rounded-md bg-amber-400/15 border border-amber-400/25 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                          <span className="rounded-md bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-800">
                             Popular
                           </span>
                         )}
                         {med.rxRequired && (
-                          <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200">
-                            Rx
+                          <span className="rounded-md bg-rose-50 border border-rose-200 px-2 py-0.5 text-[10px] font-bold text-rose-800">
+                            {med.scheduleCategory ? `Schedule ${med.scheduleCategory}` : "Rx Required"}
                           </span>
                         )}
-                        <span className="rounded-md bg-white/8 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
                           {med.dosageForm}
                         </span>
                       </div>
                     </div>
 
-                    <h3 className="mt-3 text-base font-extrabold text-white group-hover:text-emerald-300 transition-colors">
-                      {med.name}
+                    <h3
+                      onClick={() => setSelectedProductForModal(med)}
+                      className="mt-3 text-base font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors cursor-pointer flex items-center justify-between"
+                    >
+                      <span>{med.name}</span>
+                      <ChevronRight className="h-4 w-4 text-slate-400 group-hover:text-emerald-600 transition" />
                     </h3>
-                    <p className="text-xs font-medium text-slate-400 mt-0.5">{med.genericName}</p>
-                    <p className="mt-2 text-xs text-slate-300/90 line-clamp-2 leading-relaxed">
+                    <p className="text-xs font-medium text-slate-500 mt-0.5">
+                      {med.composition || med.genericName}
+                    </p>
+                    <p className="mt-2 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                       {med.description}
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-3.5 border-t border-white/10 flex items-end justify-between gap-3">
+                  <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-end justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-medium text-slate-400 truncate">
+                      <p className="text-[11px] font-medium text-slate-500 truncate">
                         {med.brand} • {med.packSize}
                       </p>
                       <div className="mt-0.5 flex items-baseline gap-2 tabular-nums">
-                        <span className="text-lg font-extrabold text-white">₹{med.price}</span>
+                        <span className="text-lg font-extrabold text-slate-900">₹{med.price}</span>
                         {med.mrp > med.price && (
                           <>
-                            <span className="text-xs text-slate-500 line-through">₹{med.mrp}</span>
-                            <span className="text-[11px] font-bold text-emerald-400">
+                            <span className="text-xs text-slate-400 line-through">₹{med.mrp}</span>
+                            <span className="text-[11px] font-bold text-emerald-700">
                               {discountPct}% off
                             </span>
                           </>
@@ -780,16 +804,16 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                       <button
                         type="button"
                         onClick={() => handleAddToCart(med)}
-                        className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/35 px-3.5 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 hover:border-emerald-400 active:scale-[0.95] transition cursor-pointer"
+                        className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-300 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 active:scale-[0.95] transition cursor-pointer shadow-xs"
                       >
                         <Plus className="h-3.5 w-3.5" /> Add
                       </button>
                     ) : (
-                      <div className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-emerald-500 p-1 text-slate-950 shadow-xs transition">
+                      <div className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-emerald-600 p-1 text-white shadow-xs transition">
                         <button
                           type="button"
                           onClick={() => handleUpdateQty(med.id, -1)}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-slate-950/15 active:scale-90 transition cursor-pointer"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-emerald-700 active:scale-90 transition cursor-pointer"
                           aria-label={`Remove one ${med.name}`}
                         >
                           <Minus className="h-3.5 w-3.5" />
@@ -800,7 +824,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                         <button
                           type="button"
                           onClick={() => handleUpdateQty(med.id, 1)}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-slate-950/15 active:scale-90 transition cursor-pointer"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-emerald-700 active:scale-90 transition cursor-pointer"
                           aria-label={`Add one more ${med.name}`}
                         >
                           <Plus className="h-3.5 w-3.5" />
@@ -815,33 +839,32 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
         )}
 
         {/* Unlisted Medicine Callout Banner */}
-        <section className="rounded-3xl border border-emerald-500/25 bg-gradient-to-r from-[#07382B] via-[#0B4F3E] to-[#062C22] p-6 sm:p-8 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-xl shadow-black/40">
+        <section className="rounded-3xl border border-emerald-200 bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 p-6 sm:p-8 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-lg">
           <div className="space-y-1.5">
             <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
-              All Medicines Available
+              All Medicines Available in Siliguri
             </p>
             <h3 className="text-lg sm:text-xl font-extrabold">
               Can&apos;t find a specific tablet, syrup, or prescription item?
             </h3>
-            <p className="text-sm text-emerald-100/90 max-w-2xl">
-              Type any medicine name and add it to your cart. When you place your order, our store
-              receives the full medicine list &amp; delivery address directly on WhatsApp and Email.
+            <p className="text-sm text-emerald-100 max-w-2xl">
+              Type any medicine name or upload your prescription slip. We deliver within 12 hours across Siliguri with Cash on Delivery or Dynamic UPI QR.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
             <button
               type="button"
               onClick={() => setIsRxModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300/50 bg-amber-400/20 px-5 py-3 text-sm font-bold text-amber-200 hover:bg-amber-400/30 transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-amber-300 transition cursor-pointer shadow-md"
             >
               <FileImage className="h-4 w-4" /> Upload Prescription
             </button>
             <button
               type="button"
               onClick={() => setIsCustomModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-sm hover:bg-emerald-300 transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-emerald-900 shadow-md hover:bg-slate-100 transition cursor-pointer"
             >
-              <FilePlus2 className="h-4 w-4" /> Request Custom Medicine
+              <FilePlus2 className="h-4 w-4 text-emerald-700" /> Request Custom Medicine
             </button>
           </div>
         </section>
@@ -849,19 +872,50 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
 
       {/* Footer */}
       <footer
-        className={`border-t border-white/10 bg-[#08120F] pt-8 px-4 sm:px-6 ${
-          cartCount > 0 ? "pb-24 sm:pb-8" : "pb-8"
+        className={`border-t border-slate-200 bg-white pt-10 px-4 sm:px-6 ${
+          cartCount > 0 ? "pb-24 sm:pb-10" : "pb-10"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <MedgharLogo size="sm" />
-          <div className="flex flex-wrap items-center gap-4 sm:gap-5 text-xs text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" /> Licensed Siliguri Dispensing
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Truck className="h-4 w-4 text-emerald-400" /> 1-Day Delivery Across Siliguri
-            </span>
+        <div className="mx-auto max-w-7xl flex flex-col space-y-6">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+            <div>
+              <MedgharLogo size="sm" />
+              <p className="text-xs text-slate-500 mt-2 max-w-md">
+                Licensed local online pharmacy serving Siliguri, West Bengal. Registered pharmacist dispensing, verified batch medicines, and guaranteed delivery within 12 hours.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" /> Licensed Siliguri Dispensing
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Clock className="h-4 w-4 text-emerald-600" /> Delivery Within 12 Hours
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Truck className="h-4 w-4 text-emerald-600" /> COD &amp; Dynamic UPI QR
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p>© {new Date().getFullYear()} MED GHAR (medghar.in). All rights reserved.</p>
+            <div className="flex flex-wrap items-center gap-4 font-medium">
+              <Link href="/delivery-policy" className="hover:text-emerald-700 transition">
+                12-Hour Delivery Policy
+              </Link>
+              <Link href="/terms" className="hover:text-emerald-700 transition">
+                Terms &amp; Conditions
+              </Link>
+              <Link href="/privacy" className="hover:text-emerald-700 transition">
+                Privacy Policy
+              </Link>
+              <Link href="/track" className="hover:text-emerald-700 transition">
+                Track Order
+              </Link>
+              <Link href="/admin" className="hover:text-emerald-700 transition">
+                Admin
+              </Link>
+            </div>
           </div>
         </div>
       </footer>
@@ -872,7 +926,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
-            className="flex w-full items-center justify-between rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-3.5 text-slate-950 shadow-2xl cursor-pointer"
+            className="flex w-full items-center justify-between rounded-2xl bg-emerald-600 px-5 py-3.5 text-white shadow-2xl shadow-emerald-900/40 cursor-pointer active:scale-98 transition"
           >
             <span className="text-sm font-bold tabular-nums">
               {cartCount} {cartCount === 1 ? "item" : "items"}
@@ -883,6 +937,19 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
             </span>
           </button>
         </div>
+      )}
+
+      {/* Product Detail Modal */}
+      {selectedProductForModal && (
+        <ProductDetailModal
+          medicine={selectedProductForModal}
+          onClose={() => setSelectedProductForModal(null)}
+          onAddToCart={(med) => {
+            handleAddToCart(med);
+            setSelectedProductForModal(null);
+          }}
+          inCartQty={cart[selectedProductForModal.id]?.quantity || 0}
+        />
       )}
 
       {/* Drawers & Modals */}

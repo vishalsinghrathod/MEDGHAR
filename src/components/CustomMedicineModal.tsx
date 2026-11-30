@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, X, FileText, CheckCircle2 } from "lucide-react";
+import { Plus, X, FileText, CheckCircle2, Clock } from "lucide-react";
 import { CustomMedicineItem } from "@/types/medicine";
 
 interface CustomMedicineModalProps {
@@ -44,39 +44,40 @@ export function CustomMedicineModal({
     setAddedToast(true);
     setTimeout(() => {
       onClose();
-    }, 450);
+    }, 400);
   };
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-xs p-0 sm:p-4"
+      className="animate-fade-in fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="custom-med-title"
     >
       <div
-        className="animate-modal-pop w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-[#0D1916] text-slate-100 shadow-2xl border border-emerald-500/20 overflow-hidden"
+        className="animate-modal-pop w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white text-slate-800 shadow-2xl border border-slate-200 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 bg-gradient-to-r from-emerald-950/80 to-[#0D1916]">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 bg-emerald-50/60">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300">
-              <FileText className="h-4 w-4" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 font-bold">
+              <FileText className="h-5 w-5" />
             </div>
             <div>
-              <h3 id="custom-med-title" className="text-base font-bold text-white">
-                Request Any Medicine
+              <h3 id="custom-med-title" className="text-base font-extrabold text-slate-900">
+                Request Unlisted Medicine
               </h3>
-              <p className="text-xs text-slate-400">
-                Available in Siliguri with 1-day doorstep delivery
+              <p className="text-xs text-slate-500 flex items-center gap-1 font-medium mt-0.5">
+                <Clock className="h-3 w-3 text-emerald-600" />
+                <span>Delivered in Siliguri within 12 Hours</span>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
@@ -85,8 +86,8 @@ export function CustomMedicineModal({
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-              Medicine Name &amp; Strength *
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              Medicine Name, Strength &amp; Dosage Form *
             </label>
             <input
               type="text"
@@ -94,14 +95,14 @@ export function CustomMedicineModal({
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g., Thyronorm 50mcg, Rosuvas 10, Nebulizer..."
-              className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
+              placeholder="e.g. Thyronorm 50mcg, Rosuvas 10, Duolin inhaler..."
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 shadow-2xs"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
                 Quantity
               </label>
               <input
@@ -110,47 +111,46 @@ export function CustomMedicineModal({
                 max={50}
                 value={quantity}
                 onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 shadow-2xs"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Pack / Doctor Note (Optional)
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                Packaging / Note (Optional)
               </label>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="e.g., 1 strip / 100ml bottle"
-                className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
+                placeholder="e.g. 1 strip of 10 tablets / 100ml syrup"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 shadow-2xs"
               />
             </div>
           </div>
 
-          <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 text-xs text-slate-300 leading-relaxed">
-            Our pharmacist checks stock immediately upon order and sends a confirmation alert via
-            WhatsApp &amp; Email. Pay only on delivery.
+          <div className="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-3 text-xs text-slate-700 leading-relaxed">
+            Our local Siliguri pharmacist verifies availability immediately and sends quotation details. Pay via <strong>Cash on Delivery</strong> or <strong>UPI Dynamic QR</strong> at your doorstep.
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-1">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-300 hover:bg-white/10 cursor-pointer"
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-sm hover:from-emerald-400 hover:to-teal-500 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition cursor-pointer"
             >
               {addedToast ? (
                 <>
-                  <CheckCircle2 className="h-4 w-4" /> Added to Cart
+                  <CheckCircle2 className="h-4 w-4" /> Added to Order
                 </>
               ) : (
                 <>
-                  <Plus className="h-4 w-4" /> Add Medicine to Order
+                  <Plus className="h-4 w-4" /> Add to Order
                 </>
               )}
             </button>

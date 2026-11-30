@@ -38,7 +38,7 @@ function buildOrderMapLinks(order: OrderRecord): {
 export function formatWhatsAppOrderMessage(order: OrderRecord): string {
   const rxList = order.prescriptions || [];
   const lines: string[] = [
-    `*NEW MEDGHAR SILIGURI 1-DAY ORDER*`,
+    `*NEW MEDGHAR SILIGURI ORDER (DELIVERY WITHIN 12 HOURS)*`,
     `Order ID: *${order.orderId}*`,
     `Time: ${new Date(order.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}`,
   ];
@@ -77,9 +77,13 @@ export function formatWhatsAppOrderMessage(order: OrderRecord): string {
   if (order.subtotal > 0) {
     lines.push(`Subtotal: Rs.${order.subtotal}`);
     lines.push(
-      `1-Day Delivery Fee: ${order.deliveryFee === 0 ? "FREE" : `Rs.${order.deliveryFee}`}`
+      `Siliguri Delivery Fee (Within 12 Hours): ${order.deliveryFee === 0 ? "FREE" : `Rs.${order.deliveryFee}`}`
     );
-    lines.push(`*Total Payable: Rs.${order.totalAmount}* (${order.paymentMethod})`);
+    lines.push(`*Total Payable: Rs.${order.totalAmount}*`);
+    lines.push(`Payment Method: *${order.paymentMethod}* (${order.paymentStatus})`);
+    if (order.upiTransactionRef) {
+      lines.push(`Customer UTR / Ref: *${order.upiTransactionRef}*`);
+    }
   } else {
     lines.push(`*Total Payable: To be confirmed* (${order.paymentMethod})`);
   }
@@ -427,14 +431,12 @@ export function formatOrderEmailHtml(order: OrderRecord): string {
   return `
   <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
     <div style="background:#0b6e58;color:#ffffff;padding:20px 24px;">
-      <div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;opacity:0.9;">MEDGHAR Siliguri • 1-Day Local Medicine Delivery</div>
+      <div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;opacity:0.9;">MEDGHAR Siliguri • Delivery Within 12 Hours</div>
       <h2 style="margin:6px 0 0;font-size:20px;">New Medicine Order: ${escapeHtml(order.orderId)}</h2>
     </div>
     <div style="padding:24px;">
       <p style="margin:0 0 16px;color:#334155;font-size:14px;">
-        A new Siliguri order has been placed. Prepare the medicine list below for <strong>${escapeHtml(
-          order.deliverySlot
-        )}</strong>.
+        A new Siliguri order has been placed. Target delivery commitment: <strong>Within 12 Hours</strong> (SLA starts upon order confirmation &amp; prescription approval).
       </p>
 
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:20px;font-size:13px;color:#1e293b;line-height:1.6;">
@@ -456,7 +458,8 @@ export function formatOrderEmailHtml(order: OrderRecord): string {
             ? `<div style="font-size:12px;color:#475569;"><strong>GPS Detected Area:</strong> ${escapeHtml(order.location.detectedAddress)}</div>`
             : ""
         }
-        <div><strong>Payment Method:</strong> ${escapeHtml(order.paymentMethod)}</div>
+        <div><strong>Payment Method:</strong> <strong>${escapeHtml(order.paymentMethod)}</strong> (${escapeHtml(order.paymentStatus)})</div>
+        ${order.upiTransactionRef ? `<div><strong>Customer Submitted UTR:</strong> <code style="background:#e2e8f0;padding:2px 6px;border-radius:4px;font-weight:bold;">${escapeHtml(order.upiTransactionRef)}</code></div>` : ""}
         ${order.prescriptionNote ? `<div style="margin-top:6px;padding:8px 10px;background:#fef3c7;border-radius:6px;color:#92400e;"><strong>Note / Rx:</strong> ${escapeHtml(order.prescriptionNote)}</div>` : ""}
 
         <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;">
@@ -501,7 +504,7 @@ export function formatOrderEmailHtml(order: OrderRecord): string {
         ${
           order.totalAmount > 0
             ? `<div>Subtotal: <strong>₹${order.subtotal}</strong></div>
-               <div>1-Day Local Delivery: <strong>${order.deliveryFee === 0 ? "FREE" : `₹${order.deliveryFee}`}</strong></div>
+               <div>Delivery (Within 12 Hours): <strong>${order.deliveryFee === 0 ? "FREE" : `₹${order.deliveryFee}`}</strong></div>
                <div style="font-size:18px;color:#0b6e58;margin-top:6px;">Total: <strong>₹${order.totalAmount}</strong></div>`
             : `<div style="font-size:16px;color:#0b6e58;margin-top:6px;">Total: <strong>To be confirmed</strong></div>`
         }
@@ -535,7 +538,7 @@ export async function sendEmailNotification(order: OrderRecord): Promise<Channel
   if (rxCount > 0) summaryParts.push(`${rxCount} Rx`);
   const summaryTag = summaryParts.length > 0 ? summaryParts.join(" + ") : "Prescription";
   const priceTag = order.totalAmount > 0 ? `₹${order.totalAmount}` : "Quote / Rx";
-  const subject = `[${shopName}] New 1-Day Order ${order.orderId} (${summaryTag} • ${priceTag})`;
+  const subject = `[${shopName}] New 12-Hour Order ${order.orderId} (${summaryTag} • ${priceTag})`;
   const html = formatOrderEmailHtml(order);
   const text = formatWhatsAppOrderMessage(order).replace(/\*/g, "");
   const rawAttachments = extractEmailAttachments(order);

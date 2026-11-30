@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   X,
   Trash2,
@@ -19,19 +19,32 @@ import {
   Loader2,
   LocateFixed,
   FileImage,
+  QrCode,
+  Copy,
+  Download,
+  ShieldCheck,
+  Check,
+  Building2,
 } from "lucide-react";
 import {
   CartItem,
   CustomMedicineItem,
-  DeliverySlot,
   GeoLocationData,
   OrderRecord,
   PaymentMethod,
   PrescriptionAttachment,
 } from "@/types/medicine";
-import { LOCAL_DELIVERY_ZONES } from "@/data/medicines";
+import {
+  SILIGURI_DELIVERY_ZONES,
+  isServiceableSiliguri,
+  calculateDeliveryFee,
+  DELIVERY_PROMISE,
+  DELIVERY_PROMISE_FULL,
+} from "@/lib/delivery-config";
 import { detectBrowserLocation, DetectedLocationResult } from "@/lib/geolocation";
 import { PrescriptionUploader } from "./PrescriptionUploader";
+import { buildUpiPaymentUri } from "@/lib/upi-qr";
+import QRCode from "qrcode";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -80,22 +93,31 @@ export function CartDrawer({
   const [customerEmail, setCustomerEmail] = useState("");
   const [locality, setLocality] = useState(
     initialGeoSuggestion?.locality ||
-      LOCAL_DELIVERY_ZONES.find((z) => z.pincode === selectedPincode)?.area ||
-      LOCAL_DELIVERY_ZONES[0].area
+      SILIGURI_DELIVERY_ZONES.find((z) => z.pincode === selectedPincode)?.area ||
+      SILIGURI_DELIVERY_ZONES[0].area
   );
   const [pincode, setPincode] = useState(
-    initialGeoSuggestion?.pincode || selectedPincode || LOCAL_DELIVERY_ZONES[0].pincode
+    initialGeoSuggestion?.pincode || selectedPincode || SILIGURI_DELIVERY_ZONES[0].pincode
   );
   const [addressLine, setAddressLine] = useState(initialGeoSuggestion?.addressLine || "");
   const [landmark, setLandmark] = useState("");
+  const [deliveryInstructions, setDeliveryInstructions] = useState("");
   const [geoLocation, setGeoLocation] = useState<GeoLocationData | null>(initialGeoLocation);
   const [detectingLocation, setDetectingLocation] = useState(false);
   const [locationMessage, setLocationMessage] = useState<string | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
-  const [deliverySlot, setDeliverySlot] = useState<DeliverySlot>(
-    "Express 4-Hour Delivery (Today)"
-  );
+
+  // STRICTLY ONLY TWO PAYMENT METHODS
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash on Delivery");
+  const [customerUtr, setCustomerUtr] = useState("");
+  const [submittingUtr, setSubmittingUtr] = useState(false);
+  const [utrSuccess, setUtrSuccess] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
+
+  // Dynamic preview QR during checkout
+  const [checkoutQrUrl, setCheckoutQrUrl] = useState<string>("");
+  const [merchantUpiId, setMerchantUpiId] = useState<string>("medghar@upi");
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<OrderRecord | null>(null);
@@ -126,7 +148,23 @@ export function CartDrawer({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, handleCloseDrawer]);
 
-  if (!isOpen) return null;
+  // Fetch configured merchant UPI ID on mount
+  useEffect(() => {
+    async function loadUpi() {
+      try {
+        const res = await fetch("/api/settings/notifications");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.settings?.merchantUpiId) {
+            setMerchantUpiId(data.settings.merchantUpiId);
+          }
+        }
+      } catch {
+        // use default fallback
+      }
+    }
+    loadUpi();
+  }, []);
 
   const subtotal = cartItems.reduce(
     (sum, item) => sum + item.medicine.price * item.quantity,
@@ -136,11 +174,36 @@ export function CartDrawer({
     cartItems.reduce((sum, item) => sum + item.quantity, 0) +
     customMedicines.reduce((sum, item) => sum + item.quantity, 0) +
     prescriptions.length;
-  const hasOnlyCustomItems =
+
+  const hasOnlyCustomOrRx =
     cartItems.length === 0 && (customMedicines.length > 0 || prescriptions.length > 0);
-  const deliveryFee = subtotal === 0 || subtotal >= 499 ? 0 : 40;
+
+  const serviceCheck = useMemo(() => isServiceableSiliguri(pincode, locality), [pincode, locality]);
+  const deliveryFee = calculateDeliveryFee(subtotal, serviceCheck.zone);
   const grandTotal = subtotal + deliveryFee;
   const hasRxItem = cartItems.some((item) => item.medicine.rxRequired);
+
+  // Generate dynamic QR preview when UPI is selected
+  useEffect(() => {
+    if (paymentMethod === "UPI Dynamic QR Code" && grandTotal > 0) {
+      const uri = buildUpiPaymentUri({
+        merchantUpiId,
+        amount: grandTotal,
+        orderId: "TEMP-" + Date.now().toString().slice(-4),
+        note: `MEDGHAR Medicines`,
+      });
+      QRCode.toDataURL(uri, {
+        errorCorrectionLevel: "M",
+        margin: 2,
+        width: 220,
+        color: { dark: "#064e3b", light: "#ffffff" },
+      })
+        .then(setCheckoutQrUrl)
+        .catch(() => setCheckoutQrUrl(""));
+    }
+  }, [paymentMethod, grandTotal, merchantUpiId]);
+
+  if (!isOpen) return null;
 
   const handleDetectLocation = async () => {
     setLocationError(null);
@@ -155,13 +218,13 @@ export function CartDrawer({
         if (result.suggestion.addressLine && !addressLine.trim()) {
           setAddressLine(result.suggestion.addressLine);
         }
-        setLocationMessage("GPS pin attached & address suggested — add flat/house no. if needed.");
+        setLocationMessage("GPS pin attached & address suggested — please confirm flat/house number.");
       } else {
-        setLocationMessage("GPS pin attached — please type your house/street address below.");
+        setLocationMessage("GPS pin attached — please add house/street address below.");
       }
     } catch (err) {
       setLocationError(
-        err instanceof Error ? err.message : "Could not detect current location."
+        err instanceof Error ? err.message : "Could not detect location."
       );
     } finally {
       setDetectingLocation(false);
@@ -174,7 +237,18 @@ export function CartDrawer({
 
     const digitsOnly = customerPhone.replace(/[^\d]/g, "");
     if (digitsOnly.length < 10) {
-      setError("Please enter a valid 10-digit mobile / WhatsApp number.");
+      setError("Please enter a valid 10-digit mobile number.");
+      return;
+    }
+
+    if (!serviceCheck.serviceable) {
+      setError(serviceCheck.reason || "Delivery address is outside active Siliguri 12-hour operational coverage.");
+      return;
+    }
+
+    // Prescription validation
+    if (hasRxItem && prescriptions.length === 0 && !prescriptionNote.trim()) {
+      setError("Your cart contains prescription medicines. Please upload your doctor's prescription or note before ordering.");
       return;
     }
 
@@ -186,15 +260,17 @@ export function CartDrawer({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customerName,
-          customerPhone,
+          customerPhone: digitsOnly,
           customerEmail: customerEmail.trim() || undefined,
           locality,
           pincode,
           addressLine,
           landmark: landmark.trim() || undefined,
+          deliveryInstructions: deliveryInstructions.trim() || undefined,
           location: geoLocation || undefined,
-          deliverySlot,
+          deliverySlot: "Delivery within 12 Hours (Siliguri Operational Area)",
           paymentMethod,
+          upiTransactionRef: customerUtr.trim() || undefined,
           prescriptionNote: prescriptionNote.trim() || undefined,
           prescriptions: prescriptions.length > 0 ? prescriptions : undefined,
           items: cartItems.map((c) => ({
@@ -205,6 +281,7 @@ export function CartDrawer({
             price: c.medicine.price,
             quantity: c.quantity,
             rxRequired: c.medicine.rxRequired,
+            scheduleCategory: c.medicine.scheduleCategory,
           })),
           customMedicines,
         }),
@@ -212,7 +289,7 @@ export function CartDrawer({
 
       const data = await response.json();
       if (!response.ok) {
-        setError(data.error || "Unable to place your order. Please verify details.");
+        setError(data.error || "Unable to place order. Please review details.");
         setSubmitting(false);
         return;
       }
@@ -227,22 +304,49 @@ export function CartDrawer({
     }
   };
 
+  const handleCustomerSubmitUtr = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!confirmedOrder || !customerUtr.trim()) return;
+    setSubmittingUtr(true);
+    try {
+      const res = await fetch(`/api/orders/${confirmedOrder.orderId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ upiTransactionRef: customerUtr.trim() }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setConfirmedOrder(data.order as OrderRecord);
+        setUtrSuccess(true);
+      }
+    } finally {
+      setSubmittingUtr(false);
+    }
+  };
+
+  const handleCopyUpiId = () => {
+    const upi = confirmedOrder?.merchantUpiId || merchantUpiId;
+    navigator.clipboard.writeText(upi);
+    setCopiedUpi(true);
+    setTimeout(() => setCopiedUpi(false), 2000);
+  };
+
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-xs"
+      className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-slate-900/60 backdrop-blur-xs"
       onClick={handleCloseDrawer}
       role="dialog"
       aria-modal="true"
       aria-label="Medicine cart and checkout"
     >
       <div
-        className="animate-slide-in-right flex h-[100dvh] max-h-[100dvh] w-full sm:max-w-lg flex-col bg-[#0B1513] text-slate-100 shadow-2xl border-l border-white/10 overflow-hidden"
+        className="animate-slide-in-right flex h-[100dvh] max-h-[100dvh] w-full sm:max-w-lg flex-col bg-white text-slate-800 shadow-2xl border-l border-slate-200 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-4 sm:px-5 py-4 bg-gradient-to-r from-[#0D1C18] to-[#0B1513]">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 bg-emerald-50/70">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800 font-bold">
               {step === "confirmed" ? (
                 <CheckCircle2 className="h-5 w-5" />
               ) : (
@@ -250,22 +354,21 @@ export function CartDrawer({
               )}
             </div>
             <div className="min-w-0">
-              <h2 className="text-base font-bold text-white truncate">
-                {step === "cart" && `Your Medicine Cart (${totalCount})`}
-                {step === "checkout" && "1-Day Local Delivery Details"}
-                {step === "confirmed" && "Order Confirmed"}
+              <h2 className="text-base font-extrabold text-slate-900 truncate">
+                {step === "cart" && `Medicine Cart (${totalCount})`}
+                {step === "checkout" && "Siliguri 12-Hour Checkout"}
+                {step === "confirmed" && "Order Placed Successfully"}
               </h2>
-              <p className="text-xs text-slate-400 truncate">
-                {step === "confirmed"
-                  ? "WhatsApp & Email notification triggered for shop owner"
-                  : "Free 1-day local delivery on orders ₹499+"}
+              <p className="text-xs text-emerald-700 font-semibold truncate flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5 text-emerald-600" />
+                <span>{DELIVERY_PROMISE} (Free above ₹499)</span>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleCloseDrawer}
-            className="rounded-xl p-2 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
             aria-label="Close cart"
           >
             <X className="h-5 w-5" />
@@ -273,18 +376,17 @@ export function CartDrawer({
         </div>
 
         {/* Drawer Content */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4">
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           {step === "cart" && (
             <>
               {totalCount === 0 ? (
-                <div className="flex flex-col items-center justify-center py-14 text-center px-4">
-                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-400/25 text-emerald-300">
+                <div className="flex flex-col items-center justify-center py-16 text-center px-4">
+                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600">
                     <ShoppingBag className="h-8 w-8" />
                   </div>
-                  <h3 className="text-base font-bold text-white">Your cart is empty</h3>
-                  <p className="mt-1 max-w-xs text-sm text-slate-400">
-                    Search medicines from our catalog, upload your doctor&apos;s prescription, or
-                    request any unlisted medicine.
+                  <h3 className="text-base font-bold text-slate-800">Your cart is empty</h3>
+                  <p className="mt-1 max-w-xs text-xs text-slate-500 leading-relaxed">
+                    Search medicines from our catalog, upload doctor prescription, or request any unlisted medicine.
                   </p>
                   <div className="mt-5 flex flex-col gap-2.5 w-full max-w-xs">
                     <button
@@ -293,7 +395,7 @@ export function CartDrawer({
                         onClose();
                         onOpenRxModal();
                       }}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/15 px-4 py-2.5 text-sm font-semibold text-amber-200 hover:bg-amber-400/25 transition cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-800 hover:bg-amber-100 transition cursor-pointer"
                     >
                       <FileImage className="h-4 w-4" /> Upload Prescription (Rx)
                     </button>
@@ -303,29 +405,26 @@ export function CartDrawer({
                         onClose();
                         onOpenCustomModal();
                       }}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-2.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white transition cursor-pointer shadow-sm"
                     >
-                      <Plus className="h-4 w-4" /> Request Any Unlisted Medicine
+                      <Plus className="h-4 w-4" /> Request Unlisted Medicine
                     </button>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {/* Delivery promise bar */}
-                  <div className="flex items-center gap-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2.5 text-xs font-medium text-emerald-200">
-                    <Truck className="h-4 w-4 shrink-0 text-emerald-400" />
-                    {subtotal >= 499 || hasOnlyCustomItems ? (
-                      <span>
-                        {hasOnlyCustomItems
-                          ? "1-Day Local Delivery — final bill confirmed by pharmacist on WhatsApp."
-                          : "You unlocked FREE 1-Day Local Delivery!"}
-                      </span>
-                    ) : (
-                      <span>
-                        Add <strong className="tabular-nums text-white">₹{499 - subtotal}</strong>{" "}
-                        more for FREE 1-day delivery (₹40 standard local fee).
-                      </span>
-                    )}
+                  {/* Strict 12-Hour Delivery SLA Bar */}
+                  <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-semibold text-emerald-900">
+                    <Clock className="h-4 w-4 shrink-0 text-emerald-600" />
+                    <span>
+                      {subtotal >= 499 || hasOnlyCustomOrRx ? (
+                        <strong>You unlocked FREE Delivery within 12 Hours!</strong>
+                      ) : (
+                        <span>
+                          Add <strong className="tabular-nums">₹{499 - subtotal}</strong> more for FREE delivery (₹40 standard local fee).
+                        </span>
+                      )}
+                    </span>
                   </div>
 
                   {/* Catalog Cart Items */}
@@ -333,23 +432,23 @@ export function CartDrawer({
                     {cartItems.map(({ medicine, quantity }) => (
                       <div
                         key={medicine.id}
-                        className="flex items-start justify-between gap-3 rounded-2xl border border-white/10 p-3.5 bg-[#101F1C]"
+                        className="flex items-start justify-between gap-3 rounded-2xl border border-slate-200 p-3.5 bg-white shadow-2xs hover:border-emerald-300 transition"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <p className="truncate text-sm font-bold text-white">
+                            <p className="truncate text-sm font-bold text-slate-800">
                               {medicine.name}
                             </p>
                             {medicine.rxRequired && (
-                              <span className="shrink-0 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                              <span className="shrink-0 rounded bg-amber-100 text-amber-800 px-1.5 py-0.5 text-[10px] font-bold">
                                 Rx
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-400 mt-0.5 truncate">
+                          <p className="text-xs text-slate-500 mt-0.5 truncate">
                             {medicine.brand} • {medicine.packSize}
                           </p>
-                          <p className="mt-1.5 text-sm font-bold text-white tabular-nums">
+                          <p className="mt-1.5 text-sm font-extrabold text-slate-900 tabular-nums">
                             ₹{medicine.price * quantity}{" "}
                             <span className="text-xs font-normal text-slate-400">
                               (₹{medicine.price} each)
@@ -357,26 +456,26 @@ export function CartDrawer({
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#081210] p-1 shrink-0">
+                        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 shrink-0">
                           <button
                             type="button"
                             onClick={() => onUpdateQty(medicine.id, -1)}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 cursor-pointer"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-white cursor-pointer"
                             aria-label="Decrease quantity"
                           >
                             {quantity === 1 ? (
-                              <Trash2 className="h-3.5 w-3.5 text-rose-400" />
+                              <Trash2 className="h-3.5 w-3.5 text-rose-500" />
                             ) : (
                               <Minus className="h-3.5 w-3.5" />
                             )}
                           </button>
-                          <span className="w-6 text-center text-xs font-bold text-white tabular-nums">
+                          <span className="w-6 text-center text-xs font-bold text-slate-900 tabular-nums">
                             {quantity}
                           </span>
                           <button
                             type="button"
                             onClick={() => onUpdateQty(medicine.id, 1)}
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 cursor-pointer"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-600 hover:bg-white cursor-pointer"
                             aria-label="Increase quantity"
                           >
                             <Plus className="h-3.5 w-3.5" />
@@ -386,32 +485,32 @@ export function CartDrawer({
                     ))}
                   </div>
 
-                  {/* Custom Medicine Requests */}
+                  {/* Custom Medicines */}
                   {customMedicines.length > 0 && (
                     <div className="space-y-2 pt-1">
-                      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                        Custom Requested Medicines
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Requested Unlisted Medicines
                       </p>
                       {customMedicines.map((item, idx) => (
                         <div
                           key={`${item.name}-${idx}`}
-                          className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-2.5"
+                          className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/50 px-3.5 py-2.5"
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-white truncate">
+                            <p className="text-sm font-bold text-slate-800 truncate">
                               {item.name} × {item.quantity}
                             </p>
                             {item.note && (
-                              <p className="text-xs text-slate-400 truncate">Note: {item.note}</p>
+                              <p className="text-xs text-slate-500 truncate">Note: {item.note}</p>
                             )}
-                            <p className="text-[11px] font-medium text-emerald-300">
-                              Price confirmed by pharmacist on WhatsApp
+                            <p className="text-[11px] font-semibold text-emerald-700">
+                              Price verified by pharmacist before dispatch
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => onRemoveCustom(idx)}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-rose-400 cursor-pointer shrink-0"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer shrink-0"
                             aria-label="Remove custom medicine"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -421,9 +520,10 @@ export function CartDrawer({
                     </div>
                   )}
 
+                  {/* Prescriptions Attached */}
                   <div className="space-y-2 pt-1">
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Doctor Prescription (Optional)
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Doctor Prescription
                     </p>
                     <PrescriptionUploader
                       compact
@@ -437,9 +537,9 @@ export function CartDrawer({
                   <button
                     type="button"
                     onClick={onOpenCustomModal}
-                    className="w-full rounded-xl border border-dashed border-emerald-400/35 bg-emerald-500/5 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/15 transition cursor-pointer"
+                    className="w-full rounded-xl border border-dashed border-emerald-300 bg-emerald-50/40 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
                   >
-                    + Add another unlisted medicine
+                    + Request Another Unlisted Medicine
                   </button>
                 </div>
               )}
@@ -449,23 +549,33 @@ export function CartDrawer({
           {step === "checkout" && (
             <form id="medghar-checkout-form" onSubmit={handlePlaceOrder} className="space-y-4">
               {error && (
-                <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-600" />
                   <span>{error}</span>
                 </div>
               )}
 
+              {/* 12-Hour SLA Notification Badge */}
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                <p className="font-extrabold flex items-center gap-1.5 text-emerald-800">
+                  <Clock className="h-4 w-4 text-emerald-600" /> {DELIVERY_PROMISE}
+                </p>
+                <p className="text-[11px] text-slate-600">
+                  {DELIVERY_PROMISE_FULL} Note: The 12-hour delivery SLA timer begins immediately upon order confirmation and prescription verification.
+                </p>
+              </div>
+
               {hasRxItem && (
-                <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200">
-                  Your cart contains <strong>Rx (Prescription)</strong> medicines. Our local
-                  pharmacist may verify your doctor&apos;s prescription on WhatsApp before dispatch.
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  Your cart contains <strong>Rx (Prescription)</strong> drugs. Our registered Siliguri pharmacist will review your prescription before confirming dispatch.
                 </div>
               )}
 
+              {/* Customer Contact */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
-                    Full Name *
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Customer Name *
                   </label>
                   <input
                     type="text"
@@ -473,118 +583,113 @@ export function CartDrawer({
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="e.g. Rahul Sharma"
-                    className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 shadow-2xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
-                    Mobile / WhatsApp Number *
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Mobile / WhatsApp (10 digits) *
                   </label>
                   <input
                     type="tel"
                     required
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="10-digit mobile number"
-                    className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
+                    placeholder="e.g. 9832012345"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 shadow-2xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Email (For Order Receipt Copy)
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Email (Optional, For Order Receipt)
                 </label>
                 <input
                   type="email"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
-                  placeholder="name@example.com (optional)"
-                  className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
+                  placeholder="name@example.com"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 shadow-2xs"
                 />
               </div>
 
-              <div>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 mb-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-white">
-                      Current GPS Location (Optional)
+              {/* GPS Location Option */}
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold text-slate-800">
+                      GPS Delivery Pin (Recommended)
                     </p>
-                    <p className="text-[11px] text-slate-300">
-                      Attach live GPS pin or type your delivery address below.
+                    <p className="text-[11px] text-slate-500">
+                      Helps our local delivery boy locate your doorstep accurately in Siliguri.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleDetectLocation}
                     disabled={detectingLocation}
-                    className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60 transition cursor-pointer"
+                    className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 text-xs font-bold shadow-2xs cursor-pointer disabled:opacity-60"
                   >
                     {detectingLocation ? (
                       <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Detecting...
+                        <Loader2 className="h-3 w-3 animate-spin" /> Detecting...
                       </>
                     ) : (
                       <>
-                        <LocateFixed className="h-3.5 w-3.5" /> Detect GPS
+                        <LocateFixed className="h-3 w-3" /> Pin GPS
                       </>
                     )}
                   </button>
                 </div>
 
                 {locationMessage && (
-                  <p className="mb-2 text-xs font-medium text-emerald-300">{locationMessage}</p>
+                  <p className="text-xs font-semibold text-emerald-700">{locationMessage}</p>
                 )}
-
                 {locationError && (
-                  <p className="mb-2 text-xs text-rose-400">{locationError}</p>
+                  <p className="text-xs text-rose-600">{locationError}</p>
                 )}
-
                 {geoLocation && (
-                  <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-emerald-400/30 bg-[#101F1C] px-3 py-2 text-xs">
-                    <div className="min-w-0">
-                      <p className="font-semibold text-emerald-300 truncate tabular-nums">
-                        GPS Pin Attached ({geoLocation.lat.toFixed(5)}, {geoLocation.lng.toFixed(5)})
-                      </p>
-                      <a
-                        href={geoLocation.googleMapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:underline"
-                      >
-                        Verify on Google Maps <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setGeoLocation(null);
-                        setLocationMessage(null);
-                      }}
-                      className="text-[11px] font-semibold text-slate-400 hover:text-rose-400 cursor-pointer shrink-0"
+                  <div className="flex items-center justify-between text-xs bg-white p-2 rounded-lg border border-emerald-200">
+                    <span className="text-slate-700 font-medium truncate">
+                      GPS: {geoLocation.lat.toFixed(5)}, {geoLocation.lng.toFixed(5)}
+                    </span>
+                    <a
+                      href={geoLocation.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-700 font-bold hover:underline inline-flex items-center gap-1 shrink-0"
                     >
-                      Remove
-                    </button>
+                      Map <ExternalLink className="h-3 w-3" />
+                    </a>
                   </div>
                 )}
               </div>
 
+              {/* Siliguri Delivery Address & Pincode Serviceability */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
-                    Siliguri Area / Para *
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Siliguri Area / Ward *
                   </label>
-                  <input
-                    type="text"
-                    required
-                    value={locality}
-                    onChange={(e) => setLocality(e.target.value)}
-                    placeholder="e.g. Sevoke Road, Hakim Para, Pradhan Nagar"
-                    className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
-                  />
+                  <select
+                    value={pincode}
+                    onChange={(e) => {
+                      const z = SILIGURI_DELIVERY_ZONES.find((zone) => zone.pincode === e.target.value);
+                      setPincode(e.target.value);
+                      if (z) setLocality(z.area.split(",")[0]);
+                    }}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none shadow-2xs cursor-pointer"
+                  >
+                    {SILIGURI_DELIVERY_ZONES.map((z) => (
+                      <option key={z.pincode} value={z.pincode}>
+                        {z.area} ({z.pincode})
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
                     Pincode *
                   </label>
                   <input
@@ -593,13 +698,13 @@ export function CartDrawer({
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
                     placeholder="734001"
-                    className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none shadow-2xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
                   Complete House / Flat / Street Address *
                 </label>
                 <textarea
@@ -607,267 +712,293 @@ export function CartDrawer({
                   rows={2}
                   value={addressLine}
                   onChange={(e) => setAddressLine(e.target.value)}
-                  placeholder="House No., Ward / Lane, Floor..."
-                  className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
+                  placeholder="House/Flat No., Building, Lane / Ward..."
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none shadow-2xs"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Landmark (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={landmark}
-                  onChange={(e) => setLandmark(e.target.value)}
-                  placeholder="Near Vega Circle, City Centre, Bidhan Market..."
-                  className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  1-Day Delivery Window
-                </label>
-                <div className="space-y-2">
-                  {(
-                    [
-                      "Express 4-Hour Delivery (Today)",
-                      "Evening Slot (5 PM - 9 PM Today)",
-                      "Next Morning (8 AM - 12 PM, Within 24h)",
-                    ] as DeliverySlot[]
-                  ).map((slot) => (
-                    <label
-                      key={slot}
-                      className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer transition ${
-                        deliverySlot === slot
-                          ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-200"
-                          : "border-white/10 bg-[#07100E] text-slate-300 hover:bg-white/5"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="deliverySlot"
-                        checked={deliverySlot === slot}
-                        onChange={() => setDeliverySlot(slot)}
-                        className="accent-emerald-400"
-                      />
-                      <Clock className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                      <span>{slot}</span>
-                    </label>
-                  ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Landmark (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={landmark}
+                    onChange={(e) => setLandmark(e.target.value)}
+                    placeholder="e.g. Near Vega Circle, City Centre"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none shadow-2xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Delivery Instructions (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={deliveryInstructions}
+                    onChange={(e) => setDeliveryInstructions(e.target.value)}
+                    placeholder="e.g. Call before arrival / leave at gate"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none shadow-2xs"
+                  />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  Payment Method
+              {/* EXACTLY TWO PAYMENT METHODS */}
+              <div className="pt-1">
+                <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+                  Select Payment Method (Exactly 2 Options)
                 </label>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {(["Cash on Delivery", "UPI on Delivery"] as PaymentMethod[]).map((method) => (
-                    <button
-                      key={method}
-                      type="button"
-                      onClick={() => setPaymentMethod(method)}
-                      className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition cursor-pointer ${
-                        paymentMethod === method
-                          ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-300"
-                          : "border-white/10 bg-[#07100E] text-slate-300 hover:bg-white/5"
-                      }`}
-                    >
-                      {method}
-                    </button>
-                  ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod("Cash on Delivery")}
+                    className={`p-3.5 rounded-xl border-2 text-left transition cursor-pointer ${
+                      paymentMethod === "Cash on Delivery"
+                        ? "border-emerald-600 bg-emerald-50/70 text-emerald-950 font-bold shadow-2xs"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold">1. Cash on Delivery (COD)</span>
+                      {paymentMethod === "Cash on Delivery" && (
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 font-normal mt-1">
+                      Pay cash when our executive delivers your order.
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod("UPI Dynamic QR Code")}
+                    className={`p-3.5 rounded-xl border-2 text-left transition cursor-pointer ${
+                      paymentMethod === "UPI Dynamic QR Code"
+                        ? "border-emerald-600 bg-emerald-50/70 text-emerald-950 font-bold shadow-2xs"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold">2. UPI Dynamic QR Code</span>
+                      {paymentMethod === "UPI Dynamic QR Code" && (
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 font-normal mt-1">
+                      Scan custom QR with GPay, PhonePe, Paytm, BHIM.
+                    </p>
+                  </button>
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  Upload Doctor Prescription (Optional)
-                </label>
-                <PrescriptionUploader
-                  compact
-                  recommended={hasRxItem && prescriptions.length === 0}
-                  prescriptions={prescriptions}
-                  onAddPrescriptions={onAddPrescriptions}
-                  onRemovePrescription={onRemovePrescription}
-                />
-              </div>
+                {/* If UPI Dynamic QR is chosen, preview QR details right here */}
+                {paymentMethod === "UPI Dynamic QR Code" && (
+                  <div className="mt-3 p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                        <QrCode className="h-4 w-4 text-emerald-600" /> Exact Payable: ₹{grandTotal}
+                      </span>
+                      <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+                        Pending Verification
+                      </span>
+                    </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Pharmacist / Prescription Note (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={prescriptionNote}
-                  onChange={(e) => onChangePrescriptionNote(e.target.value)}
-                  placeholder="Call before arriving / Doctor Rx reference..."
-                  className="w-full rounded-xl border border-white/15 bg-[#07100E] px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-3 focus:ring-emerald-500/20"
-                />
+                    <div className="flex flex-col sm:flex-row items-center gap-3 bg-white p-3 rounded-xl border border-slate-200">
+                      {checkoutQrUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={checkoutQrUrl}
+                          alt="Dynamic UPI QR"
+                          className="h-28 w-28 shrink-0 object-contain rounded-lg border border-slate-100"
+                        />
+                      ) : (
+                        <div className="h-28 w-28 shrink-0 rounded-lg bg-slate-100 flex items-center justify-center text-xs text-slate-400">
+                          Generating QR...
+                        </div>
+                      )}
+
+                      <div className="min-w-0 flex-1 space-y-1.5 text-xs text-slate-600">
+                        <p>
+                          <strong className="text-slate-900">Merchant UPI ID:</strong>{" "}
+                          <code className="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-emerald-800">
+                            {merchantUpiId}
+                          </code>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={handleCopyUpiId}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer"
+                        >
+                          {copiedUpi ? (
+                            <>
+                              <Check className="h-3 w-3" /> Copied!
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" /> Copy UPI ID
+                            </>
+                          )}
+                        </button>
+                        <p className="text-[11px] text-slate-500">
+                          Place order to lock your 12-hour delivery slot, then enter your 12-digit UTR/reference number.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </form>
           )}
 
           {step === "confirmed" && confirmedOrder && (
             <div className="animate-fade-up space-y-4">
-              <div className="rounded-2xl bg-gradient-to-b from-emerald-500/15 to-[#101F1C] border border-emerald-400/30 p-4 text-center">
-                <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 text-slate-950">
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-5 text-center space-y-2">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm">
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
-                <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                  1-Day Delivery Confirmed
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                  {DELIVERY_PROMISE}
                 </p>
-                <h3 className="mt-0.5 text-lg font-extrabold text-white">
+                <h3 className="text-xl font-extrabold text-slate-900">
                   Order #{confirmedOrder.orderId}
                 </h3>
-                <p className="mt-1 text-xs text-slate-300">
-                  Slot: <strong className="text-white">{confirmedOrder.deliverySlot}</strong>
+                <p className="text-xs text-slate-600 max-w-sm mx-auto">
+                  {DELIVERY_PROMISE_FULL}
                 </p>
               </div>
 
-              {/* Notification Status Cards */}
-              <div className="space-y-2.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Shop Owner Notification Dispatch
-                </p>
-
-                {/* WhatsApp Notification Status */}
-                <div className="rounded-xl border border-white/10 p-3.5 bg-[#101F1C] space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-sm font-bold text-white">
-                      <MessageCircle className="h-4 w-4 text-emerald-400" />
-                      WhatsApp Alert
+              {/* UPI Dynamic QR & UTR Submission Card */}
+              {confirmedOrder.paymentMethod === "UPI Dynamic QR Code" && (
+                <div className="rounded-2xl border-2 border-emerald-300 bg-white p-4 shadow-sm space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <QrCode className="h-5 w-5 text-emerald-700" />
+                      <span className="text-sm font-extrabold text-slate-900">
+                        Dynamic UPI Payment (₹{confirmedOrder.totalAmount})
+                      </span>
                     </div>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                        confirmedOrder.notifications.whatsapp.status === "sent"
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : confirmedOrder.notifications.whatsapp.status === "preview_ready"
-                          ? "bg-sky-500/20 text-sky-300"
-                          : "bg-rose-500/20 text-rose-300"
-                      }`}
-                    >
-                      {confirmedOrder.notifications.whatsapp.status === "sent"
-                        ? "Auto-Sent"
-                        : confirmedOrder.notifications.whatsapp.status === "preview_ready"
-                        ? "Ready to Send"
-                        : "Retry via Link"}
+                    <span className="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-xs font-bold">
+                      {confirmedOrder.paymentStatus}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-300">
-                    {confirmedOrder.notifications.whatsapp.detail}
-                  </p>
-                  {confirmedOrder.notifications.whatsapp.whatsappUrl && (
-                    <a
-                      href={confirmedOrder.notifications.whatsapp.whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-3 py-2 text-xs font-bold text-slate-950 hover:bg-[#1fb857] transition text-center"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-                      <span>Send / View Medicine List on WhatsApp</span>
-                      <ExternalLink className="h-3 w-3 shrink-0" />
-                    </a>
-                  )}
-                </div>
 
-                {/* Email Notification Status */}
-                <div className="rounded-xl border border-white/10 p-3.5 bg-[#101F1C] space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-sm font-bold text-white">
-                      <Mail className="h-4 w-4 text-emerald-400" />
-                      Email Alert
-                    </div>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                        confirmedOrder.notifications.email.status === "sent"
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : confirmedOrder.notifications.email.status === "preview_ready"
-                          ? "bg-sky-500/20 text-sky-300"
-                          : "bg-rose-500/20 text-rose-300"
-                      }`}
-                    >
-                      {confirmedOrder.notifications.email.status === "sent"
-                        ? "Email Sent"
-                        : confirmedOrder.notifications.email.status === "preview_ready"
-                        ? "Order Recorded"
-                        : "Pending Verification"}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-300">
-                    {confirmedOrder.notifications.email.detail}
-                  </p>
-                  <p className="text-[11px] text-slate-400 break-all">
-                    Recipient: {confirmedOrder.notifications.email.recipient}
-                  </p>
-                </div>
-              </div>
-
-              {/* Ordered Medicine Summary */}
-              <div className="rounded-xl border border-white/10 bg-[#081210] p-3.5 space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Ordered Medicine List
-                </p>
-                <ul className="space-y-1.5 text-xs text-slate-200">
-                  {confirmedOrder.items.map((item) => (
-                    <li key={item.id} className="flex justify-between gap-2">
-                      <span>
-                        {item.name} × <strong>{item.quantity}</strong>
-                      </span>
-                      <span className="font-semibold tabular-nums shrink-0 text-white">
-                        ₹{item.price * item.quantity}
-                      </span>
-                    </li>
-                  ))}
-                  {confirmedOrder.customMedicines?.map((c, idx) => (
-                    <li key={idx} className="flex justify-between gap-2 text-emerald-300">
-                      <span>
-                        {c.name} × <strong>{c.quantity}</strong> (Requested)
-                      </span>
-                      <span className="font-medium shrink-0">TBD</span>
-                    </li>
-                  ))}
-                  {confirmedOrder.prescriptions && confirmedOrder.prescriptions.length > 0 && (
-                    <li className="flex justify-between gap-2 text-amber-200 pt-1">
-                      <span className="truncate">
-                        Prescription Attached:{" "}
-                        <strong>
-                          {confirmedOrder.prescriptions.map((rx) => rx.fileName).join(", ")}
-                        </strong>
-                      </span>
-                      <span className="font-medium shrink-0">
-                        ({confirmedOrder.prescriptions.length} Rx)
-                      </span>
-                    </li>
-                  )}
-                </ul>
-                <div className="border-t border-white/10 pt-2 flex justify-between text-sm font-bold text-white">
-                  <span>Total ({confirmedOrder.paymentMethod})</span>
-                  <span className="tabular-nums text-emerald-400">
-                    {confirmedOrder.totalAmount > 0 ? `₹${confirmedOrder.totalAmount}` : "TBD"}
-                  </span>
-                </div>
-                <div className="flex items-start gap-1.5 text-[11px] text-slate-300 pt-1">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-emerald-400" />
-                  <div>
-                    <span>
-                      {confirmedOrder.addressLine}, {confirmedOrder.locality} (
-                      {confirmedOrder.pincode})
-                    </span>
-                    {confirmedOrder.location?.googleMapsUrl && (
-                      <div className="mt-1">
+                  <div className="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    {confirmedOrder.upiQrDataUrl && (
+                      <div className="text-center">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={confirmedOrder.upiQrDataUrl}
+                          alt="Dynamic UPI QR"
+                          className="h-36 w-36 object-contain rounded-xl border border-slate-200 bg-white p-1"
+                        />
                         <a
-                          href={confirmedOrder.location.googleMapsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-bold text-emerald-300 hover:underline"
+                          href={confirmedOrder.upiQrDataUrl}
+                          download={`medghar-upi-${confirmedOrder.orderId}.png`}
+                          className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"
                         >
-                          GPS Delivery Pin Attached <ExternalLink className="h-3 w-3" />
+                          <Download className="h-3 w-3" /> Save QR Code
                         </a>
                       </div>
                     )}
+
+                    <div className="flex-1 space-y-2 text-xs text-slate-600">
+                      <div>
+                        <span className="text-slate-400 block font-medium">Merchant UPI ID:</span>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <code className="bg-white px-2 py-1 rounded border border-slate-200 font-bold text-emerald-900 text-xs">
+                            {confirmedOrder.merchantUpiId || merchantUpiId}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={handleCopyUpiId}
+                            className="p-1 text-slate-500 hover:text-emerald-700 cursor-pointer"
+                            title="Copy UPI ID"
+                          >
+                            {copiedUpi ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="text-[11px] text-slate-500 leading-relaxed bg-amber-50/80 p-2.5 rounded-lg border border-amber-200/80 text-amber-900">
+                        <strong>Manual Verification Policy:</strong> After scanning &amp; paying ₹{confirmedOrder.totalAmount}, please submit your 12-digit UPI UTR / Reference number below. Our store administrator will verify against bank records before marking Paid.
+                      </div>
+                    </div>
                   </div>
+
+                  {/* UTR Submission Box */}
+                  <form onSubmit={handleCustomerSubmitUtr} className="space-y-2 pt-1">
+                    <label className="block text-xs font-bold text-slate-800">
+                      Submit 12-Digit UPI UTR / Transaction Reference Number
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        required
+                        value={customerUtr}
+                        onChange={(e) => setCustomerUtr(e.target.value)}
+                        placeholder="e.g. 431289012345"
+                        className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none shadow-2xs"
+                      />
+                      <button
+                        type="submit"
+                        disabled={submittingUtr || !customerUtr.trim()}
+                        className="rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-4 py-2 text-xs font-bold transition cursor-pointer"
+                      >
+                        {submittingUtr ? "Submitting..." : "Submit UTR"}
+                      </button>
+                    </div>
+                    {utrSuccess && (
+                      <p className="text-xs text-emerald-700 font-semibold flex items-center gap-1">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> UTR reference submitted successfully! Admin will verify.
+                      </p>
+                    )}
+                  </form>
+                </div>
+              )}
+
+              {/* COD Instruction Card */}
+              {confirmedOrder.paymentMethod === "Cash on Delivery" && (
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-slate-900">Payment: Cash on Delivery</span>
+                    <span className="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[11px] font-bold">
+                      {confirmedOrder.paymentStatus}
+                    </span>
+                  </div>
+                  <p className="text-slate-600">
+                    Keep exact cash of <strong className="text-slate-900">₹{confirmedOrder.totalAmount}</strong> ready at your doorstep. Our executive will mark payment collected upon hand-off.
+                  </p>
+                </div>
+              )}
+
+              {/* Order Summary */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 text-xs">
+                <p className="font-bold uppercase tracking-wider text-slate-400">
+                  Order Details
+                </p>
+                <ul className="space-y-1.5 text-slate-700">
+                  {confirmedOrder.items.map((item) => (
+                    <li key={item.id} className="flex justify-between gap-2">
+                      <span>{item.name} × <strong>{item.quantity}</strong></span>
+                      <span className="font-bold text-slate-900">₹{item.price * item.quantity}</span>
+                    </li>
+                  ))}
+                  {confirmedOrder.customMedicines?.map((c, idx) => (
+                    <li key={idx} className="flex justify-between gap-2 text-emerald-700 font-medium">
+                      <span>{c.name} × {c.quantity} (Unlisted)</span>
+                      <span>Quote TBD</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="border-t border-slate-100 pt-2 flex justify-between text-sm font-extrabold text-slate-900">
+                  <span>Total Amount</span>
+                  <span className="text-emerald-700">₹{confirmedOrder.totalAmount}</span>
+                </div>
+                <div className="pt-2 text-slate-500 flex items-start gap-1.5">
+                  <MapPin className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>
+                    {confirmedOrder.addressLine}, {confirmedOrder.locality} ({confirmedOrder.pincode})
+                  </span>
                 </div>
               </div>
             </div>
@@ -876,24 +1007,24 @@ export function CartDrawer({
 
         {/* Drawer Footer */}
         {step !== "confirmed" && totalCount > 0 && (
-          <div className="border-t border-white/10 bg-[#081210] px-4 sm:px-5 py-4 space-y-3">
-            <div className="space-y-1 text-xs text-slate-300">
+          <div className="border-t border-slate-100 bg-slate-50 px-5 py-4 space-y-3">
+            <div className="space-y-1 text-xs text-slate-600">
               <div className="flex justify-between">
-                <span>Medicines Subtotal</span>
-                <span className="font-semibold text-white tabular-nums">
-                  {hasOnlyCustomItems ? "Confirmed by Pharmacist" : `₹${subtotal}`}
+                <span>Subtotal</span>
+                <span className="font-bold text-slate-900 tabular-nums">
+                  {hasOnlyCustomOrRx ? "Confirmed by Pharmacist" : `₹${subtotal}`}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>1-Day Local Delivery</span>
-                <span className="font-semibold text-emerald-400 tabular-nums">
+                <span>Siliguri Delivery Fee (Within 12 Hours)</span>
+                <span className="font-bold text-emerald-700 tabular-nums">
                   {deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}
                 </span>
               </div>
-              <div className="flex justify-between text-sm font-extrabold text-white pt-1 border-t border-white/10">
+              <div className="flex justify-between text-base font-black text-slate-900 pt-1 border-t border-slate-200">
                 <span>Total Payable</span>
-                <span className="tabular-nums text-emerald-400">
-                  {hasOnlyCustomItems ? "TBD" : `₹${grandTotal}`}
+                <span className="text-emerald-700 tabular-nums">
+                  {hasOnlyCustomOrRx ? "TBD" : `₹${grandTotal}`}
                 </span>
               </div>
             </div>
@@ -902,16 +1033,16 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={() => setStep("checkout")}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-3 text-sm font-bold text-slate-950 shadow-sm hover:from-emerald-400 hover:to-teal-500 transition cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 py-3 text-sm font-bold text-white shadow-sm transition cursor-pointer"
               >
-                Proceed to 1-Day Checkout <ArrowRight className="h-4 w-4" />
+                Proceed to 12-Hour Checkout <ArrowRight className="h-4 w-4" />
               </button>
             ) : (
               <div className="flex gap-2.5">
                 <button
                   type="button"
                   onClick={() => setStep("cart")}
-                  className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
+                  className="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer shadow-2xs"
                 >
                   Back
                 </button>
@@ -919,7 +1050,7 @@ export function CartDrawer({
                   type="submit"
                   form="medghar-checkout-form"
                   disabled={submitting}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-3 text-sm font-bold text-slate-950 shadow-sm hover:from-emerald-400 hover:to-teal-500 disabled:opacity-60 transition cursor-pointer"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 py-3 text-sm font-bold text-white shadow-sm disabled:opacity-60 transition cursor-pointer"
                 >
                   {submitting ? (
                     <>
@@ -927,11 +1058,7 @@ export function CartDrawer({
                     </>
                   ) : (
                     <>
-                      {hasOnlyCustomItems
-                        ? prescriptions.length > 0 && customMedicines.length === 0
-                          ? "Place Prescription Order"
-                          : "Place Custom Order"
-                        : `Place Order (₹${grandTotal})`}{" "}
+                      Place Order ({paymentMethod === "UPI Dynamic QR Code" ? "UPI QR" : "Cash on Delivery"})
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}
@@ -942,13 +1069,13 @@ export function CartDrawer({
         )}
 
         {step === "confirmed" && (
-          <div className="border-t border-white/10 bg-[#081210] px-4 sm:px-5 py-4">
+          <div className="border-t border-slate-100 bg-slate-50 px-5 py-4">
             <button
               type="button"
               onClick={handleCloseDrawer}
-              className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 py-2.5 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-500 transition cursor-pointer"
+              className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 py-2.5 text-sm font-bold text-white transition cursor-pointer shadow-sm"
             >
-              Continue Shopping
+              Continue Browsing
             </button>
           </div>
         )}

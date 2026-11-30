@@ -9,6 +9,7 @@ export interface StoredNotificationConfig {
   ownerShopName?: string;
   ownerWhatsappNumber?: string;
   ownerEmail?: string;
+  merchantUpiId?: string;
 
   // Email - SMTP / Gmail
   smtpHost?: string;
@@ -42,6 +43,7 @@ export interface EffectiveNotificationConfig {
   ownerShopName: string;
   ownerWhatsappNumber: string;
   ownerEmail: string;
+  merchantUpiId: string;
   smtpHost: string;
   smtpPort: number;
   smtpSecure: boolean;
@@ -63,6 +65,7 @@ export interface PublicNotificationSettings {
   ownerShopName: string;
   ownerWhatsappNumber: string;
   ownerEmail: string;
+  merchantUpiId: string;
   smtpHost: string;
   smtpPort: number;
   smtpSecure: boolean;
@@ -134,6 +137,7 @@ export async function getEffectiveNotificationConfig(): Promise<EffectiveNotific
       process.env.OWNER_SHOP_NAME || stored.ownerShopName || "MEDGHAR Siliguri Pharmacy",
     ownerWhatsappNumber: rawWhatsapp,
     ownerEmail: rawEmail,
+    merchantUpiId: (process.env.MERCHANT_UPI_ID || stored.merchantUpiId || "medghar@upi").trim(),
     smtpHost: process.env.SMTP_HOST || stored.smtpHost || "smtp.gmail.com",
     smtpPort: Number(process.env.SMTP_PORT || stored.smtpPort || 587),
     smtpSecure:
@@ -198,6 +202,7 @@ export async function getPublicNotificationSettings(): Promise<PublicNotificatio
     ownerShopName: cfg.ownerShopName,
     ownerWhatsappNumber: cfg.ownerWhatsappNumber,
     ownerEmail: cfg.ownerEmail,
+    merchantUpiId: cfg.merchantUpiId,
     smtpHost: cfg.smtpHost,
     smtpPort: cfg.smtpPort,
     smtpSecure: cfg.smtpSecure,
@@ -234,6 +239,8 @@ export async function saveNotificationSettings(
         : existing.ownerWhatsappNumber,
     ownerEmail:
       incoming.ownerEmail !== undefined ? incoming.ownerEmail.trim() : existing.ownerEmail,
+    merchantUpiId:
+      incoming.merchantUpiId !== undefined ? incoming.merchantUpiId.trim() : existing.merchantUpiId,
     smtpHost: incoming.smtpHost !== undefined ? incoming.smtpHost.trim() : existing.smtpHost,
     smtpPort: incoming.smtpPort !== undefined ? Number(incoming.smtpPort) || 587 : existing.smtpPort,
     smtpSecure:

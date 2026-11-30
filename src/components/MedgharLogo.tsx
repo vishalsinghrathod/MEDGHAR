@@ -3,12 +3,16 @@ import React from "react";
 interface MedgharLogoProps {
   size?: "sm" | "md" | "lg";
   showTagline?: boolean;
+  theme?: "light" | "dark";
 }
 
-export function MedgharLogo({ size = "md", showTagline = true }: MedgharLogoProps) {
+export function MedgharLogo({ size = "md", showTagline = true, theme = "light" }: MedgharLogoProps) {
   const iconDim = size === "sm" ? 34 : size === "lg" ? 46 : 40;
   const titleClass =
     size === "sm" ? "text-lg" : size === "lg" ? "text-2xl" : "text-xl";
+
+  const textColor = theme === "dark" ? "text-white" : "text-slate-900";
+  const taglineColor = theme === "dark" ? "text-emerald-300" : "text-emerald-700";
 
   return (
     <div className="inline-flex items-center gap-2 sm:gap-2.5 select-none min-w-0">
@@ -23,11 +27,11 @@ export function MedgharLogo({ size = "md", showTagline = true }: MedgharLogoProp
       >
         <defs>
           <linearGradient id="medgharBg" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0B6E58" />
-            <stop offset="100%" stopColor="#064E3B" />
+            <stop offset="0%" stopColor="#059669" />
+            <stop offset="100%" stopColor="#065f46" />
           </linearGradient>
         </defs>
-        <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#medgharBg)" />
+        <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#medgharBg)" />
         {/* Home roof silhouette ("Ghar") */}
         <path
           d="M11 22.5L24 11.5L37 22.5"
@@ -40,7 +44,7 @@ export function MedgharLogo({ size = "md", showTagline = true }: MedgharLogoProp
         <path
           d="M14.5 21.5V34.5C14.5 35.6046 15.3954 36.5 16.5 36.5H31.5C32.6046 36.5 33.5 35.6046 33.5 34.5V21.5"
           fill="#FFFFFF"
-          fillOpacity="0.12"
+          fillOpacity="0.15"
           stroke="#FFFFFF"
           strokeWidth="2"
           strokeLinecap="round"
@@ -53,17 +57,17 @@ export function MedgharLogo({ size = "md", showTagline = true }: MedgharLogoProp
           strokeWidth="3.2"
           strokeLinecap="round"
         />
-        {/* Fast 1-day pulse dot */}
-        <circle cx="36" cy="12" r="3.5" fill="#34D399" stroke="#065F46" strokeWidth="1.5" className="animate-pulse" />
+        {/* 12-Hour Green Dispatch pulse dot */}
+        <circle cx="36" cy="12" r="3.5" fill="#34D399" stroke="#065F46" strokeWidth="1.5" />
       </svg>
 
       <div className="leading-none min-w-0">
-        <div className={`font-extrabold tracking-tight text-white ${titleClass}`}>
-          MED<span className="text-emerald-400">GHAR</span>
+        <div className={`font-black tracking-tight ${textColor} ${titleClass}`}>
+          MED<span className="text-emerald-600">GHAR</span>
         </div>
         {showTagline && (
-          <div className="mt-0.5 text-[9px] sm:text-[10px] font-semibold tracking-[0.06em] sm:tracking-[0.14em] text-emerald-300 uppercase truncate">
-            Siliguri • 1-Day
+          <div className={`mt-0.5 text-[9px] sm:text-[10px] font-bold tracking-[0.06em] sm:tracking-[0.14em] uppercase truncate ${taglineColor}`}>
+            Siliguri • Within 12 Hours
           </div>
         )}
       </div>
