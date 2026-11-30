@@ -22,7 +22,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid phone number." }, { status: 400 });
     }
 
-    if (!verifyRiderOtp(cleanPhone, otp)) {
+    const isOtpValid = await verifyRiderOtp(cleanPhone, otp);
+    if (!isOtpValid) {
       return NextResponse.json({ error: "Invalid or expired OTP. Please check again." }, { status: 400 });
     }
 
@@ -65,32 +66,36 @@ export async function POST(req: Request) {
       if (panDocUrl) rider.panDocUrl = panDocUrl;
     }
 
-    await saveRider(rider);
+    const savedRider = await saveRider(rider);
 
     const res = NextResponse.json({
       success: true,
       rider: {
-        id: rider.id,
-        name: rider.name,
-        phone: rider.phone,
-        status: rider.status,
-        vehicleNumber: rider.vehicleNumber,
-        aadharNumber: rider.aadharNumber ? `••••${rider.aadharNumber.slice(-4)}` : undefined,
-        panNumber: rider.panNumber ? `••••${rider.panNumber.slice(-4)}` : undefined,
-        hasAadharDoc: Boolean(rider.aadharDocUrl),
-        hasPanDoc: Boolean(rider.panDocUrl),
-        registeredAt: rider.registeredAt,
+        id: savedRider.id,
+        name: savedRider.name,
+        phone: savedRider.phone,
+        status: savedRider.status,
+        vehicleNumber: savedRider.vehicleNumber,
+        aadharNumber: savedRider.aadharNumber ? `••••${savedRider.aadharNumber.slice(-4)}` : undefined,
+        panNumber: savedRider.panNumber ? `••••${savedRider.panNumber.slice(-4)}` : undefined,
+        hasAadharDoc: Boolean(savedRider.aadharDocUrl),
+        hasPanDoc: Boolean(savedRider.panDocUrl),
+        registeredAt: savedRider.registeredAt,
       },
     });
 
-    // Set secure rider session cookie
-    res.cookies.set("medghar_rider_session", JSON.stringify({ id: rider.id, phone: rider.phone }), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 30, // 30 days
-      sameSite: "lax",
-    });
+    // Set secure rider session cookie (persists across tabs/browsers for 30 days)
+    res.cookies.set(
+      "medghar_rider_session",
+      JSON.stringify({ id: savedRider.id, phone: savedRider.phone, name: savedRider.name }),
+      {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30, // 30 days
+        sameSite: "lax",
+      }
+    );
 
     return res;
   } catch (error) {

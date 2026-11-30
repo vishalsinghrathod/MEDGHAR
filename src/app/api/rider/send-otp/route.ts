@@ -13,7 +13,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const otp = storeOtp(cleanPhone);
+    const otp = await storeOtp(cleanPhone);
     const existingRider = await findRiderByPhone(cleanPhone);
 
     // Send real Indian SIM SMS via Fast2SMS

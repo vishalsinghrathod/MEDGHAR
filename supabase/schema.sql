@@ -117,15 +117,34 @@ create table if not exists public.customer_profiles (
 
 create index if not exists customer_profiles_phone_idx on public.customer_profiles (phone);
 
--- 4. Store settings (Notification configs, Merchant UPI ID, Delivery zone overrides)
+-- 4. Store settings (Notification configs, Merchant UPI ID, Delivery zone overrides, Riders registry)
 create table if not exists public.notification_settings (
   id text primary key default 'default',
   config jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
 
+-- 5. Delivery Riders fleet (Passcodes, Vehicle number, KYC documents)
+create table if not exists public.riders (
+  id text primary key,
+  phone text unique not null,
+  name text not null,
+  passcode text not null,
+  status text not null default 'active',
+  vehicle_number text,
+  aadhar_number text,
+  aadhar_doc_url text,
+  pan_number text,
+  pan_doc_url text,
+  registered_at timestamptz not null default now(),
+  last_active_at timestamptz not null default now()
+);
+
+create index if not exists riders_phone_idx on public.riders (phone);
+
 -- Enable Row Level Security (server routes access via SUPABASE_SERVICE_ROLE_KEY)
 alter table public.orders enable row level security;
 alter table public.custom_medicines enable row level security;
 alter table public.customer_profiles enable row level security;
 alter table public.notification_settings enable row level security;
+alter table public.riders enable row level security;

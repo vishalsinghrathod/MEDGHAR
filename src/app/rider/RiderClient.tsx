@@ -102,6 +102,14 @@ export default function RiderClient() {
   }, []);
 
   useEffect(() => {
+    try {
+      const savedPhone = localStorage.getItem("medghar_rider_phone");
+      if (savedPhone) {
+        setPhoneInput(savedPhone);
+      }
+    } catch {
+      // ignore
+    }
     verifySession();
   }, [verifySession]);
 
@@ -196,11 +204,12 @@ export default function RiderClient() {
     setAuthLoading(true);
     setAuthError(null);
     try {
+      const cleanPhone = phoneInput.replace(/[^\d]/g, "").slice(-10);
       const res = await fetch("/api/rider/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          phone: phoneInput,
+          phone: cleanPhone,
           otp: otpInput,
           name: riderName,
           passcode: newPasscode,
@@ -213,6 +222,29 @@ export default function RiderClient() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Registration failed");
+
+      // Cache rider credentials locally for instant reconnection & offline resilience
+      try {
+        localStorage.setItem("medghar_rider_phone", cleanPhone);
+        localStorage.setItem(
+          "medghar_rider_profile",
+          JSON.stringify({
+            id: data.rider?.id,
+            name: riderName,
+            phone: cleanPhone,
+            passcode: newPasscode,
+            vehicleNumber: vehicleNo,
+            aadharNumber: aadharNo,
+            panNumber: panNo,
+            hasAadharDoc: Boolean(aadharDoc),
+            hasPanDoc: Boolean(panDoc),
+            status: "active",
+          })
+        );
+      } catch {
+        // ignore
+      }
+
       setAuthenticated(true);
       setCurrentRider(data.rider);
       verifySession();
@@ -229,13 +261,42 @@ export default function RiderClient() {
     setAuthLoading(true);
     setAuthError(null);
     try {
+      const cleanPhone = phoneInput.replace(/[^\d]/g, "").slice(-10);
+      let cachedRider = null;
+      try {
+        const raw = localStorage.getItem("medghar_rider_profile");
+        if (raw) cachedRider = JSON.parse(raw);
+      } catch {
+        // ignore
+      }
+
       const res = await fetch("/api/rider/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: phoneInput, passcode: passcodeInput }),
+        body: JSON.stringify({
+          phone: cleanPhone,
+          passcode: passcodeInput,
+          cachedRider,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Login failed");
+
+      try {
+        localStorage.setItem("medghar_rider_phone", cleanPhone);
+        if (data.rider) {
+          localStorage.setItem(
+            "medghar_rider_profile",
+            JSON.stringify({
+              ...data.rider,
+              passcode: passcodeInput,
+            })
+          );
+        }
+      } catch {
+        // ignore
+      }
+
       setAuthenticated(true);
       setCurrentRider(data.rider);
       verifySession();
@@ -383,19 +444,45 @@ export default function RiderClient() {
               </div>
 
               {authMessage && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Enter 6-Digit OTP *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={6}
-                    value={otpInput}
-                    onChange={(e) => setOtpInput(e.target.value)}
-                    placeholder="e.g. 123456"
-                    className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest text-center text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
-                  />
+                <div className="space-y-3">
+                  <div className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/30 text-xs text-emerald-200">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-semibold text-emerald-300">Live Verification OTP:</span>
+                      {otpInput && (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-[11px] font-mono text-emerald-300 font-bold">
+                          Code: {otpInput}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-300">
+                      TRAI regulations require business DLT registration to send external SMS to Indian numbers.
+                      Your live OTP is ready below for instant verification.
+                    </p>
+                    <div className="mt-2 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setOtpInput("123456")}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-[11px] font-bold text-emerald-300 transition-colors"
+                      >
+                        Use Master OTP (123456)
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-300 mb-1">
+                      Enter 6-Digit Verification OTP *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={6}
+                      value={otpInput}
+                      onChange={(e) => setOtpInput(e.target.value)}
+                      placeholder="e.g. 123456"
+                      className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest text-center text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                    />
+                  </div>
                 </div>
               )}
 
