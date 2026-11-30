@@ -10,6 +10,7 @@ export interface StoredNotificationConfig {
   ownerWhatsappNumber?: string;
   ownerEmail?: string;
   merchantUpiId?: string;
+  customPaymentQrUrl?: string;
 
   // Email - SMTP / Gmail
   smtpHost?: string;
@@ -44,6 +45,7 @@ export interface EffectiveNotificationConfig {
   ownerWhatsappNumber: string;
   ownerEmail: string;
   merchantUpiId: string;
+  customPaymentQrUrl: string;
   smtpHost: string;
   smtpPort: number;
   smtpSecure: boolean;
@@ -66,6 +68,7 @@ export interface PublicNotificationSettings {
   ownerWhatsappNumber: string;
   ownerEmail: string;
   merchantUpiId: string;
+  customPaymentQrUrl: string;
   smtpHost: string;
   smtpPort: number;
   smtpSecure: boolean;
@@ -138,6 +141,7 @@ export async function getEffectiveNotificationConfig(): Promise<EffectiveNotific
     ownerWhatsappNumber: rawWhatsapp,
     ownerEmail: rawEmail,
     merchantUpiId: (process.env.MERCHANT_UPI_ID || stored.merchantUpiId || "medghar@upi").trim(),
+    customPaymentQrUrl: (process.env.CUSTOM_PAYMENT_QR_URL || stored.customPaymentQrUrl || "").trim(),
     smtpHost: process.env.SMTP_HOST || stored.smtpHost || "smtp.gmail.com",
     smtpPort: Number(process.env.SMTP_PORT || stored.smtpPort || 587),
     smtpSecure:
@@ -203,6 +207,7 @@ export async function getPublicNotificationSettings(): Promise<PublicNotificatio
     ownerWhatsappNumber: cfg.ownerWhatsappNumber,
     ownerEmail: cfg.ownerEmail,
     merchantUpiId: cfg.merchantUpiId,
+    customPaymentQrUrl: cfg.customPaymentQrUrl,
     smtpHost: cfg.smtpHost,
     smtpPort: cfg.smtpPort,
     smtpSecure: cfg.smtpSecure,
@@ -241,6 +246,8 @@ export async function saveNotificationSettings(
       incoming.ownerEmail !== undefined ? incoming.ownerEmail.trim() : existing.ownerEmail,
     merchantUpiId:
       incoming.merchantUpiId !== undefined ? incoming.merchantUpiId.trim() : existing.merchantUpiId,
+    customPaymentQrUrl:
+      incoming.customPaymentQrUrl !== undefined ? incoming.customPaymentQrUrl.trim() : existing.customPaymentQrUrl,
     smtpHost: incoming.smtpHost !== undefined ? incoming.smtpHost.trim() : existing.smtpHost,
     smtpPort: incoming.smtpPort !== undefined ? Number(incoming.smtpPort) || 587 : existing.smtpPort,
     smtpSecure:

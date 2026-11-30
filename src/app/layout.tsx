@@ -61,7 +61,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(pharmacySchema) }}
         />
       </head>
-      <body className="min-h-full bg-slate-50 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+      <body className="min-h-full bg-[#060D0B] text-slate-100 antialiased selection:bg-emerald-500 selection:text-slate-950">
         {children}
       </body>
     </html>

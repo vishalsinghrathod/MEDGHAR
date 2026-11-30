@@ -27,6 +27,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
   const [ownerWhatsappNumber, setOwnerWhatsappNumber] = useState("");
   const [ownerEmail, setOwnerEmail] = useState("");
   const [merchantUpiId, setMerchantUpiId] = useState("");
+  const [customPaymentQrUrl, setCustomPaymentQrUrl] = useState("");
   const [callMeBotApiKey, setCallMeBotApiKey] = useState("");
   const [whatsappWebhookUrl, setWhatsappWebhookUrl] = useState("");
   const [twilioAccountSid, setTwilioAccountSid] = useState("");
@@ -62,6 +63,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
         setOwnerWhatsappNumber(s.ownerWhatsappNumber || "");
         setOwnerEmail(s.ownerEmail || "");
         setMerchantUpiId(s.merchantUpiId || "");
+        setCustomPaymentQrUrl(s.customPaymentQrUrl || "");
         setWhatsappWebhookUrl(s.whatsappWebhookUrl || "");
         setTwilioAccountSid(s.twilioAccountSid || "");
         setTwilioWhatsappFrom(s.twilioWhatsappFrom || "whatsapp:+14155238886");
@@ -100,6 +102,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
           callMeBotPhone: ownerWhatsappNumber,
           ownerEmail,
           merchantUpiId,
+          customPaymentQrUrl,
           callMeBotApiKey: callMeBotApiKey || undefined,
           whatsappWebhookUrl,
           twilioAccountSid,
@@ -211,20 +214,50 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
           <div className="rounded-2xl border border-white/10 bg-[#0D1916] p-4 space-y-3">
             <h3 className="inline-flex items-center gap-2 text-sm font-extrabold text-white">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 text-xs">₹</span>
-              Owner Merchant UPI ID (for Dynamic QR Payment)
+              Owner Merchant UPI ID &amp; Custom Barcode QR
             </h3>
             <p className="text-xs text-slate-400">
-              Payments from customers go directly to this UPI ID. Dynamic QR codes with the exact order total are generated with this address.
+              Payments from customers go directly to this UPI ID or your uploaded/supplied barcode image.
             </p>
-            <div className="max-w-md">
-              <input
-                type="text"
-                value={merchantUpiId}
-                onChange={(e) => setMerchantUpiId(e.target.value)}
-                placeholder="e.g. medghar@okaxis, yourname@upi"
-                className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2 text-sm font-mono font-semibold text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  Merchant UPI ID (e.g. medghar@okaxis) *
+                </label>
+                <input
+                  type="text"
+                  value={merchantUpiId}
+                  onChange={(e) => setMerchantUpiId(e.target.value)}
+                  placeholder="e.g. medghar@okaxis, yourname@upi"
+                  className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2 text-sm font-mono font-semibold text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  Custom Barcode / QR Image URL or Path
+                </label>
+                <input
+                  type="text"
+                  value={customPaymentQrUrl}
+                  onChange={(e) => setCustomPaymentQrUrl(e.target.value)}
+                  placeholder="e.g. /payment-qr.png or image URL or Data URL"
+                  className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2 text-sm font-semibold text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
             </div>
+            {customPaymentQrUrl && (
+              <div className="flex items-center gap-3 pt-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={customPaymentQrUrl}
+                  alt="Custom Barcode Preview"
+                  className="h-20 w-20 object-contain rounded-lg border border-white/10 bg-white p-1"
+                />
+                <span className="text-xs text-emerald-300 font-medium">
+                  Custom Barcode active! This QR image will be shown to customers at checkout.
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

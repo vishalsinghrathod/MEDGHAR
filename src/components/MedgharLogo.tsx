@@ -6,7 +6,7 @@ interface MedgharLogoProps {
   theme?: "light" | "dark";
 }
 
-export function MedgharLogo({ size = "md", showTagline = true, theme = "light" }: MedgharLogoProps) {
+export function MedgharLogo({ size = "md", showTagline = true, theme = "dark" }: MedgharLogoProps) {
   const iconDim = size === "sm" ? 34 : size === "lg" ? 46 : 40;
   const titleClass =
     size === "sm" ? "text-lg" : size === "lg" ? "text-2xl" : "text-xl";

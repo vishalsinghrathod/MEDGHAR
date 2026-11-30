@@ -35,27 +35,27 @@ export function ProductDetailModal({
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4"
+      className="animate-fade-in fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="medicine-title"
     >
       <div
-        className="animate-modal-pop w-full sm:max-w-xl max-h-[90dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-white text-slate-800 shadow-2xl border border-slate-200 overflow-hidden"
+        className="animate-modal-pop w-full sm:max-w-xl max-h-[90dvh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-[#091A14] text-slate-100 shadow-2xl border border-emerald-500/30 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 bg-emerald-50/50">
+        <div className="flex items-center justify-between border-b border-emerald-500/20 px-5 py-4 bg-[#0B231B]">
           <div className="flex items-center gap-2">
-            <span className="rounded-md bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 text-xs">
+            <span className="rounded-md bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-bold px-2.5 py-0.5 text-xs">
               {medicine.category}
             </span>
-            <span className="rounded-md bg-slate-100 text-slate-600 font-medium px-2 py-0.5 text-xs">
+            <span className="rounded-md bg-white/10 text-slate-300 font-medium px-2 py-0.5 text-xs">
               {medicine.dosageForm}
             </span>
             {medicine.rxRequired && (
-              <span className="rounded-md bg-amber-100 text-amber-800 font-bold px-2 py-0.5 text-xs flex items-center gap-1">
+              <span className="rounded-md bg-amber-400/20 border border-amber-400/30 text-amber-300 font-bold px-2 py-0.5 text-xs flex items-center gap-1">
                 <ShieldAlert className="h-3 w-3" /> Rx Required
               </span>
             )}
@@ -63,7 +63,7 @@ export function ProductDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer transition"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer transition"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -73,54 +73,54 @@ export function ProductDetailModal({
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
           <div>
-            <h2 id="medicine-title" className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+            <h2 id="medicine-title" className="text-xl sm:text-2xl font-extrabold text-white leading-snug">
               {medicine.name}
             </h2>
-            <p className="text-sm font-semibold text-emerald-700 flex items-center gap-1.5 mt-1">
-              <FlaskConical className="h-4 w-4 shrink-0 text-emerald-600" />
+            <p className="text-sm font-semibold text-emerald-400 flex items-center gap-1.5 mt-1">
+              <FlaskConical className="h-4 w-4 shrink-0 text-emerald-400" />
               <span>Generic Composition: {medicine.genericName}</span>
             </p>
           </div>
 
           {/* Pricing & Stock Card */}
-          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[#061410] border border-emerald-500/20">
             <div>
               <div className="flex items-baseline gap-2.5">
-                <span className="text-2xl font-black text-slate-900 tabular-nums">
+                <span className="text-2xl font-black text-white tabular-nums">
                   ₹{medicine.price}
                 </span>
                 {medicine.mrp > medicine.price && (
                   <>
-                    <span className="text-sm text-slate-400 line-through tabular-nums">
+                    <span className="text-sm text-slate-500 line-through tabular-nums">
                       MRP ₹{medicine.mrp}
                     </span>
-                    <span className="text-xs font-bold text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 rounded-full">
                       Save {discountPercent}%
                     </span>
                   </>
                 )}
               </div>
-              <p className="text-xs text-slate-500 mt-1">Packaging: {medicine.packSize}</p>
+              <p className="text-xs text-slate-400 mt-1">Packaging: {medicine.packSize}</p>
             </div>
 
             <div className="text-right">
               {medicine.inStock ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> In Stock
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-500/30 px-3 py-1 rounded-full">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> In Stock
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
-                  <AlertCircle className="h-3.5 w-3.5 text-rose-600" /> Out of Stock
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-300 bg-rose-500/20 border border-rose-500/30 px-3 py-1 rounded-full">
+                  <AlertCircle className="h-3.5 w-3.5 text-rose-400" /> Out of Stock
                 </span>
               )}
-              <p className="text-[11px] text-slate-500 mt-1 font-medium">Delivered within 12 Hours</p>
+              <p className="text-[11px] text-slate-400 mt-1 font-medium">Delivered within 12 Hours</p>
             </div>
           </div>
 
           {/* Schedule / Rx Regulatory Warning */}
           {medicine.rxRequired && (
-            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed space-y-1">
-              <p className="font-bold flex items-center gap-1.5 text-amber-800">
+            <div className="p-3.5 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-200 text-xs leading-relaxed space-y-1">
+              <p className="font-bold flex items-center gap-1.5 text-amber-300">
                 <ShieldAlert className="h-4 w-4" /> Prescription Verification Mandated by Law
               </p>
               <p>
@@ -132,41 +132,41 @@ export function ProductDetailModal({
 
           {/* Description & Clinical Information */}
           <div className="space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Product Overview &amp; Indications
             </h3>
-            <p className="text-sm text-slate-700 leading-relaxed bg-white p-3.5 rounded-xl border border-slate-100 shadow-2xs">
+            <p className="text-sm text-slate-300 leading-relaxed bg-[#071712] p-3.5 rounded-xl border border-white/5 shadow-inner">
               {medicine.description}
             </p>
           </div>
 
           {/* Brand & Manufacturer Info */}
           <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
-            <div className="p-3 rounded-xl border border-slate-100 bg-slate-50/70">
+            <div className="p-3 rounded-xl border border-emerald-500/15 bg-[#071611]">
               <span className="text-slate-400 block font-medium flex items-center gap-1">
-                <Building2 className="h-3.5 w-3.5" /> Manufacturer / Brand
+                <Building2 className="h-3.5 w-3.5 text-emerald-400" /> Manufacturer / Brand
               </span>
-              <strong className="text-slate-800 block mt-1 text-sm">{medicine.brand}</strong>
+              <strong className="text-white block mt-1 text-sm">{medicine.brand}</strong>
             </div>
-            <div className="p-3 rounded-xl border border-slate-100 bg-slate-50/70">
+            <div className="p-3 rounded-xl border border-emerald-500/15 bg-[#071611]">
               <span className="text-slate-400 block font-medium flex items-center gap-1">
-                <Pill className="h-3.5 w-3.5" /> Dosage Form
+                <Pill className="h-3.5 w-3.5 text-emerald-400" /> Dosage Form
               </span>
-              <strong className="text-slate-800 block mt-1 text-sm">{medicine.dosageForm}</strong>
+              <strong className="text-white block mt-1 text-sm">{medicine.dosageForm}</strong>
             </div>
           </div>
         </div>
 
         {/* Footer Actions */}
-        <div className="border-t border-slate-100 bg-slate-50 px-5 py-4 flex items-center justify-between gap-3">
-          <div className="text-xs text-slate-500 hidden sm:block">
+        <div className="border-t border-emerald-500/20 bg-[#061410] px-5 py-4 flex items-center justify-between gap-3">
+          <div className="text-xs text-slate-400 hidden sm:block">
             <span>Genuine Siliguri stock</span> • <strong>12-Hour Delivery</strong>
           </div>
           <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-white cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-white/15 text-slate-300 text-sm font-semibold hover:bg-white/10 cursor-pointer"
             >
               Close
             </button>
@@ -177,7 +177,7 @@ export function ProductDetailModal({
                 onClose();
               }}
               disabled={!medicine.inStock}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold px-6 py-2.5 text-sm shadow-sm transition cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-50 text-slate-950 font-bold px-6 py-2.5 text-sm shadow-lg shadow-emerald-500/30 transition cursor-pointer"
             >
               <ShoppingCart className="h-4 w-4" />
               {inCartQty > 0 ? `Add Another (Cart: ${inCartQty})` : "Add to Cart"}
