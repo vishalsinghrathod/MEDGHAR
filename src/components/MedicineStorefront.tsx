@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -64,6 +64,77 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
   const [customMedicines, setCustomMedicines] = useState<CustomMedicineItem[]>([]);
   const [prescriptions, setPrescriptions] = useState<PrescriptionAttachment[]>([]);
   const [prescriptionNote, setPrescriptionNote] = useState("");
+  const [cartHydrated, setCartHydrated] = useState(false);
+
+  // Restore cart and custom items from localStorage on first load
+  useEffect(() => {
+    try {
+      const savedCart = localStorage.getItem("medghar_cart_items");
+      if (savedCart) {
+        const parsed = JSON.parse(savedCart);
+        if (parsed && typeof parsed === "object") {
+          setCart(parsed);
+        }
+      }
+      const savedCustom = localStorage.getItem("medghar_custom_medicines");
+      if (savedCustom) {
+        const parsedCustom = JSON.parse(savedCustom);
+        if (Array.isArray(parsedCustom)) {
+          setCustomMedicines(parsedCustom);
+        }
+      }
+      const savedNote = localStorage.getItem("medghar_rx_note");
+      if (savedNote) {
+        setPrescriptionNote(savedNote);
+      }
+    } catch {
+      // Ignore localStorage errors
+    } finally {
+      setCartHydrated(true);
+    }
+  }, []);
+
+  // Save cart to localStorage whenever it changes (after initial hydration)
+  useEffect(() => {
+    if (!cartHydrated) return;
+    try {
+      if (Object.keys(cart).length === 0) {
+        localStorage.removeItem("medghar_cart_items");
+      } else {
+        localStorage.setItem("medghar_cart_items", JSON.stringify(cart));
+      }
+    } catch {
+      // Ignore storage quota/permission issues
+    }
+  }, [cart, cartHydrated]);
+
+  // Save custom medicines to localStorage
+  useEffect(() => {
+    if (!cartHydrated) return;
+    try {
+      if (customMedicines.length === 0) {
+        localStorage.removeItem("medghar_custom_medicines");
+      } else {
+        localStorage.setItem("medghar_custom_medicines", JSON.stringify(customMedicines));
+      }
+    } catch {
+      // Ignore
+    }
+  }, [customMedicines, cartHydrated]);
+
+  // Save prescription note
+  useEffect(() => {
+    if (!cartHydrated) return;
+    try {
+      if (!prescriptionNote) {
+        localStorage.removeItem("medghar_rx_note");
+      } else {
+        localStorage.setItem("medghar_rx_note", prescriptionNote);
+      }
+    } catch {
+      // Ignore
+    }
+  }, [prescriptionNote, cartHydrated]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
   const [isRxModalOpen, setIsRxModalOpen] = useState(false);
@@ -183,6 +254,13 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
     setPrescriptions([]);
     setPrescriptionNote("");
     setPreferredCartStep("cart");
+    try {
+      localStorage.removeItem("medghar_cart_items");
+      localStorage.removeItem("medghar_custom_medicines");
+      localStorage.removeItem("medghar_rx_note");
+    } catch {
+      // ignore
+    }
   };
 
   const cartItems = Object.values(cart);
