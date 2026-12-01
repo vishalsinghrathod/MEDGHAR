@@ -375,7 +375,8 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-export function formatOrderEmailHtml(order: OrderRecord): string {
+function renderOrderItemsTableHtml(order: OrderRecord): string {
+  if (order.items.length === 0) return "";
   const rows = order.items
     .map(
       (item, idx) => `
@@ -391,9 +392,23 @@ export function formatOrderEmailHtml(order: OrderRecord): string {
     )
     .join("");
 
-  const customRows =
-    order.customMedicines && order.customMedicines.length > 0
-      ? `
+  return `<table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <thead>
+        <tr style="background:#f1f5f9;color:#475569;text-align:left;">
+          <th style="padding:10px 12px;">Medicine</th>
+          <th style="padding:10px 12px;text-align:center;">Qty</th>
+          <th style="padding:10px 12px;text-align:right;">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows}
+      </tbody>
+    </table>`;
+}
+
+function renderCustomMedicinesHtml(order: OrderRecord): string {
+  if (!order.customMedicines || order.customMedicines.length === 0) return "";
+  return `
       <div style="margin-top:16px;padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;">
         <strong style="color:#065f46;font-size:13px;">Requested Unlisted Medicines:</strong>
         <ul style="margin:8px 0 0 18px;padding:0;color:#0f172a;font-size:13px;">
@@ -404,8 +419,24 @@ export function formatOrderEmailHtml(order: OrderRecord): string {
             )
             .join("")}
         </ul>
-      </div>`
-      : "";
+      </div>`;
+}
+
+function renderOrderTotalsHtml(order: OrderRecord): string {
+  return `
+      <div style="margin-top:18px;text-align:right;font-size:14px;color:#334155;">
+        ${
+          order.totalAmount > 0
+            ? `<div>Subtotal: <strong>₹${order.subtotal}</strong></div>
+               <div>Delivery (Within 12 Hours): <strong>${order.deliveryFee === 0 ? "FREE" : `₹${order.deliveryFee}`}</strong></div>
+               <div style="font-size:18px;color:#0b6e58;margin-top:6px;">Total: <strong>₹${order.totalAmount}</strong></div>`
+            : `<div style="font-size:16px;color:#0b6e58;margin-top:6px;">Total: <strong>To be confirmed</strong></div>`
+        }
+      </div>`;
+}
+
+export function formatOrderEmailHtml(order: OrderRecord): string {
+  const customRows = renderCustomMedicinesHtml(order);
 
   const rxRows =
     order.prescriptions && order.prescriptions.length > 0
@@ -479,38 +510,86 @@ export function formatOrderEmailHtml(order: OrderRecord): string {
         </div>
       </div>
 
-      ${
-        order.items.length > 0
-          ? `<table style="width:100%;border-collapse:collapse;font-size:14px;">
-              <thead>
-                <tr style="background:#f1f5f9;color:#475569;text-align:left;">
-                  <th style="padding:10px 12px;">Medicine</th>
-                  <th style="padding:10px 12px;text-align:center;">Qty</th>
-                  <th style="padding:10px 12px;text-align:right;">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rows}
-              </tbody>
-            </table>`
-          : ""
-      }
+      ${renderOrderItemsTableHtml(order)}
 
       ${customRows}
 
       ${rxRows}
 
-      <div style="margin-top:18px;text-align:right;font-size:14px;color:#334155;">
+      ${renderOrderTotalsHtml(order)}
+    </div>
+  </div>`;
+}
+
+export function formatCustomerOrderEmailHtml(order: OrderRecord): string {
+  const trackUrl = `https://www.medghar.in/track?id=${encodeURIComponent(order.orderId)}`;
+  return `
+  <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+    <div style="background:#0b6e58;color:#ffffff;padding:20px 24px;">
+      <div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;opacity:0.9;">MEDGHAR Siliguri • Delivery Within 12 Hours</div>
+      <h2 style="margin:6px 0 0;font-size:20px;">Order Confirmation: ${escapeHtml(order.orderId)}</h2>
+    </div>
+    <div style="padding:24px;">
+      <p style="margin:0 0 16px;color:#334155;font-size:14px;">
+        Hi <strong>${escapeHtml(order.customerName)}</strong>, thank you for ordering from <strong>MED GHAR</strong>! Your medicines will be delivered to your Siliguri address strictly <strong>within 12 hours</strong> after order confirmation.
+      </p>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px;margin-bottom:20px;font-size:13px;color:#1e293b;line-height:1.6;">
+        <div><strong>Order ID:</strong> ${escapeHtml(order.orderId)}</div>
+        <div><strong>Delivery Address:</strong> ${escapeHtml(order.addressLine)}${
+    order.landmark ? ` (Near ${escapeHtml(order.landmark)})` : ""
+  }, ${escapeHtml(order.locality)} — ${escapeHtml(order.pincode)}</div>
+        <div><strong>Payment Method:</strong> ${escapeHtml(order.paymentMethod)} (${escapeHtml(order.paymentStatus)})</div>
         ${
-          order.totalAmount > 0
-            ? `<div>Subtotal: <strong>₹${order.subtotal}</strong></div>
-               <div>Delivery (Within 12 Hours): <strong>${order.deliveryFee === 0 ? "FREE" : `₹${order.deliveryFee}`}</strong></div>
-               <div style="font-size:18px;color:#0b6e58;margin-top:6px;">Total: <strong>₹${order.totalAmount}</strong></div>`
-            : `<div style="font-size:16px;color:#0b6e58;margin-top:6px;">Total: <strong>To be confirmed</strong></div>`
+          order.prescriptions && order.prescriptions.length > 0
+            ? `<div><strong>Prescriptions Attached:</strong> ${order.prescriptions.length} file(s) under pharmacist review</div>`
+            : ""
         }
+      </div>
+
+      ${renderOrderItemsTableHtml(order)}
+      ${renderCustomMedicinesHtml(order)}
+      ${renderOrderTotalsHtml(order)}
+
+      <div style="margin-top:24px;text-align:center;">
+        <a href="${trackUrl}" style="display:inline-block;background:#0b6e58;color:#ffffff;font-weight:bold;font-size:13px;text-decoration:none;padding:11px 22px;border-radius:8px;">
+          Track Your Order Live
+        </a>
       </div>
     </div>
   </div>`;
+}
+
+export function formatCustomerOrderText(order: OrderRecord): string {
+  const lines: string[] = [
+    `MEDGHAR Siliguri - Order Confirmation`,
+    `Order ID: ${order.orderId}`,
+    `Hi ${order.customerName}, thank you for ordering from MED GHAR! Delivery within 12 Hours in Siliguri.`,
+    ``,
+    `Delivery Address: ${order.addressLine}${order.landmark ? ` (Near ${order.landmark})` : ""}, ${order.locality} - ${order.pincode}`,
+    `Payment Method: ${order.paymentMethod} (${order.paymentStatus})`,
+  ];
+
+  if (order.items.length > 0) {
+    lines.push(``);
+    lines.push(`Medicines:`);
+    order.items.forEach((item, idx) => {
+      lines.push(`${idx + 1}. ${item.name} (${item.packSize}) x ${item.quantity} = Rs.${item.price * item.quantity}`);
+    });
+  }
+
+  if (order.customMedicines && order.customMedicines.length > 0) {
+    lines.push(``);
+    lines.push(`Custom Medicines:`);
+    order.customMedicines.forEach((c, idx) => {
+      lines.push(`${idx + 1}. ${c.name} x ${c.quantity}`);
+    });
+  }
+
+  lines.push(``);
+  lines.push(order.totalAmount > 0 ? `Total Payable: Rs.${order.totalAmount}` : `Total Payable: To be confirmed`);
+  lines.push(`Track your order: https://www.medghar.in/track?id=${order.orderId}`);
+  return lines.join("\n");
 }
 
 function extractEmailAttachments(order: OrderRecord) {
@@ -543,14 +622,19 @@ export async function sendEmailNotification(order: OrderRecord): Promise<Channel
   const text = formatWhatsAppOrderMessage(order).replace(/\*/g, "");
   const rawAttachments = extractEmailAttachments(order);
 
+  const hasSeparateCustomerEmail = Boolean(
+    order.customerEmail &&
+      ownerEmail &&
+      order.customerEmail.trim().toLowerCase() !== ownerEmail.trim().toLowerCase()
+  );
+  const customerSubject = `[${shopName}] Order Confirmed: ${order.orderId} (${priceTag})`;
+  const customerHtml = hasSeparateCustomerEmail ? formatCustomerOrderEmailHtml(order) : "";
+  const customerText = hasSeparateCustomerEmail ? formatCustomerOrderText(order) : "";
+
   // 1. Resend API
   if (cfg.resendApiKey && ownerEmail) {
     try {
-      const recipients = [ownerEmail];
-      if (order.customerEmail && order.customerEmail !== ownerEmail) {
-        recipients.push(order.customerEmail);
-      }
-
+      // Send full dispatch email (including customer GPS & map links) ONLY to Owner
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -559,7 +643,7 @@ export async function sendEmailNotification(order: OrderRecord): Promise<Channel
         },
         body: JSON.stringify({
           from: cfg.smtpFrom || "MEDGHAR <onboarding@resend.dev>",
-          to: recipients,
+          to: [ownerEmail],
           subject,
           html,
           text,
@@ -586,12 +670,34 @@ export async function sendEmailNotification(order: OrderRecord): Promise<Channel
         };
       }
 
+      // Send clean confirmation receipt separately to Customer (no GPS links or owner email exposed)
+      if (hasSeparateCustomerEmail && order.customerEmail) {
+        try {
+          await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${cfg.resendApiKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              from: cfg.smtpFrom || "MEDGHAR <onboarding@resend.dev>",
+              to: [order.customerEmail],
+              subject: customerSubject,
+              html: customerHtml,
+              text: customerText,
+            }),
+          });
+        } catch {
+          // Non-fatal if optional customer receipt fails
+        }
+      }
+
       return {
         channel: "email",
         provider: "Resend Email",
         status: "sent",
-        recipient: recipients.join(", "),
-        detail: "Order email with address & medicine list sent automatically via Resend.",
+        recipient: hasSeparateCustomerEmail ? `${ownerEmail}, ${order.customerEmail}` : ownerEmail,
+        detail: "Owner dispatch email (with customer GPS) & customer receipt sent separately via Resend.",
         messagePreview: text,
       };
     } catch (error) {
@@ -619,10 +725,10 @@ export async function sendEmailNotification(order: OrderRecord): Promise<Channel
         },
       });
 
+      // 1) Owner-only dispatch email (includes customer GPS coordinates & Google Maps links)
       await transporter.sendMail({
         from: cfg.smtpFrom || `"${shopName}" <${cfg.smtpUser}>`,
         to: ownerEmail,
-        cc: order.customerEmail || undefined,
         subject,
         text,
         html,
@@ -637,12 +743,27 @@ export async function sendEmailNotification(order: OrderRecord): Promise<Channel
           : {}),
       });
 
+      // 2) Separate Customer Order Receipt (no GPS map links, no owner location/email)
+      if (hasSeparateCustomerEmail && order.customerEmail) {
+        try {
+          await transporter.sendMail({
+            from: cfg.smtpFrom || `"${shopName}" <${cfg.smtpUser}>`,
+            to: order.customerEmail,
+            subject: customerSubject,
+            text: customerText,
+            html: customerHtml,
+          });
+        } catch {
+          // Non-fatal if optional customer receipt fails
+        }
+      }
+
       return {
         channel: "email",
         provider: `SMTP (${cfg.smtpHost})`,
         status: "sent",
         recipient: ownerEmail,
-        detail: "Order email with customer address & medicine list sent automatically to owner.",
+        detail: "Owner dispatch email (with customer GPS) & customer receipt sent separately.",
         messagePreview: text,
       };
     } catch (error) {

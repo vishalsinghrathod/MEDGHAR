@@ -329,8 +329,8 @@ export function CartDrawer({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between border-b border-emerald-500/20 px-5 py-4 bg-[#091D17]">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center justify-between gap-2 border-b border-emerald-500/20 px-4 sm:px-5 py-4 bg-[#091D17]">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold">
               {step === "confirmed" ? (
                 <CheckCircle2 className="h-5 w-5" />
@@ -338,22 +338,22 @@ export function CartDrawer({
                 <ShoppingBag className="h-5 w-5" />
               )}
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <h2 className="text-base font-extrabold text-white truncate">
                 {step === "cart" && `${t.cartDrawer.medicineCart} (${totalCount})`}
                 {step === "checkout" && t.cartDrawer.checkoutTitle}
                 {step === "confirmed" && t.cartDrawer.orderPlacedTitle}
               </h2>
               <p className="text-xs text-emerald-300 font-semibold truncate flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-emerald-400" />
-                <span>{t.nav.deliveryPromise} ({t.cartDrawer.freeAbove})</span>
+                <Clock className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                <span className="truncate">{t.nav.deliveryPromise} ({t.cartDrawer.freeAbove})</span>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleCloseDrawer}
-            className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+            className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer shrink-0"
             aria-label={t.productModal.close}
           >
             <X className="h-5 w-5" />
@@ -831,22 +831,22 @@ export function CartDrawer({
                 </p>
               </div>
 
-              {/* UPI Dynamic QR & UTR Submission Card */}
+                  {/* UPI Dynamic QR & UTR Submission Card */}
               {confirmedOrder.paymentMethod === "UPI Dynamic QR Code" && (
-                <div className="rounded-2xl border-2 border-emerald-500/40 bg-[#0A1F18] p-4 shadow-xl space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <QrCode className="h-5 w-5 text-emerald-400" />
+                <div className="rounded-2xl border-2 border-emerald-500/40 bg-[#0A1F18] p-3.5 sm:p-4 shadow-xl space-y-3 overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <QrCode className="h-5 w-5 text-emerald-400 shrink-0" />
                       <span className="text-sm font-extrabold text-white">
                         {t.cartDrawer.dynamicUpiPayment} (₹{confirmedOrder.totalAmount})
                       </span>
                     </div>
-                    <span className="rounded-full bg-amber-400/20 border border-amber-400/30 text-amber-300 px-2.5 py-0.5 text-xs font-bold">
+                    <span className="rounded-full bg-amber-400/20 border border-amber-400/30 text-amber-300 px-2.5 py-0.5 text-xs font-bold shrink-0">
                       {confirmedOrder.paymentStatus}
                     </span>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row items-center gap-4 bg-[#061410] p-4 rounded-xl border border-emerald-500/20">
+                  <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 bg-[#061410] p-3 sm:p-4 rounded-xl border border-emerald-500/20">
                     {(customPaymentQrUrl || confirmedOrder.upiQrDataUrl) && (
                       <div className="text-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -882,19 +882,19 @@ export function CartDrawer({
                     <label className="block text-xs font-bold text-white">
                       {t.cartDrawer.submitUtrLabel}
                     </label>
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 min-w-0">
                       <input
                         type="text"
                         required
                         value={customerUtr}
                         onChange={(e) => setCustomerUtr(e.target.value)}
                         placeholder="e.g. 431289012345"
-                        className="flex-1 rounded-xl border border-emerald-500/25 bg-[#061410] px-3 py-2 text-sm text-white font-mono focus:border-emerald-400 focus:outline-none"
+                        className="min-w-0 flex-1 rounded-xl border border-emerald-500/25 bg-[#061410] px-3 py-2 text-sm text-white font-mono focus:border-emerald-400 focus:outline-none"
                       />
                       <button
                         type="submit"
                         disabled={submittingUtr || !customerUtr.trim()}
-                        className="rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 px-4 py-2 text-xs font-bold transition cursor-pointer"
+                        className="shrink-0 whitespace-nowrap rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 px-3.5 sm:px-4 py-2 text-xs font-bold transition cursor-pointer"
                       >
                         {submittingUtr ? t.cartDrawer.submitting : t.cartDrawer.submitUtrBtn}
                       </button>
