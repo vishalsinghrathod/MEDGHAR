@@ -166,7 +166,7 @@ export function ProductDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-white/15 text-slate-300 text-sm font-semibold hover:bg-white/10 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-white/15 text-slate-300 text-sm font-semibold hover:bg-white/10 cursor-pointer whitespace-nowrap shrink-0"
             >
               {t.productModal.close}
             </button>
@@ -177,9 +177,9 @@ export function ProductDetailModal({
                 onClose();
               }}
               disabled={!medicine.inStock}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-50 text-slate-950 font-bold px-6 py-2.5 text-sm shadow-lg shadow-emerald-500/30 transition cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-50 text-slate-950 font-bold px-5 py-2.5 text-sm shadow-lg shadow-emerald-500/30 transition cursor-pointer whitespace-nowrap shrink-0"
             >
-              <ShoppingCart className="h-4 w-4" />
+              <ShoppingCart className="h-4 w-4 shrink-0" />
               {inCartQty > 0 ? `${t.productModal.addAnother} (${t.nav.cart}: ${inCartQty})` : t.productModal.addToCart}
             </button>
           </div>

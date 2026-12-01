@@ -307,21 +307,21 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
       </div>
 
       {/* Main Sticky Header */}
-      <header className="sticky top-0 z-30 border-b border-emerald-950/60 bg-[#081512]/90 backdrop-blur-md shadow-2xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-3 px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3.5 min-w-0">
+      <header className="sticky top-0 z-30 border-b border-emerald-950/60 bg-[#081512]/95 backdrop-blur-md shadow-2xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3 min-w-0">
           <Link href="/" className="min-w-0 shrink-0">
-            <MedgharLogo size="sm" theme="dark" />
+            <MedgharLogo size="sm" theme="dark" hideTaglineOnMobile />
           </Link>
 
-          {/* Local Area Selector Pill (Desktop) */}
-          <div className="hidden lg:flex items-center gap-1.5 xl:gap-2 rounded-full border border-emerald-500/30 bg-[#0B211A] px-3 py-1.5 text-xs shadow-inner min-w-0 max-w-[230px] xl:max-w-[330px] shrink">
+          {/* Local Area Selector Pill (Wide Desktop) */}
+          <div className="hidden xl:flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-[#0B211A] px-3 py-1.5 text-xs shadow-inner min-w-0 max-w-[240px] 2xl:max-w-[320px] shrink overflow-hidden">
             <MapPin className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-            <span className="hidden xl:inline font-semibold text-slate-300 shrink-0 whitespace-nowrap">
+            <span className="hidden 2xl:inline font-semibold text-slate-300 shrink-0 whitespace-nowrap">
               {t.nav.siliguriArea}
             </span>
             {useGpsAsActive && geoSuggestion ? (
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="max-w-[130px] xl:max-w-[175px] truncate font-bold text-emerald-200">
+              <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                <span className="truncate font-bold text-emerald-200">
                   {geoSuggestion.locality || geoSuggestion.displayName}
                 </span>
                 <button
@@ -340,7 +340,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                   setUseGpsAsActive(false);
                 }}
                 aria-label="Select Siliguri delivery area"
-                className="bg-transparent font-bold text-white focus:outline-none cursor-pointer min-w-0 max-w-[140px] xl:max-w-[190px] truncate"
+                className="bg-transparent font-bold text-white focus:outline-none cursor-pointer min-w-0 flex-1 truncate"
               >
                 {LOCAL_DELIVERY_ZONES.map((zone) => (
                   <option key={zone.pincode} value={zone.pincode} className="bg-[#091A14] text-white">
@@ -355,12 +355,12 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
           </div>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
             <LanguageSelector />
 
             <Link
               href="/track"
-              className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-[#0C1D18] px-2.5 lg:px-3 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-400/50 hover:bg-[#122A22] transition cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden lg:inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-[#0C1D18] px-3 text-xs font-semibold text-slate-200 hover:border-emerald-400/50 hover:bg-[#122A22] transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <PackageCheck className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
               <span>{t.nav.trackOrder}</span>
@@ -369,7 +369,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
             <button
               type="button"
               onClick={() => setIsRxModalOpen(true)}
-              className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border px-2 sm:px-3 py-2 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`inline-flex h-9 items-center gap-1 sm:gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
                 prescriptions.length > 0
                   ? "border-amber-400/50 bg-amber-400/15 text-amber-200 hover:bg-amber-400/25"
                   : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:border-emerald-400/60 hover:bg-emerald-500/20"
@@ -381,7 +381,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                   ? `${t.nav.rxShortCount} (${prescriptions.length})`
                   : t.nav.uploadRxShort}
               </span>
-              <span className="hidden sm:inline max-w-[125px] truncate">
+              <span className="hidden sm:inline max-w-[130px] truncate">
                 {prescriptions.length > 0
                   ? `${t.nav.rxAttached} (${prescriptions.length})`
                   : t.nav.uploadRx}
@@ -391,7 +391,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
             <button
               type="button"
               onClick={() => setIsCustomModalOpen(true)}
-              className="hidden xl:inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/20 bg-[#0C1D18] px-3 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-400/50 hover:bg-[#122A22] transition cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden lg:inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-500/20 bg-[#0C1D18] px-3 text-xs font-semibold text-slate-200 hover:border-emerald-400/50 hover:bg-[#122A22] transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <FilePlus2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
               <span>{t.nav.requestMedicine}</span>
@@ -403,7 +403,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                 setPreferredCartStep("cart");
                 setIsCartOpen(true);
               }}
-              className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 hover:from-emerald-400 hover:to-teal-400 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex h-9 items-center gap-1 sm:gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-2.5 sm:px-3.5 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 hover:from-emerald-400 hover:to-teal-400 transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <ShoppingCart className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">{t.nav.cart}</span>
@@ -411,7 +411,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                 {cartCount}
               </span>
               {cartTotal > 0 && (
-                <span className="hidden lg:inline border-l border-slate-950/20 pl-2 tabular-nums">
+                <span className="hidden md:inline border-l border-slate-950/20 pl-2 tabular-nums">
                   ₹{cartTotal}
                 </span>
               )}
@@ -953,7 +953,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                   </div>
 
                   <div className="mt-5 pt-3.5 border-t border-white/10 flex items-end justify-between gap-3">
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="text-[11px] font-medium text-slate-400 truncate">
                         {med.brand} • {med.packSize}
                       </p>
@@ -974,7 +974,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                       <button
                         type="button"
                         onClick={() => handleAddToCart(med)}
-                        className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 px-3.5 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 hover:border-emerald-400 active:scale-[0.95] transition cursor-pointer shadow-sm"
+                        className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 px-3.5 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 hover:border-emerald-400 active:scale-[0.95] transition cursor-pointer shadow-sm"
                       >
                         <Plus className="h-3.5 w-3.5" /> {t.catalog.add}
                       </button>

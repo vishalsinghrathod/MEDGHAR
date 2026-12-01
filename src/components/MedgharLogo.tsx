@@ -3,10 +3,16 @@ import React from "react";
 interface MedgharLogoProps {
   size?: "sm" | "md" | "lg";
   showTagline?: boolean;
+  hideTaglineOnMobile?: boolean;
   theme?: "light" | "dark";
 }
 
-export function MedgharLogo({ size = "md", showTagline = true, theme = "dark" }: MedgharLogoProps) {
+export function MedgharLogo({
+  size = "md",
+  showTagline = true,
+  hideTaglineOnMobile = false,
+  theme = "dark",
+}: MedgharLogoProps) {
   const iconDim = size === "sm" ? 34 : size === "lg" ? 46 : 40;
   const titleClass =
     size === "sm" ? "text-base sm:text-lg" : size === "lg" ? "text-2xl" : "text-xl";
@@ -66,7 +72,11 @@ export function MedgharLogo({ size = "md", showTagline = true, theme = "dark" }:
           MED<span className="text-emerald-600">GHAR</span>
         </div>
         {showTagline && (
-          <div className={`mt-0.5 text-[9px] sm:text-[10px] font-bold tracking-[0.04em] sm:tracking-[0.14em] uppercase truncate max-w-[112px] min-[420px]:max-w-none ${taglineColor}`}>
+          <div
+            className={`mt-0.5 text-[9px] sm:text-[10px] font-bold tracking-[0.04em] sm:tracking-[0.12em] uppercase truncate max-w-[145px] md:max-w-none ${
+              hideTaglineOnMobile ? "hidden sm:block" : ""
+            } ${taglineColor}`}
+          >
             Siliguri • Within 12 Hours
           </div>
         )}

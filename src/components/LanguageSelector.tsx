@@ -47,15 +47,15 @@ export function LanguageSelector({ theme = "dark" }: LanguageSelectorProps) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t.meta.selectLanguage}
-        className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border px-2 sm:px-2.5 py-2 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
+        className={`inline-flex h-9 items-center gap-1 md:gap-1.5 rounded-xl border px-2 md:px-2.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
           isLight
             ? "border-slate-200 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50/60 shadow-2xs"
             : "border-emerald-500/25 bg-[#0C1D18] text-slate-200 hover:border-emerald-400/50 hover:bg-[#122A22]"
         }`}
       >
         <Languages className={`h-3.5 w-3.5 shrink-0 ${isLight ? "text-emerald-600" : "text-emerald-400"}`} />
-        <span className="sm:hidden font-bold">{activeOption.shortCode}</span>
-        <span className="hidden sm:inline max-w-[68px] truncate font-semibold">
+        <span className="md:hidden font-bold">{activeOption.shortCode}</span>
+        <span className="hidden md:inline max-w-[70px] truncate font-semibold">
           {activeOption.nativeName}
         </span>
         <ChevronDown
