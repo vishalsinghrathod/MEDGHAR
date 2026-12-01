@@ -29,7 +29,6 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import {
-  LOCAL_DELIVERY_ZONES,
   MEDICINES_CATALOG,
   MEDICINE_CATEGORIES,
 } from "@/data/medicines";
@@ -64,7 +63,11 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<MedicineCategory>("All");
   const [onlyNonRx, setOnlyNonRx] = useState(false);
-  const [selectedPincode, setSelectedPincode] = useState(LOCAL_DELIVERY_ZONES[0].pincode);
+  const [selectedPincode, setSelectedPincode] = useState("");
+  const [manualAddress, setManualAddress] = useState("");
+  const [draftAddress, setDraftAddress] = useState("");
+  const [draftPincode, setDraftPincode] = useState("");
+  const [isEditingLocation, setIsEditingLocation] = useState(false);
   const [cart, setCart] = useState<Record<string, CartItem>>({});
   const [customMedicines, setCustomMedicines] = useState<CustomMedicineItem[]>([]);
   const [prescriptions, setPrescriptions] = useState<PrescriptionAttachment[]>([]);
@@ -182,19 +185,26 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
       setGeoLocation(result.location);
       setGeoSuggestion(result.suggestion);
       setUseGpsAsActive(true);
+      setIsEditingLocation(false);
       if (result.suggestion?.pincode) {
-        const matchedZone = LOCAL_DELIVERY_ZONES.find(
-          (z) => z.pincode === result.suggestion?.pincode
-        );
-        if (matchedZone) {
-          setSelectedPincode(matchedZone.pincode);
-        }
+        setSelectedPincode(result.suggestion.pincode);
       }
     } catch (err) {
       setGeoError(err instanceof Error ? err.message : "Could not detect location.");
     } finally {
       setDetectingGeo(false);
     }
+  };
+
+  const handleSaveManualLocation = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedAddress = draftAddress.trim();
+    const trimmedPin = draftPincode.trim();
+    setManualAddress(trimmedAddress);
+    setSelectedPincode(trimmedPin);
+    setUseGpsAsActive(false);
+    setGeoError(null);
+    setIsEditingLocation(false);
   };
 
   const instantSearchMatches = useMemo(() => {
@@ -375,28 +385,48 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                   </span>
                   <button
                     type="button"
-                    onClick={() => setUseGpsAsActive(false)}
+                    onClick={() => {
+                      setDraftAddress(geoSuggestion.addressLine || geoSuggestion.locality || "");
+                      setDraftPincode(geoSuggestion.pincode || "");
+                      setIsEditingLocation((prev) => !prev);
+                    }}
                     className="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer shrink-0"
                   >
                     {t.nav.change}
                   </button>
                 </div>
-              ) : (
-                <select
-                  value={selectedPincode}
-                  onChange={(e) => {
-                    setSelectedPincode(e.target.value);
-                    setUseGpsAsActive(false);
+              ) : manualAddress || selectedPincode ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftAddress(manualAddress);
+                    setDraftPincode(selectedPincode);
+                    setIsEditingLocation((prev) => !prev);
                   }}
                   aria-label={t.hero.deliveryAddressLabel}
-                  className="min-w-0 max-w-full flex-1 sm:flex-none truncate bg-transparent font-bold text-slate-900 focus:outline-none cursor-pointer"
+                  className="inline-flex items-center gap-1 min-w-0 font-bold text-slate-900 hover:text-emerald-700 cursor-pointer"
                 >
-                  {LOCAL_DELIVERY_ZONES.map((zone) => (
-                    <option key={zone.pincode} value={zone.pincode}>
-                      {zone.area} ({zone.pincode})
-                    </option>
-                  ))}
-                </select>
+                  <span className="truncate">
+                    {[manualAddress, selectedPincode].filter(Boolean).join(", ")}
+                  </span>
+                  <span className="text-[11px] font-bold text-emerald-700 shrink-0">
+                    ({t.nav.change})
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftAddress("");
+                    setDraftPincode("");
+                    setIsEditingLocation((prev) => !prev);
+                  }}
+                  aria-label={t.hero.deliveryAddressLabel}
+                  className="inline-flex items-center gap-0.5 min-w-0 font-bold text-slate-900 hover:text-emerald-700 cursor-pointer"
+                >
+                  <span className="truncate">{t.hero.selectLocation}</span>
+                  <ChevronRight className="h-3.5 w-3.5 text-slate-600 shrink-0" />
+                </button>
               )}
             </div>
 
@@ -417,6 +447,47 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
               )}
             </button>
           </div>
+
+          {isEditingLocation && (
+            <form
+              onSubmit={handleSaveManualLocation}
+              className="mx-auto max-w-6xl border-t border-slate-100 bg-slate-50/80 px-3.5 sm:px-6 py-2.5 flex flex-wrap items-center gap-2"
+            >
+              <input
+                type="text"
+                autoFocus
+                value={draftAddress}
+                onChange={(e) => setDraftAddress(e.target.value)}
+                placeholder={t.hero.enterAddressPlaceholder}
+                className="min-w-[180px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+              />
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={draftPincode}
+                onChange={(e) => setDraftPincode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder={t.hero.pincodePlaceholder}
+                className="w-28 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none tabular-nums"
+              />
+              <button
+                type="submit"
+                disabled={!draftAddress.trim() && !draftPincode.trim()}
+                className="rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-3.5 py-1.5 text-xs font-bold text-white transition cursor-pointer"
+              >
+                {t.hero.saveLocation}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsEditingLocation(false)}
+                aria-label={t.productModal.close}
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </form>
+          )}
+
           {geoError && (
             <p className="mx-auto max-w-6xl px-3.5 sm:px-6 pb-2 text-[11px] text-rose-600">
               {geoError}
@@ -1068,7 +1139,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
 
       {/* Drawers & Modals */}
       <CartDrawer
-        key={`${selectedPincode}-${geoLocation ? `${geoLocation.lat},${geoLocation.lng}` : "manual"}`}
+        key={`${selectedPincode}-${manualAddress}-${geoLocation ? `${geoLocation.lat},${geoLocation.lng}` : "manual"}`}
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         initialStep={preferredCartStep}
@@ -1077,6 +1148,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
         prescriptions={prescriptions}
         prescriptionNote={prescriptionNote}
         selectedPincode={selectedPincode}
+        initialManualAddress={manualAddress}
         initialGeoLocation={geoLocation}
         initialGeoSuggestion={geoSuggestion}
         onUpdateQty={handleUpdateQty}

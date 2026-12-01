@@ -46,6 +46,7 @@ interface CartDrawerProps {
   prescriptions: PrescriptionAttachment[];
   prescriptionNote: string;
   selectedPincode: string;
+  initialManualAddress?: string;
   initialGeoLocation?: GeoLocationData | null;
   initialGeoSuggestion?: DetectedLocationResult["suggestion"];
   onUpdateQty: (id: string, delta: number) => void;
@@ -67,6 +68,7 @@ export function CartDrawer({
   prescriptions,
   prescriptionNote,
   selectedPincode,
+  initialManualAddress = "",
   initialGeoLocation = null,
   initialGeoSuggestion = null,
   onUpdateQty,
@@ -85,13 +87,16 @@ export function CartDrawer({
   const [customerEmail, setCustomerEmail] = useState("");
   const [locality, setLocality] = useState(
     initialGeoSuggestion?.locality ||
+      initialManualAddress ||
       SILIGURI_DELIVERY_ZONES.find((z) => z.pincode === selectedPincode)?.area ||
       SILIGURI_DELIVERY_ZONES[0].area
   );
   const [pincode, setPincode] = useState(
     initialGeoSuggestion?.pincode || selectedPincode || SILIGURI_DELIVERY_ZONES[0].pincode
   );
-  const [addressLine, setAddressLine] = useState(initialGeoSuggestion?.addressLine || "");
+  const [addressLine, setAddressLine] = useState(
+    initialGeoSuggestion?.addressLine || initialManualAddress || ""
+  );
   const [landmark, setLandmark] = useState("");
   const [deliveryInstructions, setDeliveryInstructions] = useState("");
   const [geoLocation, setGeoLocation] = useState<GeoLocationData | null>(initialGeoLocation);
@@ -643,7 +648,7 @@ export function CartDrawer({
                     {t.cartDrawer.areaLabel}
                   </label>
                   <select
-                    value={pincode}
+                    value={SILIGURI_DELIVERY_ZONES.some((zone) => zone.pincode === pincode) ? pincode : ""}
                     onChange={(e) => {
                       const z = SILIGURI_DELIVERY_ZONES.find((zone) => zone.pincode === e.target.value);
                       setPincode(e.target.value);
@@ -651,6 +656,11 @@ export function CartDrawer({
                     }}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none cursor-pointer"
                   >
+                    {!SILIGURI_DELIVERY_ZONES.some((zone) => zone.pincode === pincode) && (
+                      <option value="" className="bg-white text-slate-500">
+                        {t.hero.selectLocation}
+                      </option>
+                    )}
                     {SILIGURI_DELIVERY_ZONES.map((z) => (
                       <option key={z.pincode} value={z.pincode} className="bg-white text-slate-900">
                         {z.area} ({z.pincode})

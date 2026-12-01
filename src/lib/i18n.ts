@@ -72,6 +72,10 @@ export interface TranslationDictionary {
     serviceableHeadline: string;
     deliveringDirectlyTo: string;
     deliveringTo: string;
+    selectLocation: string;
+    enterAddressPlaceholder: string;
+    pincodePlaceholder: string;
+    saveLocation: string;
     countdownNote: string;
     slaTimeValue: string;
     slaLabel: string;
@@ -339,6 +343,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       serviceableHeadline: "Serviceable: Delivery within 12 Hours",
       deliveringDirectlyTo: "Delivering directly to your location in",
       deliveringTo: "Delivering to",
+      selectLocation: "Select Location",
+      enterAddressPlaceholder: "Enter area, street or house no.",
+      pincodePlaceholder: "Pincode",
+      saveLocation: "Save",
       countdownNote:
         "12-Hour delivery countdown begins once order is confirmed and prescription (if required) is verified by our pharmacist.",
       slaTimeValue: "12 Hours",
@@ -630,6 +638,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       serviceableHeadline: "सेवा उपलब्ध: 12 घंटे के भीतर डिलीवरी",
       deliveringDirectlyTo: "सीधे आपकी लोकेशन पर डिलीवरी:",
       deliveringTo: "डिलीवरी क्षेत्र:",
+      selectLocation: "पता दर्ज करें",
+      enterAddressPlaceholder: "अपना क्षेत्र, गली या मकान नंबर लिखें",
+      pincodePlaceholder: "पिनकोड",
+      saveLocation: "सेव करें",
       countdownNote:
         "ऑर्डर कन्फर्म होने और पर्चा (यदि आवश्यक हो) फार्मासिस्ट द्वारा जांचे जाने के बाद 12 घंटे का समय शुरू होता है।",
       slaTimeValue: "12 घंटे",
@@ -914,6 +926,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       serviceableHeadline: "পরিষেবা উপলব্ধ: ১২ ঘণ্টার মধ্যে ডেলিভারি",
       deliveringDirectlyTo: "সরাসরি আপনার লোকেশনে পৌঁছে যাবে:",
       deliveringTo: "ডেলিভারি এলাকা:",
+      selectLocation: "ঠিকানা লিখুন",
+      enterAddressPlaceholder: "এলাকা, রাস্তা বা বাড়ির নম্বর লিখুন",
+      pincodePlaceholder: "পিনকোড",
+      saveLocation: "সেভ করুন",
       countdownNote:
         "অর্ডার কনফার্ম হওয়ার এবং ফার্মাসিস্ট প্রেসক্রিপশন (যদি প্রয়োজন হয়) যাচাই করার পরেই ১২ ঘণ্টার সময় শুরু হয়।",
       slaTimeValue: "১২ ঘণ্টা",
@@ -1198,6 +1214,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       serviceableHeadline: "सेवा उपलब्ध: १२ घण्टा भित्र डेलिभरी",
       deliveringDirectlyTo: "सिधै तपाईंको स्थानमा डेलिभरी:",
       deliveringTo: "डेलिभरी क्षेत्र:",
+      selectLocation: "ठेगाना लेख्नुहोस्",
+      enterAddressPlaceholder: "क्षेत्र, टोल वा घर नम्बर लेख्नुहोस्",
+      pincodePlaceholder: "पिनकोड",
+      saveLocation: "सेभ गर्नुहोस्",
       countdownNote:
         "अर्डर पुष्टि भएपछि र पर्चा (आवश्यक भएमा) फार्मासिस्टले जाँच गरेपछि १२ घण्टाको समय सुरु हुन्छ।",
       slaTimeValue: "१२ घण्टा",
