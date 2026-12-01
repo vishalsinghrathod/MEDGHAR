@@ -110,6 +110,8 @@ export interface TranslationDictionary {
     privacy: string;
     trackOrder: string;
     admin: string;
+    founderLabel: string;
+    emailLabel: string;
   };
   productModal: {
     genericComposition: string;
@@ -382,6 +384,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       privacy: "Privacy Policy",
       trackOrder: "Track Order",
       admin: "Admin",
+      founderLabel: "Founder:",
+      emailLabel: "Email:",
     },
     productModal: {
       genericComposition: "Generic Composition:",
@@ -664,6 +668,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       privacy: "गोपनीयता नीति",
       trackOrder: "ऑर्डर ट्रैक करें",
       admin: "एडमिन",
+      founderLabel: "संस्थापक (Founder):",
+      emailLabel: "ईमेल:",
     },
     productModal: {
       genericComposition: "जेनेरिक कंपोज़िशन:",
@@ -939,6 +945,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       privacy: "গোপনীয়তা নীতি",
       trackOrder: "অর্ডার ট্র্যাক করুন",
       admin: "অ্যাডমিন",
+      founderLabel: "প্রতিষ্ঠাতা (Founder):",
+      emailLabel: "ইমেল:",
     },
     productModal: {
       genericComposition: "জেনেরিক উপাদান:",
@@ -1213,6 +1221,8 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       privacy: "गोपनीयता नीति",
       trackOrder: "अर्डर ट्र्याक",
       admin: "एडमिन",
+      founderLabel: "संस्थापक (Founder):",
+      emailLabel: "इमेल:",
     },
     productModal: {
       genericComposition: "जेनेरिक संरचना:",

@@ -24,6 +24,8 @@ import {
   PackageCheck,
   ChevronRight,
   Flame,
+  User,
+  Mail,
 } from "lucide-react";
 import {
   LOCAL_DELIVERY_ZONES,
@@ -1045,13 +1047,31 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
         }`}
       >
         <div className="mx-auto max-w-7xl flex flex-col space-y-6">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-white/10">
-            <div>
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/10">
+            <div className="space-y-3">
               <MedgharLogo size="sm" theme="dark" />
-              <p className="text-xs text-slate-400 mt-2 max-w-md">
+              <p className="text-xs text-slate-400 max-w-md leading-relaxed">
                 {t.footer.desc}
               </p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs">
+                <span className="inline-flex items-center gap-1.5 text-slate-300">
+                  <User className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                  <span className="text-slate-400">{t.footer.founderLabel}</span>
+                  <strong className="text-white font-bold">Vishal Raj Singh</strong>
+                </span>
+                <a
+                  href="mailto:rajsinghrathod95@gmail.com"
+                  className="inline-flex items-center gap-1.5 text-slate-300 hover:text-emerald-400 transition break-all"
+                >
+                  <Mail className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                  <span className="text-slate-400">{t.footer.emailLabel}</span>
+                  <span className="font-semibold text-emerald-300 hover:underline">
+                    rajsinghrathod95@gmail.com
+                  </span>
+                </a>
+              </div>
             </div>
+
             <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300">
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <ShieldCheck className="h-4 w-4 text-emerald-400" /> {t.footer.licensedDispensing}
@@ -1067,7 +1087,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <p>© {new Date().getFullYear()} {t.footer.rightsReserved}</p>
-            <div className="flex flex-wrap items-center gap-4 font-medium">
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-4 font-medium">
               <Link href="/delivery-policy" className="hover:text-emerald-400 transition">
                 {t.footer.deliveryPolicy}
               </Link>
