@@ -18,6 +18,7 @@ import {
   MAX_PRESCRIPTION_FILES,
   processPrescriptionFiles,
 } from "@/lib/prescription-upload";
+import { useLanguage } from "./LanguageContext";
 
 interface PrescriptionUploaderProps {
   prescriptions: PrescriptionAttachment[];
@@ -34,6 +35,7 @@ export function PrescriptionUploader({
   compact = false,
   recommended = false,
 }: PrescriptionUploaderProps) {
+  const { t } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const [processing, setProcessing] = useState(false);
@@ -112,14 +114,14 @@ export function PrescriptionUploader({
                 <Upload className="h-4 w-4 text-emerald-400 shrink-0" />
                 <span>
                   {prescriptions.length > 0
-                    ? `Attach More Prescription Pages (${slotsLeft} remaining)`
+                    ? `${t.rxModal.attachMore} (${slotsLeft})`
                     : recommended
-                    ? "Attach Doctor Prescription (Required for Schedule Drugs)"
-                    : "Upload Doctor Prescription (Photo or PDF)"}
+                    ? t.rxModal.attachRequired
+                    : t.rxModal.uploadPhotoOrPdf}
                 </span>
               </p>
               <p className="text-xs text-slate-400 mt-1">
-                JPG, PNG, WebP or PDF (up to {MAX_PRESCRIPTION_FILES} files). Reviewed by our registered Siliguri pharmacist before dispatch.
+                {t.rxModal.uploaderHint}
               </p>
             </div>
 
@@ -130,7 +132,7 @@ export function PrescriptionUploader({
                 onClick={() => cameraInputRef.current?.click()}
                 className="sm:hidden inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/10 disabled:opacity-50 cursor-pointer shadow-sm"
               >
-                <Camera className="h-4 w-4 text-emerald-400" /> Camera
+                <Camera className="h-4 w-4 text-emerald-400" /> {t.rxModal.camera}
               </button>
               <button
                 type="button"
@@ -140,11 +142,11 @@ export function PrescriptionUploader({
               >
                 {processing ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Processing...
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t.rxModal.processing}
                   </>
                 ) : (
                   <>
-                    <Upload className="h-3.5 w-3.5" /> Choose File / Photo
+                    <Upload className="h-3.5 w-3.5" /> {t.rxModal.chooseFile}
                   </>
                 )}
               </button>
@@ -200,7 +202,7 @@ export function PrescriptionUploader({
                     <p className="text-[11px] text-emerald-400 flex items-center gap-1 font-medium mt-0.5">
                       <ShieldCheck className="h-3 w-3 shrink-0 text-emerald-400" />
                       <span>
-                        {isPdf ? "PDF Document" : "Rx Photo"} • {formatFileSize(rx.sizeBytes)}
+                        {isPdf ? t.rxModal.pdfDoc : t.rxModal.rxPhoto} • {formatFileSize(rx.sizeBytes)}
                       </span>
                     </p>
                   </div>

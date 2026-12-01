@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { DELIVERY_PROMISE, DELIVERY_PROMISE_FULL } from "@/lib/delivery-config";
+import { LanguageProvider } from "@/components/LanguageContext";
 
 export const metadata: Metadata = {
   title: "MED GHAR — Local Medicine Delivery in Siliguri | Within 12 Hours",
@@ -62,7 +63,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full bg-[#060D0B] text-slate-100 antialiased selection:bg-emerald-500 selection:text-slate-950">
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );

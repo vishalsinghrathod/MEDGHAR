@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, Clock, ShieldCheck, MapPin, CheckCircle2, AlertCircle } from "lucide-react";
 import { MedgharLogo } from "@/components/MedgharLogo";
 import { DELIVERY_PROMISE, DELIVERY_PROMISE_FULL, SILIGURI_PINCODES } from "@/lib/delivery-config";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export const metadata = {
   title: "12-Hour Delivery Policy | MED GHAR Siliguri",
@@ -13,14 +14,17 @@ export default function DeliveryPolicyPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3">
           <MedgharLogo size="sm" />
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700"
-          >
-            <ArrowLeft className="h-4 w-4" /> Back to Storefront
-          </Link>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <LanguageSelector theme="light" />
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700 whitespace-nowrap"
+            >
+              <ArrowLeft className="h-4 w-4" /> Back to Storefront
+            </Link>
+          </div>
         </div>
       </header>
 

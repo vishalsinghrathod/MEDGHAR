@@ -21,17 +21,8 @@ import {
 } from "lucide-react";
 import { MedgharLogo } from "@/components/MedgharLogo";
 import { OrderRecord, OrderStatus } from "@/types/medicine";
-import { DELIVERY_PROMISE } from "@/lib/delivery-config";
-
-const TIMELINE_STEPS: { status: OrderStatus; label: string; desc: string }[] = [
-  { status: "Order Placed", label: "Order Placed", desc: "Order details received" },
-  { status: "Prescription Under Review", label: "Prescription Review", desc: "Pharmacist verification" },
-  { status: "Order Confirmed", label: "Order Confirmed", desc: "12-Hour SLA clock active" },
-  { status: "Preparing Order", label: "Preparing Order", desc: "Batch picking & QC" },
-  { status: "Packed", label: "Order Packed", desc: "Tamper-evident sealed" },
-  { status: "Out for Delivery", label: "Out for Delivery", desc: "En route to Siliguri address" },
-  { status: "Delivered", label: "Delivered", desc: "Safely handed over" },
-];
+import { LanguageSelector } from "@/components/LanguageSelector";
+import { useLanguage } from "@/components/LanguageContext";
 
 function getTimelineIndex(status: OrderStatus): number {
   switch (status) {
@@ -60,6 +51,7 @@ function getTimelineIndex(status: OrderStatus): number {
 }
 
 export default function TrackOrderClient() {
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
   const initialOrderId = searchParams.get("id") || "";
   const [orderIdQuery, setOrderIdQuery] = useState(initialOrderId);
@@ -181,6 +173,16 @@ export default function TrackOrderClient() {
     return { hours, minutes, isOverdue: false };
   };
 
+  const timelineSteps = [
+    { status: "Order Placed" as OrderStatus, ...t.trackOrder.steps.placed },
+    { status: "Prescription Under Review" as OrderStatus, ...t.trackOrder.steps.review },
+    { status: "Order Confirmed" as OrderStatus, ...t.trackOrder.steps.confirmed },
+    { status: "Preparing Order" as OrderStatus, ...t.trackOrder.steps.preparing },
+    { status: "Packed" as OrderStatus, ...t.trackOrder.steps.packed },
+    { status: "Out for Delivery" as OrderStatus, ...t.trackOrder.steps.outForDelivery },
+    { status: "Delivered" as OrderStatus, ...t.trackOrder.steps.delivered },
+  ];
+
   const remaining = getRemainingTime();
   const currentStepIdx = searchedOrder ? getTimelineIndex(searchedOrder.status) : 0;
   const isCancelledOrRejected =
@@ -190,16 +192,19 @@ export default function TrackOrderClient() {
     <div className="min-h-screen bg-[#060D0B] text-slate-100 flex flex-col">
       {/* Header */}
       <header className="border-b border-emerald-500/20 bg-[#081512]">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <Link href="/" className="inline-flex items-center gap-2">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 sm:px-4 py-3 min-w-0">
+          <Link href="/" className="inline-flex items-center gap-2 min-w-0 shrink-0">
             <MedgharLogo size="sm" theme="dark" />
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <LanguageSelector />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-emerald-400 transition"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-emerald-400 transition whitespace-nowrap"
             >
-              <ArrowLeft className="h-4 w-4" /> Back to Store
+              <ArrowLeft className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">{t.nav.backToStore}</span>
+              <span className="sm:hidden">{t.nav.storeShort}</span>
             </Link>
           </div>
         </div>
@@ -212,13 +217,13 @@ export default function TrackOrderClient() {
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300 border border-emerald-500/30">
               <Clock className="h-3.5 w-3.5 text-emerald-400" />
-              <span>{DELIVERY_PROMISE} Siliguri Delivery Tracking</span>
+              <span>{t.trackOrder.badge}</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-white">
-              Track Your Medicine Delivery
+              {t.trackOrder.title}
             </h1>
             <p className="text-xs sm:text-sm text-slate-400">
-              Enter your Order ID (found in your order receipt or confirmation message) to view live status and delivery countdown.
+              {t.trackOrder.subtitle}
             </p>
           </div>
 
@@ -229,7 +234,7 @@ export default function TrackOrderClient() {
                 type="text"
                 value={orderIdQuery}
                 onChange={(e) => setOrderIdQuery(e.target.value)}
-                placeholder="e.g. MED-82910"
+                placeholder={t.trackOrder.placeholder}
                 className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] pl-10 pr-4 py-2.5 text-sm font-semibold text-white uppercase focus:border-emerald-400 focus:bg-[#081B15] focus:outline-none"
               />
             </div>
@@ -239,7 +244,7 @@ export default function TrackOrderClient() {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 py-2.5 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-50 transition cursor-pointer shadow-lg shadow-emerald-500/20"
             >
               {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <PackageCheck className="h-4 w-4" />}
-              <span>Track Order</span>
+              <span>{t.trackOrder.trackBtn}</span>
             </button>
           </form>
 
@@ -260,14 +265,14 @@ export default function TrackOrderClient() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h2 className="text-lg font-extrabold text-white">
-                      Order #{searchedOrder.orderId}
+                      {t.trackOrder.orderHash}{searchedOrder.orderId}
                     </h2>
                     <span className="rounded-md bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 text-xs font-bold text-emerald-300 uppercase">
                       {searchedOrder.status}
                     </span>
                   </div>
                   <p className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-slate-400" /> Placed on{" "}
+                    <Calendar className="h-3.5 w-3.5 text-slate-400" /> {t.trackOrder.placedOn}{" "}
                     {new Date(searchedOrder.createdAt).toLocaleString("en-IN", {
                       dateStyle: "medium",
                       timeStyle: "short",
@@ -276,7 +281,7 @@ export default function TrackOrderClient() {
                 </div>
 
                 <div className="text-right">
-                  <p className="text-xs text-slate-400">Total Payable</p>
+                  <p className="text-xs text-slate-400">{t.trackOrder.totalPayable}</p>
                   <p className="text-xl font-extrabold text-emerald-400">₹{searchedOrder.totalAmount}</p>
                   <p className="text-[11px] font-semibold text-slate-300">
                     {searchedOrder.paymentMethod}
@@ -292,19 +297,19 @@ export default function TrackOrderClient() {
                       <div className="flex items-center gap-2">
                         <Clock className="h-4 w-4 text-emerald-400" />
                         <h3 className="text-sm font-bold text-white">
-                          12-Hour Siliguri Delivery SLA Commitment
+                          {t.trackOrder.slaTitle}
                         </h3>
                       </div>
                       {searchedOrder.confirmedAt && searchedOrder.slaDeadline ? (
                         <p className="text-xs text-slate-300">
-                          Order confirmed on{" "}
+                          {t.trackOrder.confirmedOn}{" "}
                           <strong className="text-white">
                             {new Date(searchedOrder.confirmedAt).toLocaleTimeString("en-IN", {
                               hour: "2-digit",
                               minute: "2-digit",
                             })}
                           </strong>
-                          . Expected doorstep delivery by{" "}
+                          . {t.trackOrder.promisedDeliveryBefore}{" "}
                           <strong className="text-emerald-300">
                             {new Date(searchedOrder.slaDeadline).toLocaleTimeString("en-IN", {
                               hour: "2-digit",
@@ -320,9 +325,7 @@ export default function TrackOrderClient() {
                         </p>
                       ) : (
                         <p className="text-xs text-slate-300">
-                          {searchedOrder.prescriptions && searchedOrder.prescriptions.length > 0 && searchedOrder.prescriptionStatus !== "Approved"
-                            ? "Awaiting pharmacist prescription verification. 12-Hour delivery timer starts immediately once approved & confirmed."
-                            : "Order is pending pharmacist confirmation. 12-Hour countdown activates upon confirmation."}
+                          {t.trackOrder.pendingReviewMsg}
                         </p>
                       )}
                     </div>
@@ -331,12 +334,12 @@ export default function TrackOrderClient() {
                       <div className="rounded-xl bg-[#071712] border border-emerald-500/30 px-4 py-2 text-center shrink-0 shadow-lg">
                         {remaining.isOverdue ? (
                           <div className="text-amber-300 font-bold text-xs flex items-center gap-1">
-                            <AlertTriangle className="h-3.5 w-3.5" /> Delayed / Prioritized
+                            <AlertTriangle className="h-3.5 w-3.5" /> {t.trackOrder.overdueMsg}
                           </div>
                         ) : (
                           <>
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                              Time Remaining
+                              {t.trackOrder.timeRemaining}
                             </p>
                             <p className="text-lg font-black text-emerald-400 tabular-nums">
                               {remaining.hours}h {remaining.minutes}m
@@ -352,12 +355,9 @@ export default function TrackOrderClient() {
               {/* Visual Lifecycle Progress Bar */}
               {!isCancelledOrRejected ? (
                 <div className="space-y-4 pt-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Delivery Lifecycle
-                  </h4>
                   <div className="relative">
                     <div className="grid grid-cols-2 md:grid-cols-7 gap-3">
-                      {TIMELINE_STEPS.map((step, idx) => {
+                      {timelineSteps.map((step, idx) => {
                         const isDone = currentStepIdx >= idx;
                         const isCurrent = currentStepIdx === idx;
                         return (
@@ -541,7 +541,7 @@ export default function TrackOrderClient() {
               <div className="rounded-3xl border border-emerald-500/25 bg-[#091B16] p-6 shadow-2xl space-y-3">
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4 text-emerald-400" />
-                  <h3 className="text-sm font-bold text-white">Delivery Address</h3>
+                  <h3 className="text-sm font-bold text-white">{t.trackOrder.deliveryAddress}</h3>
                 </div>
                 <div className="text-xs text-slate-300 space-y-1">
                   <p className="font-bold text-white">{searchedOrder.customerName}</p>
@@ -566,9 +566,9 @@ export default function TrackOrderClient() {
               {/* Order Items */}
               <div className="rounded-3xl border border-emerald-500/25 bg-[#091B16] p-6 shadow-2xl space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-white">Ordered Items</h3>
+                  <h3 className="text-sm font-bold text-white">{t.trackOrder.orderedMedicines}</h3>
                   <span className="text-xs text-slate-400">
-                    {searchedOrder.items.length + (searchedOrder.customMedicines?.length || 0)} items
+                    {searchedOrder.items.length + (searchedOrder.customMedicines?.length || 0)} {t.catalog.items}
                   </span>
                 </div>
                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">

@@ -9,7 +9,7 @@ interface MedgharLogoProps {
 export function MedgharLogo({ size = "md", showTagline = true, theme = "dark" }: MedgharLogoProps) {
   const iconDim = size === "sm" ? 34 : size === "lg" ? 46 : 40;
   const titleClass =
-    size === "sm" ? "text-lg" : size === "lg" ? "text-2xl" : "text-xl";
+    size === "sm" ? "text-base sm:text-lg" : size === "lg" ? "text-2xl" : "text-xl";
 
   const textColor = theme === "dark" ? "text-white" : "text-slate-900";
   const taglineColor = theme === "dark" ? "text-emerald-300" : "text-emerald-700";
@@ -66,7 +66,7 @@ export function MedgharLogo({ size = "md", showTagline = true, theme = "dark" }:
           MED<span className="text-emerald-600">GHAR</span>
         </div>
         {showTagline && (
-          <div className={`mt-0.5 text-[9px] sm:text-[10px] font-bold tracking-[0.06em] sm:tracking-[0.14em] uppercase truncate ${taglineColor}`}>
+          <div className={`mt-0.5 text-[9px] sm:text-[10px] font-bold tracking-[0.04em] sm:tracking-[0.14em] uppercase truncate max-w-[112px] min-[420px]:max-w-none ${taglineColor}`}>
             Siliguri • Within 12 Hours
           </div>
         )}

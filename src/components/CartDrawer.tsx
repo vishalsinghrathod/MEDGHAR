@@ -32,13 +32,12 @@ import {
   SILIGURI_DELIVERY_ZONES,
   isServiceableSiliguri,
   calculateDeliveryFee,
-  DELIVERY_PROMISE,
-  DELIVERY_PROMISE_FULL,
 } from "@/lib/delivery-config";
 import { detectBrowserLocation, DetectedLocationResult } from "@/lib/geolocation";
 import { PrescriptionUploader } from "./PrescriptionUploader";
 import { buildUpiPaymentUri } from "@/lib/upi-qr";
 import QRCode from "qrcode";
+import { useLanguage } from "./LanguageContext";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -81,6 +80,7 @@ export function CartDrawer({
   onOpenCustomModal,
   onOpenRxModal,
 }: CartDrawerProps) {
+  const { t } = useLanguage();
   const [step, setStep] = useState<"cart" | "checkout" | "confirmed">(initialStep);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -350,13 +350,13 @@ export function CartDrawer({
             </div>
             <div className="min-w-0">
               <h2 className="text-base font-extrabold text-white truncate">
-                {step === "cart" && `Medicine Cart (${totalCount})`}
-                {step === "checkout" && "Siliguri 12-Hour Checkout"}
-                {step === "confirmed" && "Order Placed Successfully"}
+                {step === "cart" && `${t.cartDrawer.medicineCart} (${totalCount})`}
+                {step === "checkout" && t.cartDrawer.checkoutTitle}
+                {step === "confirmed" && t.cartDrawer.orderPlacedTitle}
               </h2>
               <p className="text-xs text-emerald-300 font-semibold truncate flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5 text-emerald-400" />
-                <span>{DELIVERY_PROMISE} (Free above ₹499)</span>
+                <span>{t.nav.deliveryPromise} ({t.cartDrawer.freeAbove})</span>
               </p>
             </div>
           </div>
@@ -364,7 +364,7 @@ export function CartDrawer({
             type="button"
             onClick={handleCloseDrawer}
             className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
-            aria-label="Close cart"
+            aria-label={t.productModal.close}
           >
             <X className="h-5 w-5" />
           </button>
@@ -379,9 +379,9 @@ export function CartDrawer({
                   <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0B231B] border border-emerald-500/25 text-emerald-400">
                     <ShoppingBag className="h-8 w-8" />
                   </div>
-                  <h3 className="text-base font-bold text-white">Your cart is empty</h3>
+                  <h3 className="text-base font-bold text-white">{t.cartDrawer.emptyTitle}</h3>
                   <p className="mt-1 max-w-xs text-xs text-slate-400 leading-relaxed">
-                    Search medicines from our catalog, upload doctor prescription, or request any unlisted medicine.
+                    {t.cartDrawer.emptyDesc}
                   </p>
                   <div className="mt-5 flex flex-col gap-2.5 w-full max-w-xs">
                     <button
@@ -392,7 +392,7 @@ export function CartDrawer({
                       }}
                       className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/15 px-4 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-400/25 transition cursor-pointer"
                     >
-                      <FileImage className="h-4 w-4" /> Upload Prescription (Rx)
+                      <FileImage className="h-4 w-4" /> {t.cartDrawer.uploadRxBtn}
                     </button>
                     <button
                       type="button"
@@ -402,7 +402,7 @@ export function CartDrawer({
                       }}
                       className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 px-4 py-2.5 text-xs font-bold text-slate-950 transition cursor-pointer shadow-lg shadow-emerald-500/20"
                     >
-                      <Plus className="h-4 w-4" /> Request Unlisted Medicine
+                      <Plus className="h-4 w-4" /> {t.cartDrawer.requestUnlistedBtn}
                     </button>
                   </div>
                 </div>
@@ -413,10 +413,12 @@ export function CartDrawer({
                     <Clock className="h-4 w-4 shrink-0 text-emerald-400" />
                     <span>
                       {subtotal >= 499 || hasOnlyCustomOrRx ? (
-                        <strong>You unlocked FREE Delivery within 12 Hours!</strong>
+                        <strong>{t.cartDrawer.unlockedFreeDelivery}</strong>
                       ) : (
                         <span>
-                          Add <strong className="tabular-nums text-white">₹{499 - subtotal}</strong> more for FREE delivery (₹40 standard local fee).
+                          {t.cartDrawer.addMoreForFree}{" "}
+                          <strong className="tabular-nums text-white">₹{499 - subtotal}</strong>{" "}
+                          {t.cartDrawer.moreForFreeEnd}
                         </span>
                       )}
                     </span>
@@ -475,17 +477,17 @@ export function CartDrawer({
                     ))}
                   </div>
 
-                  {/* Custom Requested Medicines */}
+                  {/* Custom Requested Medicines (names stay in English) */}
                   {customMedicines.length > 0 && (
                     <div className="space-y-2 rounded-2xl border border-emerald-500/20 bg-[#0B2119] p-3.5">
                       <p className="text-xs font-bold text-emerald-300 uppercase tracking-wider">
-                        Unlisted Custom Medicines ({customMedicines.length})
+                        {t.cartDrawer.unlistedCustomHeader} ({customMedicines.length})
                       </p>
                       {customMedicines.map((c, idx) => (
                         <div key={idx} className="flex items-center justify-between text-xs py-1 border-b border-white/5 last:border-0">
                           <div>
                             <p className="font-bold text-white">{c.name}</p>
-                            <p className="text-[11px] text-slate-400">Qty: {c.quantity}</p>
+                            <p className="text-[11px] text-slate-400">{t.cartDrawer.qty}: {c.quantity}</p>
                           </div>
                           <button
                             type="button"
@@ -503,7 +505,7 @@ export function CartDrawer({
                   {prescriptions.length > 0 && (
                     <div className="space-y-2 rounded-2xl border border-amber-400/25 bg-[#211A0B] p-3.5">
                       <p className="text-xs font-bold text-amber-300 uppercase tracking-wider">
-                        Prescription Files Attached ({prescriptions.length})
+                        {t.cartDrawer.rxFilesHeader} ({prescriptions.length})
                       </p>
                       {prescriptions.map((rx) => (
                         <div key={rx.id} className="flex items-center justify-between text-xs py-1 border-b border-white/5 last:border-0">
@@ -536,16 +538,16 @@ export function CartDrawer({
               {/* 12-Hour SLA Notification Badge */}
               <div className="p-3.5 rounded-xl bg-[#09221B] border border-emerald-500/30 text-xs text-emerald-200 space-y-1">
                 <p className="font-extrabold flex items-center gap-1.5 text-white">
-                  <Clock className="h-4 w-4 text-emerald-400" /> {DELIVERY_PROMISE}
+                  <Clock className="h-4 w-4 text-emerald-400" /> {t.nav.deliveryPromise}
                 </p>
                 <p className="text-[11px] text-slate-300">
-                  {DELIVERY_PROMISE_FULL} Note: The 12-hour delivery SLA timer begins immediately upon order confirmation and prescription verification.
+                  {t.cartDrawer.slaNote}
                 </p>
               </div>
 
               {hasRxItem && (
                 <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200">
-                  Your cart contains <strong>Rx (Prescription)</strong> drugs. Our registered Siliguri pharmacist will review your prescription before dispatch.
+                  {t.cartDrawer.rxWarningCheckout}
                 </div>
               )}
 
@@ -553,27 +555,27 @@ export function CartDrawer({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Customer Name *
+                    {t.cartDrawer.customerNameLabel}
                   </label>
                   <input
                     type="text"
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="e.g. Rahul Sharma"
+                    placeholder={t.cartDrawer.customerNamePlaceholder}
                     className="w-full rounded-xl border border-emerald-500/25 bg-[#091C16] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Mobile / WhatsApp (10 digits) *
+                    {t.cartDrawer.phoneLabel}
                   </label>
                   <input
                     type="tel"
                     required
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
-                    placeholder="e.g. 9832012345"
+                    placeholder={t.cartDrawer.phonePlaceholder}
                     className="w-full rounded-xl border border-emerald-500/25 bg-[#091C16] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
@@ -581,7 +583,7 @@ export function CartDrawer({
 
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1">
-                  Email (Optional, For Order Receipt)
+                  {t.cartDrawer.emailLabel}
                 </label>
                 <input
                   type="email"
@@ -597,10 +599,10 @@ export function CartDrawer({
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <p className="text-xs font-bold text-white">
-                      GPS Delivery Pin (Recommended)
+                      {t.cartDrawer.gpsTitle}
                     </p>
                     <p className="text-[11px] text-slate-400">
-                      Pinpoints your exact doorstep for local Siliguri riders.
+                      {t.cartDrawer.gpsDesc}
                     </p>
                   </div>
                   <button
@@ -611,11 +613,11 @@ export function CartDrawer({
                   >
                     {detectingLocation ? (
                       <>
-                        <Loader2 className="h-3 w-3 animate-spin" /> Detecting...
+                        <Loader2 className="h-3 w-3 animate-spin" /> {t.cartDrawer.detecting}
                       </>
                     ) : (
                       <>
-                        <LocateFixed className="h-3 w-3" /> Pin GPS
+                        <LocateFixed className="h-3 w-3" /> {t.cartDrawer.pinGps}
                       </>
                     )}
                   </button>
@@ -638,7 +640,7 @@ export function CartDrawer({
                       rel="noopener noreferrer"
                       className="text-emerald-400 font-bold hover:underline inline-flex items-center gap-1 shrink-0"
                     >
-                      Map <ExternalLink className="h-3 w-3" />
+                      {t.cartDrawer.map} <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
                 )}
@@ -648,7 +650,7 @@ export function CartDrawer({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Siliguri Area / Ward *
+                    {t.cartDrawer.areaLabel}
                   </label>
                   <select
                     value={pincode}
@@ -668,7 +670,7 @@ export function CartDrawer({
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Pincode *
+                    {t.cartDrawer.pincodeLabel}
                   </label>
                   <input
                     type="text"
@@ -683,14 +685,14 @@ export function CartDrawer({
 
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1">
-                  Complete House / Flat / Street Address *
+                  {t.cartDrawer.addressLabel}
                 </label>
                 <textarea
                   required
                   rows={2}
                   value={addressLine}
                   onChange={(e) => setAddressLine(e.target.value)}
-                  placeholder="House/Flat No., Building, Lane / Ward..."
+                  placeholder={t.cartDrawer.addressPlaceholder}
                   className="w-full rounded-xl border border-emerald-500/25 bg-[#091C16] px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none"
                 />
               </div>
@@ -698,25 +700,25 @@ export function CartDrawer({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Landmark (Optional)
+                    {t.cartDrawer.landmarkLabel}
                   </label>
                   <input
                     type="text"
                     value={landmark}
                     onChange={(e) => setLandmark(e.target.value)}
-                    placeholder="e.g. Near Vega Circle, City Centre"
+                    placeholder={t.cartDrawer.landmarkPlaceholder}
                     className="w-full rounded-xl border border-emerald-500/25 bg-[#091C16] px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Delivery Instructions (Optional)
+                    {t.cartDrawer.instructionsLabel}
                   </label>
                   <input
                     type="text"
                     value={deliveryInstructions}
                     onChange={(e) => setDeliveryInstructions(e.target.value)}
-                    placeholder="e.g. Call before arrival / leave at gate"
+                    placeholder={t.cartDrawer.instructionsPlaceholder}
                     className="w-full rounded-xl border border-emerald-500/25 bg-[#091C16] px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
@@ -725,7 +727,7 @@ export function CartDrawer({
               {/* EXACTLY TWO PAYMENT METHODS */}
               <div className="pt-1">
                 <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">
-                  Select Payment Method (Exactly 2 Options)
+                  {t.cartDrawer.paymentHeading}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
@@ -738,13 +740,13 @@ export function CartDrawer({
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold">1. Cash on Delivery (COD)</span>
+                      <span className="text-sm font-bold">{t.cartDrawer.codTitle}</span>
                       {paymentMethod === "Cash on Delivery" && (
                         <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                       )}
                     </div>
                     <p className="text-xs text-slate-400 font-normal mt-1">
-                      Pay cash when our executive delivers your order.
+                      {t.cartDrawer.codDesc}
                     </p>
                   </button>
 
@@ -758,13 +760,13 @@ export function CartDrawer({
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold">2. UPI QR Code</span>
+                      <span className="text-sm font-bold">{t.cartDrawer.upiTitle}</span>
                       {paymentMethod === "UPI Dynamic QR Code" && (
                         <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                       )}
                     </div>
                     <p className="text-xs text-slate-400 font-normal mt-1">
-                      Scan QR with GPay, PhonePe, Paytm, BHIM.
+                      {t.cartDrawer.upiDesc}
                     </p>
                   </button>
                 </div>
@@ -774,10 +776,10 @@ export function CartDrawer({
                   <div className="mt-3 p-4 rounded-2xl border border-emerald-500/30 bg-[#081D17] space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                        <QrCode className="h-4 w-4 text-emerald-400" /> Exact Payable: ₹{grandTotal}
+                        <QrCode className="h-4 w-4 text-emerald-400" /> {t.cartDrawer.exactPayable} ₹{grandTotal}
                       </span>
                       <span className="text-[11px] font-bold text-amber-300 bg-amber-400/15 border border-amber-400/30 px-2 py-0.5 rounded-full">
-                        Pending Verification
+                        {t.cartDrawer.pendingVerification}
                       </span>
                     </div>
 
@@ -790,7 +792,7 @@ export function CartDrawer({
                             alt="MEDGHAR Payment Barcode QR"
                             className="h-32 w-32 shrink-0 object-contain rounded-xl border-2 border-emerald-500/40 bg-[#060D0B] p-1.5 shadow-lg"
                           />
-                          <span className="mt-1 text-[10px] font-bold text-emerald-400">Scan via Any UPI App</span>
+                          <span className="mt-1 text-[10px] font-bold text-emerald-400">{t.cartDrawer.scanAnyUpi}</span>
                         </div>
                       ) : checkoutQrUrl ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
@@ -801,13 +803,13 @@ export function CartDrawer({
                         />
                       ) : (
                         <div className="h-32 w-32 shrink-0 rounded-xl bg-white/5 flex items-center justify-center text-xs text-slate-400">
-                          Generating QR...
+                          {t.cartDrawer.generatingQr}
                         </div>
                       )}
 
                       <div className="min-w-0 flex-1 space-y-2 text-xs text-slate-300">
                         <p>
-                          <strong className="text-white">Merchant UPI ID:</strong>{" "}
+                          <strong className="text-white">{t.cartDrawer.merchantUpiId}</strong>{" "}
                           <code className="bg-white/10 px-1.5 py-0.5 rounded font-bold text-emerald-300">
                             {merchantUpiId}
                           </code>
@@ -819,11 +821,11 @@ export function CartDrawer({
                         >
                           {copiedUpi ? (
                             <>
-                              <Check className="h-3 w-3" /> Copied!
+                              <Check className="h-3 w-3" /> {t.cartDrawer.copied}
                             </>
                           ) : (
                             <>
-                              <Copy className="h-3 w-3" /> Copy UPI ID
+                              <Copy className="h-3 w-3" /> {t.cartDrawer.copyUpiId}
                             </>
                           )}
                         </button>
@@ -831,26 +833,26 @@ export function CartDrawer({
                         {/* Mobile Direct Pay Buttons */}
                         <div className="pt-1.5 space-y-1.5">
                           <p className="text-[11px] font-bold text-white flex items-center gap-1">
-                            <span>Direct Pay via Mobile UPI App:</span>
+                            <span>{t.cartDrawer.directPayTitle}</span>
                           </p>
                           <div className="grid grid-cols-2 gap-2">
                             <a
                               href={`intent://pay?pa=8250170240%40ybl&pn=VISHAL%20RAJ%20SINGH&am=${grandTotal.toFixed(2)}&cu=INR#Intent;scheme=upi;package=com.phonepe.app;end;`}
                               className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#5f259f] border border-purple-400/40 px-2.5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#6c2bb3] cursor-pointer"
                             >
-                              <span>Pay with PhonePe</span>
+                              <span>{t.cartDrawer.payWithPhonePe}</span>
                             </a>
                             <a
                               href={`upi://pay?pa=8250170240%40ybl&pn=VISHAL%20RAJ%20SINGH&am=${grandTotal.toFixed(2)}&cu=INR`}
                               className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 px-2.5 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 cursor-pointer"
                             >
-                              <span>⚡ Other UPI Apps</span>
+                              <span>{t.cartDrawer.otherUpiApps}</span>
                             </a>
                           </div>
                         </div>
 
                         <p className="text-[11px] text-slate-400 pt-0.5">
-                          Tap button on mobile to pay directly, or scan the QR code from another device.
+                          {t.cartDrawer.tapToPayNote}
                         </p>
                       </div>
                     </div>
@@ -867,13 +869,13 @@ export function CartDrawer({
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                  {DELIVERY_PROMISE}
+                  {t.nav.deliveryPromise}
                 </p>
                 <h3 className="text-xl font-extrabold text-white">
-                  Order #{confirmedOrder.orderId}
+                  {t.cartDrawer.orderHeadingPrefix}{confirmedOrder.orderId}
                 </h3>
                 <p className="text-xs text-slate-300 max-w-sm mx-auto">
-                  {DELIVERY_PROMISE_FULL}
+                  {t.cartDrawer.slaNote}
                 </p>
               </div>
 
@@ -884,7 +886,7 @@ export function CartDrawer({
                     <div className="flex items-center gap-2">
                       <QrCode className="h-5 w-5 text-emerald-400" />
                       <span className="text-sm font-extrabold text-white">
-                        Dynamic UPI Payment (₹{confirmedOrder.totalAmount})
+                        {t.cartDrawer.dynamicUpiPayment} (₹{confirmedOrder.totalAmount})
                       </span>
                     </div>
                     <span className="rounded-full bg-amber-400/20 border border-amber-400/30 text-amber-300 px-2.5 py-0.5 text-xs font-bold">
@@ -906,14 +908,14 @@ export function CartDrawer({
                           download={`medghar-upi-${confirmedOrder.orderId}.png`}
                           className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer"
                         >
-                          <Download className="h-3.5 w-3.5" /> Save QR Code
+                          <Download className="h-3.5 w-3.5" /> {t.cartDrawer.saveQrCode}
                         </a>
                       </div>
                     )}
 
                       <div className="flex-1 space-y-2.5 text-xs text-slate-300">
                         <div>
-                          <span className="text-slate-400 block font-medium">Merchant UPI ID:</span>
+                          <span className="text-slate-400 block font-medium">{t.cartDrawer.merchantUpiId}</span>
                           <div className="flex items-center gap-2 mt-0.5">
                             <code className="bg-[#09221B] px-2 py-1 rounded border border-emerald-500/30 font-bold text-emerald-300 text-xs">
                               {confirmedOrder.merchantUpiId || merchantUpiId}
@@ -922,7 +924,7 @@ export function CartDrawer({
                               type="button"
                               onClick={handleCopyUpiId}
                               className="p-1 text-slate-400 hover:text-emerald-300 cursor-pointer"
-                              title="Copy UPI ID"
+                              title={t.cartDrawer.copyUpiId}
                             >
                               {copiedUpi ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
                             </button>
@@ -932,29 +934,29 @@ export function CartDrawer({
                         {/* Direct Mobile UPI Pay Link */}
                         <div className="p-3 rounded-xl bg-[#09221B] border border-emerald-500/30 space-y-2">
                           <p className="font-extrabold text-white text-xs flex items-center gap-1.5">
-                            <span>Direct Pay ₹{confirmedOrder.totalAmount} on your Mobile:</span>
+                            <span>{t.cartDrawer.directPayOnMobile} (₹{confirmedOrder.totalAmount})</span>
                           </p>
                           <div className="grid grid-cols-2 gap-2">
                             <a
                               href={`intent://pay?pa=8250170240%40ybl&pn=VISHAL%20RAJ%20SINGH&am=${confirmedOrder.totalAmount.toFixed(2)}&cu=INR#Intent;scheme=upi;package=com.phonepe.app;end;`}
                               className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#5f259f] border border-purple-400/40 px-3 py-2 text-xs font-bold text-white shadow-md hover:bg-[#6c2bb3] cursor-pointer text-center"
                             >
-                              Pay with PhonePe
+                              {t.cartDrawer.payWithPhonePe}
                             </a>
                             <a
                               href={`upi://pay?pa=8250170240%40ybl&pn=VISHAL%20RAJ%20SINGH&am=${confirmedOrder.totalAmount.toFixed(2)}&cu=INR`}
                               className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 cursor-pointer text-center"
                             >
-                              ⚡ Other UPI Apps
+                              {t.cartDrawer.otherUpiApps}
                             </a>
                           </div>
                           <p className="text-[10px] text-slate-400">
-                            Click above to open PhonePe / GPay with the exact ₹{confirmedOrder.totalAmount} amount prefilled automatically.
+                            {t.cartDrawer.prefilledNote}
                           </p>
                         </div>
 
                         <div className="text-[11px] text-slate-400 leading-relaxed bg-amber-400/10 p-2.5 rounded-lg border border-amber-400/25 text-amber-200">
-                          <strong>Verification Policy:</strong> After completing payment in your UPI app, submit the 12-digit UTR below so our admin can verify against bank records.
+                          <strong>{t.cartDrawer.verificationPolicyTitle}</strong> {t.cartDrawer.verificationPolicyBody}
                         </div>
                       </div>
                   </div>
@@ -962,7 +964,7 @@ export function CartDrawer({
                   {/* UTR Submission Box */}
                   <form onSubmit={handleCustomerSubmitUtr} className="space-y-2 pt-1">
                     <label className="block text-xs font-bold text-white">
-                      Submit 12-Digit UPI UTR / Transaction Reference Number
+                      {t.cartDrawer.submitUtrLabel}
                     </label>
                     <div className="flex gap-2">
                       <input
@@ -978,12 +980,12 @@ export function CartDrawer({
                         disabled={submittingUtr || !customerUtr.trim()}
                         className="rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 px-4 py-2 text-xs font-bold transition cursor-pointer"
                       >
-                        {submittingUtr ? "Submitting..." : "Submit UTR"}
+                        {submittingUtr ? t.cartDrawer.submitting : t.cartDrawer.submitUtrBtn}
                       </button>
                     </div>
                     {utrSuccess && (
                       <p className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> UTR reference submitted successfully! Admin will verify.
+                        <CheckCircle2 className="h-3.5 w-3.5" /> {t.cartDrawer.utrSuccessMsg}
                       </p>
                     )}
                   </form>
@@ -994,21 +996,21 @@ export function CartDrawer({
               {confirmedOrder.paymentMethod === "Cash on Delivery" && (
                 <div className="rounded-2xl border border-emerald-500/20 bg-[#081B15] p-4 space-y-1.5 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-white">Payment: Cash on Delivery</span>
+                    <span className="font-extrabold text-white">{t.cartDrawer.paymentCodPrefix}</span>
                     <span className="rounded-full bg-amber-400/20 border border-amber-400/30 text-amber-300 px-2 py-0.5 text-[11px] font-bold">
                       {confirmedOrder.paymentStatus}
                     </span>
                   </div>
                   <p className="text-slate-300">
-                    Keep exact cash of <strong className="text-white">₹{confirmedOrder.totalAmount}</strong> ready at your doorstep. Our executive will mark payment collected upon hand-off.
+                    {t.cartDrawer.codReadyNote} (<strong className="text-white">₹{confirmedOrder.totalAmount}</strong>)
                   </p>
                 </div>
               )}
 
-              {/* Order Summary */}
+              {/* Order Summary — Medicine names stay strictly in English */}
               <div className="rounded-2xl border border-emerald-500/20 bg-[#081914] p-4 space-y-2 text-xs">
                 <p className="font-bold uppercase tracking-wider text-slate-400">
-                  Order Details
+                  {t.cartDrawer.orderDetails}
                 </p>
                 <ul className="space-y-1.5 text-slate-300">
                   {confirmedOrder.items.map((item) => (
@@ -1019,13 +1021,13 @@ export function CartDrawer({
                   ))}
                   {confirmedOrder.customMedicines?.map((c, idx) => (
                     <li key={idx} className="flex justify-between gap-2 text-emerald-300 font-medium">
-                      <span>{c.name} × {c.quantity} (Unlisted)</span>
-                      <span>Quote TBD</span>
+                      <span>{c.name} × {c.quantity} {t.cartDrawer.unlistedTag}</span>
+                      <span>{t.cartDrawer.quoteTbd}</span>
                     </li>
                   ))}
                 </ul>
                 <div className="border-t border-white/10 pt-2 flex justify-between text-sm font-extrabold text-white">
-                  <span>Total Amount</span>
+                  <span>{t.cartDrawer.totalAmount}</span>
                   <span className="text-emerald-400">₹{confirmedOrder.totalAmount}</span>
                 </div>
                 <div className="pt-2 text-slate-400 flex items-start gap-1.5">
@@ -1044,21 +1046,21 @@ export function CartDrawer({
           <div className="border-t border-emerald-500/20 bg-[#061410] px-5 py-4 space-y-3">
             <div className="space-y-1 text-xs text-slate-300">
               <div className="flex justify-between">
-                <span>Subtotal</span>
+                <span>{t.cartDrawer.subtotal}</span>
                 <span className="font-bold text-white tabular-nums">
-                  {hasOnlyCustomOrRx ? "Confirmed by Pharmacist" : `₹${subtotal}`}
+                  {hasOnlyCustomOrRx ? t.cartDrawer.confirmedByPharmacist : `₹${subtotal}`}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>Siliguri Delivery Fee (Within 12 Hours)</span>
+                <span>{t.cartDrawer.deliveryFeeLabel}</span>
                 <span className="font-bold text-emerald-400 tabular-nums">
-                  {deliveryFee === 0 ? "FREE" : `₹${deliveryFee}`}
+                  {deliveryFee === 0 ? t.cartDrawer.free : `₹${deliveryFee}`}
                 </span>
               </div>
               <div className="flex justify-between text-base font-black text-white pt-1 border-t border-white/10">
-                <span>Total Payable</span>
+                <span>{t.cartDrawer.totalPayable}</span>
                 <span className="text-emerald-400 tabular-nums">
-                  {hasOnlyCustomOrRx ? "TBD" : `₹${grandTotal}`}
+                  {hasOnlyCustomOrRx ? t.cartDrawer.tbd : `₹${grandTotal}`}
                 </span>
               </div>
             </div>
@@ -1069,7 +1071,7 @@ export function CartDrawer({
                 onClick={() => setStep("checkout")}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/30 transition cursor-pointer"
               >
-                Proceed to 12-Hour Checkout <ArrowRight className="h-4 w-4" />
+                {t.cartDrawer.proceedCheckout} <ArrowRight className="h-4 w-4" />
               </button>
             ) : (
               <div className="flex gap-2.5">
@@ -1078,7 +1080,7 @@ export function CartDrawer({
                   onClick={() => setStep("cart")}
                   className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
                 >
-                  Back
+                  {t.cartDrawer.back}
                 </button>
                 <button
                   type="submit"
@@ -1088,11 +1090,11 @@ export function CartDrawer({
                 >
                   {submitting ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" /> Placing Order...
+                      <Loader2 className="h-4 w-4 animate-spin" /> {t.cartDrawer.placingOrder}
                     </>
                   ) : (
                     <>
-                      Place Order ({paymentMethod === "UPI Dynamic QR Code" ? "UPI QR" : "Cash on Delivery"})
+                      {t.cartDrawer.placeOrder} ({paymentMethod === "UPI Dynamic QR Code" ? "UPI QR" : "COD"})
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}
@@ -1109,7 +1111,7 @@ export function CartDrawer({
               onClick={handleCloseDrawer}
               className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 py-2.5 text-sm font-bold text-slate-950 transition cursor-pointer shadow-lg"
             >
-              Continue Browsing
+              {t.cartDrawer.continueBrowsing}
             </button>
           </div>
         )}

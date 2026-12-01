@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { X, FileImage, ArrowRight, CheckCircle2, ShieldCheck, Clock } from "lucide-react";
 import { PrescriptionAttachment } from "@/types/medicine";
 import { PrescriptionUploader } from "./PrescriptionUploader";
+import { useLanguage } from "./LanguageContext";
 
 interface PrescriptionModalProps {
   isOpen: boolean;
@@ -26,6 +27,8 @@ export function PrescriptionModal({
   onRemovePrescription,
   onProceedToCheckout,
 }: PrescriptionModalProps) {
+  const { t } = useLanguage();
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -57,11 +60,11 @@ export function PrescriptionModal({
             </div>
             <div className="min-w-0">
               <h3 id="rx-modal-title" className="text-base font-extrabold text-white truncate">
-                Upload Doctor Prescription (Rx)
+                {t.rxModal.title}
               </h3>
               <p className="text-xs text-slate-300 truncate flex items-center gap-1 font-medium mt-0.5">
                 <Clock className="h-3.5 w-3.5 text-emerald-400" />
-                <span>Delivered within 12 Hours in Siliguri after approval</span>
+                <span>{t.rxModal.subtitle}</span>
               </p>
             </div>
           </div>
@@ -69,7 +72,7 @@ export function PrescriptionModal({
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
-            aria-label="Close prescription upload"
+            aria-label={t.productModal.close}
           >
             <X className="h-5 w-5" />
           </button>
@@ -85,25 +88,25 @@ export function PrescriptionModal({
 
           <div>
             <label className="block text-xs font-bold text-slate-300 mb-1.5">
-              Doctor Instructions or Dosage Notes (Optional)
+              {t.rxModal.notesLabel}
             </label>
             <textarea
               rows={2}
               value={prescriptionNote}
               onChange={(e) => onChangeNote(e.target.value)}
-              placeholder="e.g. Please provide for 10 days / call before packing..."
+              placeholder={t.rxModal.notesPlaceholder}
               className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
             />
           </div>
 
           <div className="rounded-xl bg-[#0B241C] border border-emerald-500/30 p-3.5 text-xs text-slate-200 leading-relaxed space-y-1.5">
             <p className="font-bold text-emerald-300 flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" /> Pharmacist Verification &amp; 12-Hour SLA Policy:
+              <ShieldCheck className="h-4 w-4 text-emerald-400" /> {t.rxModal.policyTitle}
             </p>
             <ul className="list-disc list-inside space-y-1 text-slate-300 text-[11px]">
-              <li>Our registered Siliguri pharmacist verifies your doctor&apos;s prescription before dispensing.</li>
-              <li><strong>The 12-hour delivery commitment begins immediately upon order confirmation and prescription approval.</strong></li>
-              <li>Pay via <strong>Cash on Delivery</strong> or <strong>UPI Dynamic QR</strong> at your doorstep.</li>
+              <li>{t.rxModal.policyBullet1}</li>
+              <li><strong>{t.rxModal.policyBullet2}</strong></li>
+              <li>{t.rxModal.policyBullet3}</li>
             </ul>
           </div>
         </div>
@@ -115,7 +118,7 @@ export function PrescriptionModal({
             onClick={onClose}
             className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-300 hover:bg-white/10 cursor-pointer"
           >
-            {prescriptions.length > 0 ? "Save & Keep Browsing" : "Cancel"}
+            {prescriptions.length > 0 ? t.rxModal.saveKeepBrowsing : t.rxModal.cancel}
           </button>
           <button
             type="button"
@@ -126,7 +129,7 @@ export function PrescriptionModal({
             }}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
           >
-            Proceed to Order ({prescriptions.length} Rx) <ArrowRight className="h-4 w-4" />
+            {t.rxModal.proceedToOrder} ({prescriptions.length} Rx) <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       </div>

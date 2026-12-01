@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { X, ShieldAlert, Pill, CheckCircle2, ShoppingCart, AlertCircle, Building2, FlaskConical } from "lucide-react";
 import { Medicine } from "@/types/medicine";
+import { useLanguage } from "./LanguageContext";
 
 interface ProductDetailModalProps {
   medicine: Medicine | null;
@@ -17,6 +18,8 @@ export function ProductDetailModal({
   onAddToCart,
   inCartQty,
 }: ProductDetailModalProps) {
+  const { t } = useLanguage();
+
   useEffect(() => {
     if (!medicine) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -56,7 +59,7 @@ export function ProductDetailModal({
             </span>
             {medicine.rxRequired && (
               <span className="rounded-md bg-amber-400/20 border border-amber-400/30 text-amber-300 font-bold px-2 py-0.5 text-xs flex items-center gap-1">
-                <ShieldAlert className="h-3 w-3" /> Rx Required
+                <ShieldAlert className="h-3 w-3" /> {t.catalog.rxRequired}
               </span>
             )}
           </div>
@@ -64,13 +67,13 @@ export function ProductDetailModal({
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer transition"
-            aria-label="Close"
+            aria-label={t.productModal.close}
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Content */}
+        {/* Content — Medicine name & clinical details remain strictly in English */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
           <div>
             <h2 id="medicine-title" className="text-xl sm:text-2xl font-extrabold text-white leading-snug">
@@ -78,7 +81,7 @@ export function ProductDetailModal({
             </h2>
             <p className="text-sm font-semibold text-emerald-400 flex items-center gap-1.5 mt-1">
               <FlaskConical className="h-4 w-4 shrink-0 text-emerald-400" />
-              <span>Generic Composition: {medicine.genericName}</span>
+              <span>{t.productModal.genericComposition} {medicine.genericName}</span>
             </p>
           </div>
 
@@ -92,28 +95,28 @@ export function ProductDetailModal({
                 {medicine.mrp > medicine.price && (
                   <>
                     <span className="text-sm text-slate-500 line-through tabular-nums">
-                      MRP ₹{medicine.mrp}
+                      {t.productModal.mrp} ₹{medicine.mrp}
                     </span>
                     <span className="text-xs font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                      Save {discountPercent}%
+                      {t.productModal.save} {discountPercent}%
                     </span>
                   </>
                 )}
               </div>
-              <p className="text-xs text-slate-400 mt-1">Packaging: {medicine.packSize}</p>
+              <p className="text-xs text-slate-400 mt-1">{t.productModal.packaging} {medicine.packSize}</p>
             </div>
 
             <div className="text-right">
               {medicine.inStock ? (
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-500/30 px-3 py-1 rounded-full">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> In Stock
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> {t.productModal.inStock}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-300 bg-rose-500/20 border border-rose-500/30 px-3 py-1 rounded-full">
-                  <AlertCircle className="h-3.5 w-3.5 text-rose-400" /> Out of Stock
+                  <AlertCircle className="h-3.5 w-3.5 text-rose-400" /> {t.productModal.outOfStock}
                 </span>
               )}
-              <p className="text-[11px] text-slate-400 mt-1 font-medium">Delivered within 12 Hours</p>
+              <p className="text-[11px] text-slate-400 mt-1 font-medium">{t.productModal.delivered12Hours}</p>
             </div>
           </div>
 
@@ -121,36 +124,33 @@ export function ProductDetailModal({
           {medicine.rxRequired && (
             <div className="p-3.5 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-200 text-xs leading-relaxed space-y-1">
               <p className="font-bold flex items-center gap-1.5 text-amber-300">
-                <ShieldAlert className="h-4 w-4" /> Prescription Verification Mandated by Law
+                <ShieldAlert className="h-4 w-4" /> {t.productModal.rxLawTitle}
               </p>
-              <p>
-                This is a <strong>Schedule Prescription Drug</strong>. Under Drugs and Cosmetics Act regulations,
-                a valid doctor&apos;s prescription must be uploaded or presented before dispatch. Our Siliguri registered pharmacist will review it before confirming your order.
-              </p>
+              <p>{t.productModal.rxLawBody}</p>
             </div>
           )}
 
-          {/* Description & Clinical Information */}
+          {/* Description & Clinical Information (always in English) */}
           <div className="space-y-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Product Overview &amp; Indications
+              {t.productModal.overviewTitle}
             </h3>
             <p className="text-sm text-slate-300 leading-relaxed bg-[#071712] p-3.5 rounded-xl border border-white/5 shadow-inner">
               {medicine.description}
             </p>
           </div>
 
-          {/* Brand & Manufacturer Info */}
+          {/* Brand & Manufacturer Info (values stay in English) */}
           <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
             <div className="p-3 rounded-xl border border-emerald-500/15 bg-[#071611]">
               <span className="text-slate-400 block font-medium flex items-center gap-1">
-                <Building2 className="h-3.5 w-3.5 text-emerald-400" /> Manufacturer / Brand
+                <Building2 className="h-3.5 w-3.5 text-emerald-400" /> {t.productModal.manufacturerBrand}
               </span>
               <strong className="text-white block mt-1 text-sm">{medicine.brand}</strong>
             </div>
             <div className="p-3 rounded-xl border border-emerald-500/15 bg-[#071611]">
               <span className="text-slate-400 block font-medium flex items-center gap-1">
-                <Pill className="h-3.5 w-3.5 text-emerald-400" /> Dosage Form
+                <Pill className="h-3.5 w-3.5 text-emerald-400" /> {t.productModal.dosageForm}
               </span>
               <strong className="text-white block mt-1 text-sm">{medicine.dosageForm}</strong>
             </div>
@@ -160,7 +160,7 @@ export function ProductDetailModal({
         {/* Footer Actions */}
         <div className="border-t border-emerald-500/20 bg-[#061410] px-5 py-4 flex items-center justify-between gap-3">
           <div className="text-xs text-slate-400 hidden sm:block">
-            <span>Genuine Siliguri stock</span> • <strong>12-Hour Delivery</strong>
+            <span>{t.productModal.genuineStock}</span> • <strong>{t.nav.hoursBadge}</strong>
           </div>
           <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
             <button
@@ -168,7 +168,7 @@ export function ProductDetailModal({
               onClick={onClose}
               className="px-4 py-2.5 rounded-xl border border-white/15 text-slate-300 text-sm font-semibold hover:bg-white/10 cursor-pointer"
             >
-              Close
+              {t.productModal.close}
             </button>
             <button
               type="button"
@@ -180,7 +180,7 @@ export function ProductDetailModal({
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-50 text-slate-950 font-bold px-6 py-2.5 text-sm shadow-lg shadow-emerald-500/30 transition cursor-pointer"
             >
               <ShoppingCart className="h-4 w-4" />
-              {inCartQty > 0 ? `Add Another (Cart: ${inCartQty})` : "Add to Cart"}
+              {inCartQty > 0 ? `${t.productModal.addAnother} (${t.nav.cart}: ${inCartQty})` : t.productModal.addToCart}
             </button>
           </div>
         </div>

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Plus, X, FileText, CheckCircle2, Clock } from "lucide-react";
 import { CustomMedicineItem } from "@/types/medicine";
+import { useLanguage } from "./LanguageContext";
 
 interface CustomMedicineModalProps {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export function CustomMedicineModal({
   onClose,
   onAddCustomMedicine,
 }: CustomMedicineModalProps) {
+  const { t } = useLanguage();
   const [name, setName] = useState(initialName);
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState("");
@@ -66,11 +68,11 @@ export function CustomMedicineModal({
             </div>
             <div>
               <h3 id="custom-med-title" className="text-base font-extrabold text-white">
-                Request Unlisted Medicine
+                {t.customModal.title}
               </h3>
               <p className="text-xs text-slate-300 flex items-center gap-1 font-medium mt-0.5">
                 <Clock className="h-3 w-3 text-emerald-400" />
-                <span>Delivered in Siliguri within 12 Hours</span>
+                <span>{t.customModal.subtitle}</span>
               </p>
             </div>
           </div>
@@ -78,7 +80,7 @@ export function CustomMedicineModal({
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
-            aria-label="Close modal"
+            aria-label={t.productModal.close}
           >
             <X className="h-5 w-5" />
           </button>
@@ -87,7 +89,7 @@ export function CustomMedicineModal({
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-300 mb-1.5">
-              Medicine Name, Strength &amp; Dosage Form *
+              {t.customModal.nameLabel}
             </label>
             <input
               type="text"
@@ -103,7 +105,7 @@ export function CustomMedicineModal({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                Quantity
+                {t.customModal.quantityLabel}
               </label>
               <input
                 type="number"
@@ -116,20 +118,20 @@ export function CustomMedicineModal({
             </div>
             <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                Packaging / Note (Optional)
+                {t.customModal.noteLabel}
               </label>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="e.g. 1 strip of 10 tablets / 100ml syrup"
+                placeholder={t.customModal.notePlaceholder}
                 className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
               />
             </div>
           </div>
 
           <div className="rounded-xl bg-[#0B241C] border border-emerald-500/30 p-3 text-xs text-slate-200 leading-relaxed">
-            Our local Siliguri pharmacist verifies availability immediately and sends quotation details. Pay via <strong className="text-white">Cash on Delivery</strong> or <strong className="text-white">UPI Dynamic QR</strong> at your doorstep.
+            {t.customModal.infoBanner}
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-1">
@@ -138,7 +140,7 @@ export function CustomMedicineModal({
               onClick={onClose}
               className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-400 hover:text-white cursor-pointer"
             >
-              Cancel
+              {t.customModal.cancel}
             </button>
             <button
               type="submit"
@@ -146,11 +148,11 @@ export function CustomMedicineModal({
             >
               {addedToast ? (
                 <>
-                  <CheckCircle2 className="h-4 w-4" /> Added to Order
+                  <CheckCircle2 className="h-4 w-4" /> {t.customModal.addedToOrder}
                 </>
               ) : (
                 <>
-                  <Plus className="h-4 w-4" /> Add to Order
+                  <Plus className="h-4 w-4" /> {t.customModal.addToOrder}
                 </>
               )}
             </button>
