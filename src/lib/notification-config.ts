@@ -1,9 +1,14 @@
 import { promises as fs } from "fs";
-import path from "path";
 import { getSupabaseAdminClient } from "@/lib/supabase";
+import { getWritableJsonStorePath } from "@/lib/local-store-file";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
-const CONFIG_FILE = path.join(DATA_DIR, "notification-config.json");
+async function getConfigFilePath(): Promise<string> {
+  return getWritableJsonStorePath(
+    "notification-config.json",
+    "medghar-notification-config.json",
+    "{}"
+  );
+}
 
 export interface StoredNotificationConfig {
   ownerShopName?: string;
@@ -112,7 +117,8 @@ async function readStoredConfig(): Promise<StoredNotificationConfig> {
   }
 
   try {
-    const raw = await fs.readFile(CONFIG_FILE, "utf-8");
+    const filePath = await getConfigFilePath();
+    const raw = await fs.readFile(filePath, "utf-8");
     const parsed = JSON.parse(raw) as StoredNotificationConfig;
     return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
@@ -307,7 +313,7 @@ export async function saveNotificationSettings(
     return getPublicNotificationSettings();
   }
 
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(CONFIG_FILE, JSON.stringify(merged, null, 2), "utf-8");
+  const filePath = await getConfigFilePath();
+  await fs.writeFile(filePath, JSON.stringify(merged, null, 2), "utf-8");
   return getPublicNotificationSettings();
 }

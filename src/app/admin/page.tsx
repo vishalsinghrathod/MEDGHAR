@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowLeft,
   BellRing,
   CheckCircle2,
@@ -12,6 +13,7 @@ import {
   ExternalLink,
   Eye,
   FileImage,
+  FileText,
   IndianRupee,
   Lock,
   LogOut,
@@ -53,6 +55,14 @@ function escapeCsvCell(value: string | number | undefined): string {
   return `"${str}"`;
 }
 
+function isPdfAttachment(attachment: PrescriptionAttachment): boolean {
+  return (
+    attachment.mimeType === "application/pdf" ||
+    attachment.dataUrl.startsWith("data:application/pdf") ||
+    attachment.fileName.toLowerCase().endsWith(".pdf")
+  );
+}
+
 export default function AdminPanelPage() {
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
@@ -76,6 +86,10 @@ export default function AdminPanelPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [rejectingOrder, setRejectingOrder] = useState<OrderRecord | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [actionFeedback, setActionFeedback] = useState<{
+    type: "error" | "success";
+    message: string;
+  } | null>(null);
   const [previewRx, setPreviewRx] = useState<{
     orderId: string;
     attachment: PrescriptionAttachment;
@@ -170,83 +184,108 @@ export default function AdminPanelPage() {
     setAuthenticated(false);
   };
 
-  const handleStatusChange = async (orderId: string, status: OrderStatus) => {
+  const patchOrderAction = async (
+    orderId: string,
+    payload: Record<string, unknown>,
+    successMsg?: string
+  ): Promise<boolean> => {
     setUpdatingId(orderId);
+    setActionFeedback(null);
     try {
       const res = await fetch(`/api/orders/${orderId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify(payload),
       });
-      if (res.ok) {
-        const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.order) {
         setOrders((prev) =>
           prev.map((o) => (o.orderId === orderId ? (data.order as OrderRecord) : o))
         );
+        if (successMsg) {
+          setActionFeedback({ type: "success", message: successMsg });
+        }
+        return true;
       }
+      setActionFeedback({
+        type: "error",
+        message: data.error || `Failed to update order #${orderId}.`,
+      });
+      return false;
+    } catch {
+      setActionFeedback({
+        type: "error",
+        message: `Network error updating order #${orderId}. Please try again.`,
+      });
+      return false;
     } finally {
       setUpdatingId(null);
     }
   };
 
-  const handlePrescriptionReview = async (orderId: string, reviewStatus: "Approved" | "Rejected", reason?: string) => {
-    setUpdatingId(orderId);
-    try {
-      const res = await fetch(`/api/orders/${orderId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          prescriptionStatus: reviewStatus,
-          prescriptionRejectionReason: reason || null,
-          prescriptionReviewedBy: "Medghar Pharmacist",
-          status: reviewStatus === "Approved" ? "Order Confirmed" : "Rejected",
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setOrders((prev) =>
-          prev.map((o) => (o.orderId === orderId ? (data.order as OrderRecord) : o))
-        );
-        setRejectingOrder(null);
-        setRejectionReason("");
-      }
-    } finally {
-      setUpdatingId(null);
+  const handleStatusChange = async (orderId: string, status: OrderStatus) => {
+    await patchOrderAction(orderId, { status });
+  };
+
+  const handlePrescriptionReview = async (
+    orderId: string,
+    reviewStatus: "Approved" | "Rejected",
+    reason?: string
+  ) => {
+    const ok = await patchOrderAction(
+      orderId,
+      {
+        prescriptionStatus: reviewStatus,
+        prescriptionRejectionReason: reason || null,
+        prescriptionReviewedBy: "Medghar Pharmacist",
+        status: reviewStatus === "Approved" ? "Order Confirmed" : "Rejected",
+      },
+      reviewStatus === "Approved"
+        ? `Order #${orderId} prescription approved & 12h delivery SLA started.`
+        : `Order #${orderId} prescription rejected.`
+    );
+    if (ok) {
+      setRejectingOrder(null);
+      setRejectionReason("");
     }
   };
 
   const handlePaymentStatusChange = async (orderId: string, paymentStatus: OrderRecord["paymentStatus"]) => {
-    setUpdatingId(orderId);
-    try {
-      const res = await fetch(`/api/orders/${orderId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          paymentStatus,
-          paymentVerifiedBy: "Medghar Admin",
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setOrders((prev) =>
-          prev.map((o) => (o.orderId === orderId ? (data.order as OrderRecord) : o))
-        );
-      }
-    } finally {
-      setUpdatingId(null);
-    }
+    await patchOrderAction(
+      orderId,
+      {
+        paymentStatus,
+        paymentVerifiedBy: "Medghar Admin",
+      },
+      `Payment status for #${orderId} updated to ${paymentStatus}.`
+    );
   };
 
   const handleResendNotifications = async (orderId: string) => {
     setResendingId(orderId);
+    setActionFeedback(null);
     try {
       const res = await fetch(`/api/orders/${orderId}/resend`, { method: "POST" });
-      if (res.ok) {
-        const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.order) {
         setOrders((prev) =>
           prev.map((o) => (o.orderId === orderId ? (data.order as OrderRecord) : o))
         );
+        setActionFeedback({
+          type: "success",
+          message: `Notifications re-dispatched for order #${orderId}.`,
+        });
+      } else {
+        setActionFeedback({
+          type: "error",
+          message: data.error || `Failed to resend notifications for #${orderId}.`,
+        });
       }
+    } catch {
+      setActionFeedback({
+        type: "error",
+        message: `Network error resending notifications for #${orderId}.`,
+      });
     } finally {
       setResendingId(null);
     }
@@ -254,12 +293,28 @@ export default function AdminPanelPage() {
 
   const handleDeleteOrder = async (orderId: string) => {
     setDeletingId(orderId);
+    setActionFeedback(null);
     try {
       const res = await fetch(`/api/orders/${orderId}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setOrders((prev) => prev.filter((o) => o.orderId !== orderId));
         setConfirmDeleteId(null);
+        setActionFeedback({
+          type: "success",
+          message: `Order #${orderId} removed.`,
+        });
+      } else {
+        setActionFeedback({
+          type: "error",
+          message: data.error || `Failed to delete order #${orderId}.`,
+        });
       }
+    } catch {
+      setActionFeedback({
+        type: "error",
+        message: `Network error deleting order #${orderId}.`,
+      });
     } finally {
       setDeletingId(null);
     }
@@ -614,6 +669,33 @@ export default function AdminPanelPage() {
           </div>
         ) : (
           <>
+            {actionFeedback && (
+              <div
+                className={`rounded-2xl border px-4 py-3 text-xs font-semibold flex items-center justify-between gap-3 ${
+                  actionFeedback.type === "error"
+                    ? "border-rose-500/40 bg-rose-500/15 text-rose-200"
+                    : "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  {actionFeedback.type === "error" ? (
+                    <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                  )}
+                  {actionFeedback.message}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActionFeedback(null)}
+                  className="rounded-lg p-1 hover:bg-white/10 cursor-pointer"
+                  aria-label="Dismiss notification"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+
             {/* KPI Metrics Grid */}
             <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
               <div className="rounded-2xl border border-emerald-500/20 bg-[#081813] p-4 shadow-xl">
@@ -944,14 +1026,20 @@ export default function AdminPanelPage() {
                                               attachment: rx,
                                             })
                                           }
-                                          className="h-9 w-9 shrink-0 overflow-hidden rounded-md border border-emerald-500/30 bg-[#061510] cursor-pointer"
+                                          className="h-9 w-9 shrink-0 overflow-hidden rounded-md border border-emerald-500/30 bg-[#061510] cursor-pointer flex items-center justify-center"
                                         >
-                                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                                          <img
-                                            src={rx.dataUrl}
-                                            alt={rx.fileName}
-                                            className="h-full w-full object-cover"
-                                          />
+                                          {isPdfAttachment(rx) ? (
+                                            <FileText className="h-4 w-4 text-rose-300" />
+                                          ) : (
+                                            <>
+                                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                                              <img
+                                                src={rx.dataUrl}
+                                                alt={rx.fileName}
+                                                className="h-full w-full object-cover"
+                                              />
+                                            </>
+                                          )}
                                         </button>
                                         <div className="min-w-0">
                                           <p className="truncate text-[11px] font-bold text-white">
@@ -1233,12 +1321,22 @@ export default function AdminPanelPage() {
               </div>
             </div>
             <div className="max-h-[75vh] overflow-auto rounded-xl bg-[#061510] flex items-center justify-center p-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewRx.attachment.dataUrl}
-                alt={previewRx.attachment.fileName}
-                className="max-h-[72vh] w-auto object-contain rounded-lg"
-              />
+              {isPdfAttachment(previewRx.attachment) ? (
+                <iframe
+                  src={previewRx.attachment.dataUrl}
+                  title={previewRx.attachment.fileName}
+                  className="h-[72vh] w-full rounded-lg bg-white"
+                />
+              ) : (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={previewRx.attachment.dataUrl}
+                    alt={previewRx.attachment.fileName}
+                    className="max-h-[72vh] w-auto object-contain rounded-lg"
+                  />
+                </>
+              )}
             </div>
           </div>
         </div>

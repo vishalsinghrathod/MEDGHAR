@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from "@/lib/supabase";
 import { OrderRecord, OrderRequestPayload, PaymentMethod, PaymentStatus, PrescriptionAttachment } from "@/types/medicine";
 import { isServiceableSiliguri, calculateDeliveryFee } from "@/lib/delivery-config";
 import { getEffectiveNotificationConfig } from "@/lib/notification-config";
+import { listAllMedicines } from "@/lib/medicine-store";
 import { generateUpiQrDataUrl, DEFAULT_MERCHANT_UPI_ID, MERCHANT_NAME } from "@/lib/upi-qr";
 
 const ALLOWED_RX_DATA_URL_RE = /^data:(image\/(?:jpeg|jpg|png|webp|heic|heif)|application\/pdf);base64,([A-Za-z0-9+/=]+)$/i;
@@ -112,12 +113,48 @@ export async function POST(request: Request) {
       );
     }
 
+    // Server-side catalog price & quantity integrity check
+    const catalog = await listAllMedicines();
+    const catalogById = new Map(catalog.map((m) => [m.id, m]));
+    const catalogByName = new Map(catalog.map((m) => [m.name.trim().toLowerCase(), m]));
+
+    const normalizedItems = (Array.isArray(payload.items) ? payload.items : [])
+      .filter((item) => item && typeof item.name === "string" && item.name.trim().length > 0)
+      .map((item) => {
+        const matched =
+          (item.id ? catalogById.get(item.id) : undefined) ||
+          catalogByName.get(item.name.trim().toLowerCase());
+        const quantity = Math.max(1, Math.min(99, Math.floor(Number(item.quantity) || 1)));
+        const unitPrice = matched
+          ? matched.price
+          : Math.max(0, Math.round(Number(item.price) || 0));
+
+        return {
+          ...item,
+          id: matched?.id || item.id,
+          name: matched?.name || item.name.trim(),
+          brand: matched?.brand || item.brand,
+          packSize: matched?.packSize || item.packSize,
+          price: unitPrice,
+          quantity,
+          rxRequired: matched ? Boolean(matched.rxRequired) : Boolean(item.rxRequired),
+        };
+      });
+
+    const sanitizedCustomMedicines = (Array.isArray(payload.customMedicines) ? payload.customMedicines : [])
+      .filter((item) => item && typeof item.name === "string" && item.name.trim().length > 0)
+      .map((item) => ({
+        name: item.name.trim().slice(0, 140),
+        quantity: Math.max(1, Math.min(99, Math.floor(Number(item.quantity) || 1))),
+        ...(typeof item.note === "string" && item.note.trim() ? { note: item.note.trim().slice(0, 200) } : {}),
+      }));
+
     // Prescription validation: If any cart item requires Rx and no prescription is provided, flag it
-    const requiresRx = (payload.items || []).some((item) => item.rxRequired);
+    const requiresRx = normalizedItems.some((item) => item.rxRequired);
     const rxUploaded = sanitizedPrescriptions.length > 0;
 
-    const subtotal = (payload.items || []).reduce(
-      (sum, item) => sum + Number(item.price) * Number(item.quantity),
+    const subtotal = normalizedItems.reduce(
+      (sum, item) => sum + item.price * item.quantity,
       0
     );
     const deliveryFee = calculateDeliveryFee(subtotal, serviceability.zone);
@@ -179,8 +216,8 @@ export async function POST(request: Request) {
       ...payload,
       customerPhone: cleanPhone,
       location: sanitizedLocation,
-      items: payload.items || [],
-      customMedicines: payload.customMedicines || [],
+      items: normalizedItems,
+      customMedicines: sanitizedCustomMedicines,
       prescriptions: sanitizedPrescriptions,
       orderId,
       createdAt,

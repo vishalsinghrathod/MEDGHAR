@@ -1,11 +1,12 @@
 import { promises as fs } from "fs";
-import path from "path";
 import { getSupabaseAdminClient } from "@/lib/supabase";
+import { getWritableJsonStorePath } from "@/lib/local-store-file";
 import { OrderRecord, PaymentAuditLog, PaymentStatus, PrescriptionReviewStatus } from "@/types/medicine";
 import { computeOrderSla } from "@/lib/delivery-config";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
-const ORDERS_FILE = path.join(DATA_DIR, "orders.json");
+async function getOrdersFilePath(): Promise<string> {
+  return getWritableJsonStorePath("orders.json", "medghar-orders.json", "[]");
+}
 
 interface SupabaseOrderRow {
   order_id: string;
@@ -183,19 +184,10 @@ function mapRowToOrder(row: SupabaseOrderRow): OrderRecord {
   return baseOrder;
 }
 
-async function ensureStoreFile(): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  try {
-    await fs.access(ORDERS_FILE);
-  } catch {
-    await fs.writeFile(ORDERS_FILE, "[]", "utf-8");
-  }
-}
-
 async function listLocalOrders(): Promise<OrderRecord[]> {
   try {
-    await ensureStoreFile();
-    const raw = await fs.readFile(ORDERS_FILE, "utf-8");
+    const filePath = await getOrdersFilePath();
+    const raw = await fs.readFile(filePath, "utf-8");
     const parsed = JSON.parse(raw) as OrderRecord[];
     return Array.isArray(parsed) ? parsed.map((o) => mapRowToOrder(o as unknown as SupabaseOrderRow)) : [];
   } catch {
@@ -293,10 +285,10 @@ export async function saveOrder(order: OrderRecord): Promise<void> {
     }
   }
 
-  await ensureStoreFile();
+  const filePath = await getOrdersFilePath();
   const existing = await listLocalOrders();
   const updated = [order, ...existing.filter((o) => o.orderId !== order.orderId)].slice(0, 500);
-  await fs.writeFile(ORDERS_FILE, JSON.stringify(updated, null, 2), "utf-8");
+  await fs.writeFile(filePath, JSON.stringify(updated, null, 2), "utf-8");
 }
 
 export async function updateOrderFields(
@@ -340,10 +332,10 @@ export async function updateOrderFields(
     }
   }
 
-  await ensureStoreFile();
+  const filePath = await getOrdersFilePath();
   const localList = await listLocalOrders();
   const next = localList.map((o) => (o.orderId === orderId ? merged : o));
-  await fs.writeFile(ORDERS_FILE, JSON.stringify(next, null, 2), "utf-8");
+  await fs.writeFile(filePath, JSON.stringify(next, null, 2), "utf-8");
   return merged;
 }
 
@@ -382,12 +374,12 @@ export async function deleteOrder(orderId: string): Promise<boolean> {
     }
   }
 
-  await ensureStoreFile();
+  const filePath = await getOrdersFilePath();
   const existing = await listLocalOrders();
   const next = existing.filter((order) => order.orderId !== orderId);
   if (next.length === existing.length) {
     return false;
   }
-  await fs.writeFile(ORDERS_FILE, JSON.stringify(next, null, 2), "utf-8");
+  await fs.writeFile(filePath, JSON.stringify(next, null, 2), "utf-8");
   return true;
 }

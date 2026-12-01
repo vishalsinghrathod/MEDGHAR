@@ -57,6 +57,7 @@ export default function RiderClient() {
   const [activeTab, setActiveTab] = useState<"active" | "all" | "completed">("active");
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const prevOrdersCountRef = useRef(0);
 
@@ -92,7 +93,16 @@ export default function RiderClient() {
           setCurrentRider(data.rider);
           setOrders(Array.isArray(data.orders) ? data.orders : []);
           prevOrdersCountRef.current = (data.orders || []).length;
+          return;
         }
+      }
+      try {
+        const savedPhone = localStorage.getItem("medghar_rider_phone");
+        if (savedPhone) {
+          setPhoneInput(savedPhone);
+        }
+      } catch {
+        // ignore
       }
     } catch {
       // Ignore
@@ -102,15 +112,10 @@ export default function RiderClient() {
   }, []);
 
   useEffect(() => {
-    try {
-      const savedPhone = localStorage.getItem("medghar_rider_phone");
-      if (savedPhone) {
-        setPhoneInput(savedPhone);
-      }
-    } catch {
-      // ignore
-    }
-    verifySession();
+    const timer = setTimeout(() => {
+      void verifySession();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [verifySession]);
 
   // Periodic poll for orders (Live Dispatch Alerts)
@@ -189,7 +194,11 @@ export default function RiderClient() {
     setAuthLoading(true);
     setAuthError(null);
     try {
-      if (authMode === "otp" && !riderName) {
+      if (!otpInput.trim() || otpInput.trim().length < 4) {
+        setAuthError("Please enter the verification OTP sent to your number.");
+        return;
+      }
+      if (authMode === "otp") {
         // Go to registration details
         setAuthMode("register");
       }
@@ -318,18 +327,23 @@ export default function RiderClient() {
   // Status transitions: "Out for Delivery" or "Delivered"
   const handleUpdateStatus = async (orderId: string, nextStatus: OrderStatus, cashCollected = false) => {
     setUpdatingOrderId(orderId);
+    setActionError(null);
     try {
       const res = await fetch("/api/rider/status", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderId, status: nextStatus, cashCollected }),
       });
-      if (res.ok) {
-        const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.order) {
         setOrders((prev) =>
           prev.map((o) => (o.orderId === orderId ? (data.order as OrderRecord) : o))
         );
+      } else {
+        setActionError(data.error || `Failed to update order #${orderId}`);
       }
+    } catch {
+      setActionError(`Network error while updating order #${orderId}. Please try again.`);
     } finally {
       setUpdatingOrderId(null);
     }
@@ -748,7 +762,13 @@ export default function RiderClient() {
             <p className="mt-1 text-2xl font-black text-amber-100 tabular-nums">
               ₹
               {orders
-                .filter((o) => o.paymentMethod === "Cash on Delivery" && o.paymentStatus !== "Verified / Paid")
+                .filter(
+                  (o) =>
+                    o.paymentMethod === "Cash on Delivery" &&
+                    o.paymentStatus !== "Verified / Paid" &&
+                    o.status !== "Cancelled" &&
+                    o.status !== "Rejected"
+                )
                 .reduce((sum, o) => sum + o.totalAmount, 0)}
             </p>
             <span className="text-[11px] text-amber-300 font-medium">Cash to collect at door</span>
@@ -762,6 +782,23 @@ export default function RiderClient() {
             <span className="text-[11px] text-emerald-300 font-medium">Successful drops</span>
           </div>
         </section>
+
+        {actionError && (
+          <div className="rounded-2xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs font-semibold text-rose-200 flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0" />
+              {actionError}
+            </span>
+            <button
+              type="button"
+              onClick={() => setActionError(null)}
+              className="rounded-lg p-1 text-rose-300 hover:bg-rose-500/20 cursor-pointer"
+              aria-label="Dismiss error"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
 
         {/* Tab Filter & Search */}
         <section className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -985,7 +1022,13 @@ export default function RiderClient() {
 
                   {/* Rider Status Action Buttons */}
                   <div className="pt-1 flex flex-wrap items-center gap-2">
-                    {order.status !== "Out for Delivery" && order.status !== "Delivered" && (
+                    {[
+                      "Order Placed",
+                      "Order Confirmed",
+                      "Preparing Order",
+                      "Packed",
+                      "Confirmed — Preparing 1-Day Dispatch",
+                    ].includes(order.status) && (
                       <button
                         type="button"
                         disabled={updatingOrderId === order.orderId}
@@ -994,6 +1037,19 @@ export default function RiderClient() {
                       >
                         <Bike className="h-4 w-4" /> Start Delivery (Out for Delivery)
                       </button>
+                    )}
+
+                    {(order.status === "Prescription Pending" ||
+                      order.status === "Prescription Under Review") && (
+                      <div className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 py-2 text-xs font-bold text-amber-200">
+                        <Clock className="h-4 w-4 text-amber-400" /> Awaiting Pharmacist Rx Approval
+                      </div>
+                    )}
+
+                    {(order.status === "Cancelled" || order.status === "Rejected") && (
+                      <div className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 py-2 text-xs font-bold text-rose-300">
+                        <AlertTriangle className="h-4 w-4 text-rose-400" /> Order {order.status} (Do Not Dispatch)
+                      </div>
                     )}
 
                     {order.status === "Out for Delivery" && (

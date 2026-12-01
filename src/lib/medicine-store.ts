@@ -1,11 +1,12 @@
 import { promises as fs } from "fs";
-import path from "path";
 import { MEDICINES_CATALOG, MEDICINE_CATEGORIES } from "@/data/medicines";
 import { getSupabaseAdminClient } from "@/lib/supabase";
+import { getWritableJsonStorePath } from "@/lib/local-store-file";
 import { Medicine } from "@/types/medicine";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
-const CATALOG_FILE = path.join(DATA_DIR, "custom-catalog.json");
+async function getCatalogFilePath(): Promise<string> {
+  return getWritableJsonStorePath("custom-catalog.json", "medghar-custom-catalog.json", "[]");
+}
 
 const VALID_CATEGORIES = new Set(
   MEDICINE_CATEGORIES.filter((c) => c !== "All")
@@ -85,15 +86,6 @@ function mapRowToMedicine(row: SupabaseMedicineRow): Medicine {
   };
 }
 
-async function ensureCatalogFile(): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  try {
-    await fs.access(CATALOG_FILE);
-  } catch {
-    await fs.writeFile(CATALOG_FILE, "[]", "utf-8");
-  }
-}
-
 export async function listCustomCatalogMedicines(): Promise<Medicine[]> {
   const supabase = getSupabaseAdminClient();
   if (supabase) {
@@ -114,8 +106,8 @@ export async function listCustomCatalogMedicines(): Promise<Medicine[]> {
   }
 
   try {
-    await ensureCatalogFile();
-    const raw = await fs.readFile(CATALOG_FILE, "utf-8");
+    const filePath = await getCatalogFilePath();
+    const raw = await fs.readFile(filePath, "utf-8");
     const parsed = JSON.parse(raw) as Medicine[];
     return Array.isArray(parsed)
       ? parsed.map((m) => ({ ...m, isCustomAdded: true }))
@@ -234,9 +226,9 @@ export async function bulkAddMedicines(inputs: BulkMedicineInput[]): Promise<{
         throw new Error(`Supabase bulkAddMedicines failed: ${error.message}`);
       }
     } else {
-      await ensureCatalogFile();
+      const filePath = await getCatalogFilePath();
       const next = [...added.reverse(), ...existing];
-      await fs.writeFile(CATALOG_FILE, JSON.stringify(next, null, 2), "utf-8");
+      await fs.writeFile(filePath, JSON.stringify(next, null, 2), "utf-8");
     }
   }
 
@@ -258,10 +250,10 @@ export async function deleteCustomCatalogMedicine(id: string): Promise<boolean> 
     return Array.isArray(data) && data.length > 0;
   }
 
-  await ensureCatalogFile();
+  const filePath = await getCatalogFilePath();
   const existing = await listCustomCatalogMedicines();
   const next = existing.filter((m) => m.id !== id);
   if (next.length === existing.length) return false;
-  await fs.writeFile(CATALOG_FILE, JSON.stringify(next, null, 2), "utf-8");
+  await fs.writeFile(filePath, JSON.stringify(next, null, 2), "utf-8");
   return true;
 }
