@@ -546,7 +546,7 @@ export default function AdminPanelPage() {
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#060D0B] text-sm font-semibold text-slate-400">
+      <div className="min-h-screen flex items-center justify-center bg-[#F6FAF9] text-sm font-semibold text-slate-500">
         Loading MEDGHAR Admin Panel...
       </div>
     );
@@ -554,22 +554,22 @@ export default function AdminPanelPage() {
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#060D0B] px-4">
-        <div className="w-full max-w-sm rounded-3xl border border-emerald-500/25 bg-[#091B16] p-7 shadow-2xl space-y-5">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-[#DFF4F0] via-[#ECF9F6] to-[#F6FAF9] px-4">
+        <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-7 shadow-xl space-y-5">
           <div className="flex flex-col items-center text-center space-y-2">
-            <MedgharLogo size="md" theme="dark" />
-            <div className="mt-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+            <MedgharLogo size="md" theme="light" />
+            <div className="mt-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600">
               <Lock className="h-5 w-5" />
             </div>
-            <h1 className="text-lg font-extrabold text-white">MEDGHAR Admin Access</h1>
-            <p className="text-xs text-slate-400">
+            <h1 className="text-lg font-extrabold text-slate-900">MEDGHAR Admin Access</h1>
+            <p className="text-xs text-slate-500">
               Enter your owner passcode to manage Siliguri orders, prescriptions &amp; payments.
             </p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-3.5">
             {authError && (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-2 text-xs text-rose-300">
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
                 {authError}
               </div>
             )}
@@ -581,12 +581,12 @@ export default function AdminPanelPage() {
               value={passcodeInput}
               onChange={(e) => setPasscodeInput(e.target.value)}
               placeholder="Enter admin passcode"
-              className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
               disabled={signingIn}
-              className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-2.5 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-60 cursor-pointer shadow-lg shadow-emerald-500/20"
+              className="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer shadow-sm"
             >
               {signingIn ? "Verifying..." : "Unlock Admin Dashboard"}
             </button>
@@ -594,7 +594,7 @@ export default function AdminPanelPage() {
 
           <Link
             href="/"
-            className="block text-center text-xs font-semibold text-emerald-400 hover:underline"
+            className="block text-center text-xs font-semibold text-emerald-700 hover:underline"
           >
             ← Back to MEDGHAR Storefront
           </Link>
@@ -604,34 +604,34 @@ export default function AdminPanelPage() {
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip bg-[#060D0B] text-slate-100">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#F6FAF9] text-slate-900">
       {/* Admin Header */}
-      <header className="sticky top-0 z-30 border-b border-emerald-500/20 bg-[#081512] shadow-xl">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-2xs">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-3.5 sm:px-6 py-3 min-w-0">
           <div className="flex items-center gap-3 min-w-0">
             <Link href="/" className="shrink-0">
-              <MedgharLogo size="sm" showTagline={false} theme="dark" />
+              <MedgharLogo size="sm" showTagline={false} theme="light" />
             </Link>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
+                <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 truncate">
                   Admin Control Panel
                 </h1>
-                <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                   Siliguri 12-Hour SLA
                 </span>
                 <span
                   className={`hidden md:inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                     storageBackend === "supabase"
-                      ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
-                      : "bg-amber-400/15 border-amber-400/30 text-amber-300"
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                      : "bg-amber-50 border-amber-200 text-amber-700"
                   }`}
                 >
                   <Database className="h-3 w-3" />
                   {storageBackend === "supabase" ? "Supabase Connected" : "Local JSON Fallback"}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 truncate">
+              <p className="text-[11px] text-slate-500 truncate">
                 Manage 12-Hour SLA, Prescriptions, COD Collection &amp; Dynamic UPI Verification
               </p>
             </div>
@@ -643,13 +643,13 @@ export default function AdminPanelPage() {
               onClick={() => setLiveSync((v) => !v)}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 liveSync
-                  ? "border-emerald-400/40 bg-emerald-500/20 text-emerald-300"
-                  : "border-white/10 bg-white/5 text-slate-400"
+                  ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                  : "border-slate-200 bg-slate-50 text-slate-500"
               }`}
             >
               <span
                 className={`h-2 w-2 rounded-full ${
-                  liveSync ? "bg-emerald-400 animate-pulse" : "bg-slate-500"
+                  liveSync ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
                 }`}
               />
               <span>Live Sync {liveSync ? "ON" : "OFF"}</span>
@@ -658,7 +658,7 @@ export default function AdminPanelPage() {
             <button
               type="button"
               onClick={() => fetchOrders(false)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
               <span className="hidden sm:inline">Refresh</span>
@@ -667,7 +667,7 @@ export default function AdminPanelPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Lock</span>
@@ -675,7 +675,7 @@ export default function AdminPanelPage() {
 
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 shadow-xs"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Storefront
             </Link>
@@ -686,14 +686,14 @@ export default function AdminPanelPage() {
       <main className="mx-auto max-w-7xl px-3.5 sm:px-6 py-6 sm:py-8 space-y-6 min-w-0">
         {/* Top Tab Switcher + Export */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-2xl border border-emerald-500/20 bg-[#081813] p-1 self-start shadow-xl">
+          <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1 self-start shadow-xs">
             <button
               type="button"
               onClick={() => setActiveTab("tracker")}
               className={`shrink-0 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                 activeTab === "tracker"
-                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md shadow-emerald-500/20"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               <Package className="h-3.5 w-3.5" />
@@ -701,8 +701,8 @@ export default function AdminPanelPage() {
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] tabular-nums font-bold ${
                   activeTab === "tracker"
-                    ? "bg-slate-950/40 text-slate-900"
-                    : "bg-white/10 text-slate-300"
+                    ? "bg-white/25 text-white"
+                    : "bg-slate-100 text-slate-700"
                 }`}
               >
                 {totalAllTimeOrders || orders.length}
@@ -713,8 +713,8 @@ export default function AdminPanelPage() {
               onClick={() => setActiveTab("bulk")}
               className={`shrink-0 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                 activeTab === "bulk"
-                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md shadow-emerald-500/20"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               <Upload className="h-3.5 w-3.5" />
@@ -725,8 +725,8 @@ export default function AdminPanelPage() {
               onClick={() => setActiveTab("settings")}
               className={`shrink-0 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                 activeTab === "settings"
-                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md shadow-emerald-500/20"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               <Settings2 className="h-3.5 w-3.5" />
@@ -736,7 +736,7 @@ export default function AdminPanelPage() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             {lastSyncedAt && (
-              <span className="text-[11px] font-medium text-slate-400">
+              <span className="text-[11px] font-medium text-slate-500">
                 Last synced: {lastSyncedAt}
               </span>
             )}
@@ -745,7 +745,7 @@ export default function AdminPanelPage() {
                 type="button"
                 onClick={handleExportCsv}
                 disabled={filteredOrders.length === 0}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-[#09221B] px-3.5 py-2 text-xs font-bold text-emerald-300 hover:bg-[#0B2C22] disabled:opacity-50 transition cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3.5 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50 transition cursor-pointer shadow-2xs"
               >
                 <Download className="h-3.5 w-3.5" />
                 Export CSV ({filteredOrders.length})
@@ -759,11 +759,11 @@ export default function AdminPanelPage() {
         ) : activeTab === "settings" ? (
           <div className="space-y-4">
             <NotificationSettingsPanel defaultOpen />
-            <div className="rounded-2xl border border-emerald-500/20 bg-[#091B16] p-4 flex items-start gap-3 text-xs text-slate-300 shadow-xl">
-              <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-emerald-400" />
+            <div className="rounded-2xl border border-emerald-200 bg-white p-4 flex items-start gap-3 text-xs text-slate-600 shadow-xs">
+              <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
               <div>
-                <strong className="text-white">Owner Access Protected:</strong> This dashboard is protected by your secret owner passcode on{" "}
-                <code className="rounded bg-black/40 border border-emerald-500/30 px-1.5 py-0.5 text-emerald-300">/admin</code>.
+                <strong className="text-slate-900">Owner Access Protected:</strong> This dashboard is protected by your secret owner passcode on{" "}
+                <code className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-emerald-700">/admin</code>.
               </div>
             </div>
           </div>
@@ -773,22 +773,22 @@ export default function AdminPanelPage() {
               <div
                 className={`rounded-2xl border px-4 py-3 text-xs font-semibold flex items-center justify-between gap-3 ${
                   actionFeedback.type === "error"
-                    ? "border-rose-500/40 bg-rose-500/15 text-rose-200"
-                    : "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                    ? "border-rose-200 bg-rose-50 text-rose-700"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-800"
                 }`}
               >
                 <span className="flex items-center gap-2">
                   {actionFeedback.type === "error" ? (
-                    <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0" />
+                    <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
                   ) : (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                   )}
                   {actionFeedback.message}
                 </span>
                 <button
                   type="button"
                   onClick={() => setActionFeedback(null)}
-                  className="rounded-lg p-1 hover:bg-white/10 cursor-pointer"
+                  className="rounded-lg p-1 hover:bg-black/5 cursor-pointer"
                   aria-label="Dismiss notification"
                 >
                   <X className="h-4 w-4" />
@@ -798,94 +798,94 @@ export default function AdminPanelPage() {
 
             {/* KPI Metrics Grid */}
             <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-              <div className="rounded-2xl border border-emerald-500/20 bg-[#081813] p-4 shadow-xl">
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-400">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                   <span>All-Time Total Orders</span>
-                  <Package className="h-4 w-4 text-emerald-400" />
+                  <Package className="h-4 w-4 text-emerald-600" />
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-white tabular-nums">
+                <p className="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">
                   {totalAllTimeOrders}
                 </p>
-                <p className="mt-0.5 text-[11px] font-semibold text-emerald-400">
+                <p className="mt-0.5 text-[11px] font-semibold text-emerald-700">
                   {metrics.todayCount} today • Aaj tak total
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-amber-500/30 bg-[#161308] p-4 shadow-xl">
-                <div className="flex items-center justify-between text-xs font-semibold text-amber-300">
+              <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-2xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-amber-800">
                   <span>Rx Review</span>
-                  <FileImage className="h-4 w-4 text-amber-400" />
+                  <FileImage className="h-4 w-4 text-amber-600" />
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-amber-100 tabular-nums">
+                <p className="mt-2 text-2xl font-extrabold text-amber-950 tabular-nums">
                   {metrics.pendingRxCount}
                 </p>
-                <p className="mt-0.5 text-[11px] text-amber-300/80">Awaiting approval</p>
+                <p className="mt-0.5 text-[11px] text-amber-700">Awaiting approval</p>
               </div>
 
-              <div className="rounded-2xl border border-sky-500/30 bg-[#081318] p-4 shadow-xl">
-                <div className="flex items-center justify-between text-xs font-semibold text-sky-300">
+              <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-4 shadow-2xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-sky-800">
                   <span>Active 12h SLA</span>
-                  <Clock className="h-4 w-4 text-sky-400" />
+                  <Clock className="h-4 w-4 text-sky-600" />
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-sky-100 tabular-nums">
+                <p className="mt-2 text-2xl font-extrabold text-sky-950 tabular-nums">
                   {metrics.confirmedCount + metrics.deliveringCount}
                 </p>
-                <p className="mt-0.5 text-[11px] text-sky-300/80">
+                <p className="mt-0.5 text-[11px] text-sky-700">
                   {metrics.delayedCount > 0 ? `${metrics.delayedCount} Delayed!` : "On schedule"}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-emerald-500/30 bg-[#081C15] p-4 shadow-xl">
-                <div className="flex items-center justify-between text-xs font-semibold text-emerald-300">
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-2xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-emerald-800">
                   <span>Delivered</span>
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-emerald-100 tabular-nums">
+                <p className="mt-2 text-2xl font-extrabold text-emerald-950 tabular-nums">
                   {metrics.deliveredCount}
                 </p>
-                <p className="mt-0.5 text-[11px] text-emerald-300/80">Completed drops</p>
+                <p className="mt-0.5 text-[11px] text-emerald-700">Completed drops</p>
               </div>
 
-              <div className="rounded-2xl border border-emerald-500/20 bg-[#081813] p-4 shadow-xl">
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-400">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
                   <span>Verified Revenue</span>
-                  <IndianRupee className="h-4 w-4 text-emerald-400" />
+                  <IndianRupee className="h-4 w-4 text-emerald-600" />
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-white tabular-nums">
+                <p className="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">
                   ₹{metrics.verifiedRevenue}
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-400">Paid &amp; verified</p>
+                <p className="mt-0.5 text-[11px] text-slate-500">Paid &amp; verified</p>
               </div>
 
-              <div className="rounded-2xl border border-purple-500/30 bg-[#140B1A] p-4 shadow-xl">
-                <div className="flex items-center justify-between text-xs font-semibold text-purple-300">
+              <div className="rounded-2xl border border-purple-200 bg-purple-50/70 p-4 shadow-2xs">
+                <div className="flex items-center justify-between text-xs font-semibold text-purple-800">
                   <span>Pending UPI UTR</span>
-                  <QrCode className="h-4 w-4 text-purple-400" />
+                  <QrCode className="h-4 w-4 text-purple-600" />
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-purple-100 tabular-nums">
+                <p className="mt-2 text-2xl font-extrabold text-purple-950 tabular-nums">
                   {metrics.pendingUpiCount}
                 </p>
-                <p className="mt-0.5 text-[11px] text-purple-300/80">Needs bank check</p>
+                <p className="mt-0.5 text-[11px] text-purple-700">Needs bank check</p>
               </div>
             </section>
 
             {/* Search & Filters */}
-            <section className="rounded-2xl border border-emerald-500/20 bg-[#091B16] p-4 space-y-3.5 shadow-xl">
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3.5 shadow-2xs">
               <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search Order ID, customer name, phone, UTR reference, Siliguri address, or medicine..."
-                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] pl-10 pr-9 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-9 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-white/10 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -893,10 +893,10 @@ export default function AdminPanelPage() {
               </div>
 
               {/* Date Filter Controls + Summary */}
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-emerald-500/15 pb-3">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
                 <div className="no-scrollbar flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 mr-1">
-                    <Calendar className="h-3.5 w-3.5 text-emerald-400" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 mr-1">
+                    <Calendar className="h-3.5 w-3.5 text-emerald-600" />
                     Date:
                   </span>
                   {(
@@ -916,8 +916,8 @@ export default function AdminPanelPage() {
                         onClick={() => setDatePreset(preset.id)}
                         className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer ${
                           active
-                            ? "bg-emerald-500 text-slate-950 font-bold shadow-md shadow-emerald-500/20"
-                            : "border border-white/10 bg-[#061510] text-slate-300 hover:border-emerald-500/30 hover:text-emerald-300"
+                            ? "bg-emerald-600 text-white font-bold shadow-xs"
+                            : "border border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 hover:text-emerald-700"
                         }`}
                       >
                         {preset.label}
@@ -925,8 +925,8 @@ export default function AdminPanelPage() {
                     );
                   })}
 
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-[#061510] px-2.5 py-1">
-                    <span className="text-[11px] font-semibold text-slate-400">Pick Date:</span>
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-1">
+                    <span className="text-[11px] font-semibold text-slate-600">Pick Date:</span>
                     <input
                       type="date"
                       value={customDate}
@@ -939,18 +939,18 @@ export default function AdminPanelPage() {
                         }
                       }}
                       aria-label="Filter orders by exact date"
-                      className={`bg-transparent text-xs font-bold focus:outline-none cursor-pointer [color-scheme:dark] ${
-                        datePreset === "custom" ? "text-emerald-300" : "text-slate-300"
+                      className={`bg-transparent text-xs font-bold focus:outline-none cursor-pointer [color-scheme:light] ${
+                        datePreset === "custom" ? "text-emerald-700" : "text-slate-700"
                       }`}
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-slate-300 shrink-0">
-                  <span className="rounded-lg border border-emerald-500/20 bg-[#061510] px-2.5 py-1 font-semibold tabular-nums">
-                    Showing <strong className="text-white">{filteredSummary.count}</strong>{" "}
+                <div className="flex items-center gap-2 text-xs text-slate-600 shrink-0">
+                  <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold tabular-nums">
+                    Showing <strong className="text-slate-900">{filteredSummary.count}</strong>{" "}
                     {filteredSummary.count === 1 ? "order" : "orders"} •{" "}
-                    <strong className="text-emerald-400">₹{filteredSummary.totalValue}</strong>
+                    <strong className="text-emerald-700">₹{filteredSummary.totalValue}</strong>
                   </span>
                 </div>
               </div>
@@ -966,8 +966,8 @@ export default function AdminPanelPage() {
                         onClick={() => setStatusFilter(tab)}
                         className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                           active
-                            ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-bold shadow-md shadow-emerald-500/20"
-                            : "border border-white/10 bg-[#061510] text-slate-300 hover:border-emerald-500/30 hover:text-emerald-300"
+                            ? "bg-emerald-600 text-white font-bold shadow-xs"
+                            : "border border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 hover:text-emerald-700"
                         }`}
                       >
                         {tab === "All" ? "All Statuses" : tab}
@@ -980,18 +980,18 @@ export default function AdminPanelPage() {
 
             {/* Orders List */}
             {loading ? (
-              <div className="rounded-2xl border border-emerald-500/20 bg-[#091B16] p-12 text-center text-sm font-semibold text-slate-400 shadow-xl">
+              <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm font-semibold text-slate-500 shadow-2xs">
                 Loading incoming Siliguri orders...
               </div>
             ) : filteredOrders.length === 0 ? (
-              <div className="rounded-2xl border border-emerald-500/20 bg-[#091B16] p-10 sm:p-12 text-center space-y-3 shadow-xl">
-                <BellRing className="mx-auto h-10 w-10 text-slate-600" />
-                <h2 className="text-base font-bold text-white">
+              <div className="rounded-2xl border border-slate-200 bg-white p-10 sm:p-12 text-center space-y-3 shadow-2xs">
+                <BellRing className="mx-auto h-10 w-10 text-slate-300" />
+                <h2 className="text-base font-bold text-slate-900">
                   {orders.length === 0
                     ? "No incoming orders yet"
                     : "No orders match your current search or filter"}
                 </h2>
-                <p className="text-sm text-slate-400 max-w-md mx-auto">
+                <p className="text-sm text-slate-500 max-w-md mx-auto">
                   Every medicine order placed on MED GHAR will appear here with complete 12-hour SLA tracking, prescription review, and COD/UPI verification tools.
                 </p>
                 {orders.length > 0 && (
@@ -1002,7 +1002,7 @@ export default function AdminPanelPage() {
                       setStatusFilter("All");
                       setDatePreset("all");
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-bold text-slate-950 cursor-pointer shadow-md shadow-emerald-500/20"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white cursor-pointer shadow-xs hover:bg-emerald-700"
                   >
                     Reset Filters
                   </button>
@@ -1012,17 +1012,17 @@ export default function AdminPanelPage() {
               <div className="space-y-6">
                 {ordersByDate.map((dateGroup) => (
                   <div key={dateGroup.dateYmd} className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/20 bg-[#081813]/90 px-4 py-2.5">
-                      <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
-                        <Calendar className="h-4 w-4 text-emerald-400 shrink-0" />
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-[#ECF9F5] px-4 py-2.5">
+                      <div className="flex items-center gap-2 text-xs font-bold text-emerald-800">
+                        <Calendar className="h-4 w-4 text-emerald-600 shrink-0" />
                         <span>{dateGroup.label}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-xs font-bold text-slate-300 tabular-nums">
-                        <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-white">
+                      <div className="flex items-center gap-2 text-xs font-bold text-slate-700 tabular-nums">
+                        <span className="rounded-full bg-white border border-slate-200 px-2.5 py-0.5 text-[11px] text-slate-900">
                           {dateGroup.orders.length}{" "}
                           {dateGroup.orders.length === 1 ? "Order" : "Orders"}
                         </span>
-                        <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] text-emerald-300">
+                        <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] text-white">
                           ₹{dateGroup.totalValue}
                         </span>
                       </div>
@@ -1040,39 +1040,39 @@ export default function AdminPanelPage() {
                     <article
                       key={order.orderId}
                       style={{ animationDelay: `${Math.min(idx * 40, 200)}ms` }}
-                      className="rounded-2xl border border-emerald-500/20 bg-[#091B16] p-4 sm:p-5 space-y-4 shadow-xl transition hover:border-emerald-500/40"
+                      className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4 shadow-xs transition hover:border-emerald-300"
                     >
                       {/* Order Card Top Bar */}
-                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-emerald-500/20 pb-4">
+                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-base font-extrabold text-white">
+                            <span className="text-base font-extrabold text-slate-900">
                               Order #{order.orderId}
                             </span>
-                            <span className="rounded-full bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 uppercase">
+                            <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 uppercase">
                               {order.status}
                             </span>
                             <span
                               className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
                                 order.paymentMethod === "Cash on Delivery"
-                                  ? "bg-amber-400/15 border border-amber-400/30 text-amber-300"
-                                  : "bg-purple-500/15 border border-purple-500/30 text-purple-300"
+                                  ? "bg-amber-50 border border-amber-200 text-amber-800"
+                                  : "bg-purple-50 border border-purple-200 text-purple-800"
                               }`}
                             >
                               {order.paymentMethod === "Cash on Delivery" ? "COD" : "UPI QR"} •{" "}
                               {order.paymentStatus}
                             </span>
-                            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-extrabold text-white tabular-nums">
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-extrabold text-slate-900 tabular-nums">
                               ₹{order.totalAmount}
                             </span>
                             {order.prescriptions && order.prescriptions.length > 0 && (
                               <span
                                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                                   order.prescriptionStatus === "Approved"
-                                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                     : order.prescriptionStatus === "Rejected"
-                                    ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
-                                    : "bg-amber-400/20 text-amber-300 border border-amber-400/30"
+                                    ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                    : "bg-amber-50 text-amber-800 border border-amber-200"
                                 }`}
                               >
                                 <FileImage className="h-3 w-3" />
@@ -1080,10 +1080,10 @@ export default function AdminPanelPage() {
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-400 mt-1 flex items-center gap-2">
+                          <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
                             <span>Placed: {new Date(order.createdAt).toLocaleString("en-IN")}</span>
                             {order.slaDeadline && (
-                              <span className="font-semibold text-emerald-300">
+                              <span className="font-semibold text-emerald-700">
                                 • 12h SLA Deadline: {new Date(order.slaDeadline).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
                               </span>
                             )}
@@ -1093,7 +1093,7 @@ export default function AdminPanelPage() {
                         {/* Status Change & Delete Actions */}
                         <div className="flex flex-wrap items-center gap-2">
                           <div className="flex items-center gap-1.5">
-                            <Truck className="h-4 w-4 shrink-0 text-emerald-400" />
+                            <Truck className="h-4 w-4 shrink-0 text-emerald-600" />
                             <select
                               value={order.status}
                               disabled={updatingId === order.orderId}
@@ -1101,10 +1101,10 @@ export default function AdminPanelPage() {
                                 handleStatusChange(order.orderId, e.target.value as OrderStatus)
                               }
                               aria-label={`Order status for ${order.orderId}`}
-                              className="rounded-xl border border-emerald-500/25 bg-[#061510] px-3 py-1.5 text-xs font-bold text-white focus:border-emerald-400 focus:outline-none cursor-pointer"
+                              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none cursor-pointer"
                             >
                               {STATUS_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value} className="bg-[#091A14]">
+                                <option key={opt.value} value={opt.value}>
                                   {opt.label}
                                 </option>
                               ))}
@@ -1117,14 +1117,14 @@ export default function AdminPanelPage() {
                                 type="button"
                                 disabled={deletingId === order.orderId}
                                 onClick={() => handleDeleteOrder(order.orderId)}
-                                className="rounded-xl bg-rose-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-rose-500 cursor-pointer"
+                                className="rounded-xl bg-rose-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer"
                               >
                                 {deletingId === order.orderId ? "Deleting..." : "Confirm Delete"}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="rounded-xl border border-white/20 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 cursor-pointer"
+                                className="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
                               >
                                 Cancel
                               </button>
@@ -1134,7 +1134,7 @@ export default function AdminPanelPage() {
                               type="button"
                               onClick={() => setConfirmDeleteId(order.orderId)}
                               title="Delete order record"
-                              className="rounded-xl border border-white/10 p-2 text-slate-400 hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-400 transition cursor-pointer"
+                              className="rounded-xl border border-slate-200 p-2 text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -1146,36 +1146,36 @@ export default function AdminPanelPage() {
                       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
                         {/* Col 1: Medicine List & Prescription Actions */}
                         <div className="lg:col-span-5 min-w-0 space-y-2">
-                          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                             Ordered Medicines ({order.items.length + (order.customMedicines?.length || 0)})
                           </p>
-                          <div className="rounded-xl border border-emerald-500/20 bg-[#061510] p-3.5 space-y-2">
+                          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
                             {order.items.map((item) => (
                               <div key={item.id} className="flex justify-between gap-2 text-xs">
-                                <span className="text-slate-300">
-                                  <strong className="text-white">{item.name}</strong>{" "}
-                                  <span className="text-slate-400">({item.packSize})</span> ×{" "}
-                                  <strong className="text-white">{item.quantity}</strong>
+                                <span className="text-slate-600">
+                                  <strong className="text-slate-900">{item.name}</strong>{" "}
+                                  <span className="text-slate-500">({item.packSize})</span> ×{" "}
+                                  <strong className="text-slate-900">{item.quantity}</strong>
                                   {item.rxRequired && (
-                                    <span className="ml-1.5 rounded bg-rose-500/20 border border-rose-500/30 px-1.5 py-0.5 text-[10px] font-bold text-rose-300">
+                                    <span className="ml-1.5 rounded bg-rose-50 border border-rose-200 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
                                       Rx
                                     </span>
                                   )}
                                 </span>
-                                <span className="font-bold text-white tabular-nums shrink-0">
+                                <span className="font-bold text-slate-900 tabular-nums shrink-0">
                                   ₹{item.price * item.quantity}
                                 </span>
                               </div>
                             ))}
 
                             {order.customMedicines && order.customMedicines.length > 0 && (
-                              <div className="border-t border-emerald-500/20 pt-2 space-y-1">
-                                <p className="text-[11px] font-bold text-emerald-400">
+                              <div className="border-t border-slate-200 pt-2 space-y-1">
+                                <p className="text-[11px] font-bold text-emerald-700">
                                   Requested Custom Medicines:
                                 </p>
                                 {order.customMedicines.map((c, cIdx) => (
-                                  <div key={cIdx} className="text-xs text-slate-300">
-                                    • <strong className="text-white">{c.name}</strong> × {c.quantity}
+                                  <div key={cIdx} className="text-xs text-slate-600">
+                                    • <strong className="text-slate-900">{c.name}</strong> × {c.quantity}
                                     {c.note ? ` (${c.note})` : ""}
                                   </div>
                                 ))}
@@ -1184,12 +1184,12 @@ export default function AdminPanelPage() {
 
                             {/* Prescription Viewer & Verification Block */}
                             {order.prescriptions && order.prescriptions.length > 0 && (
-                              <div className="border-t border-emerald-500/20 pt-2 space-y-2">
+                              <div className="border-t border-slate-200 pt-2 space-y-2">
                                 <div className="flex items-center justify-between">
-                                  <p className="text-[11px] font-bold text-sky-300">
+                                  <p className="text-[11px] font-bold text-sky-700">
                                     Prescription Verification:
                                   </p>
-                                  <span className="text-[10px] font-bold uppercase text-slate-400">
+                                  <span className="text-[10px] font-bold uppercase text-slate-500">
                                     Status: {order.prescriptionStatus || "Pending Review"}
                                   </span>
                                 </div>
@@ -1198,7 +1198,7 @@ export default function AdminPanelPage() {
                                   {order.prescriptions.map((rx) => (
                                     <div
                                       key={rx.id}
-                                      className="flex items-center justify-between gap-2 rounded-lg border border-emerald-500/25 bg-[#091E18] p-2"
+                                      className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2"
                                     >
                                       <div className="flex items-center gap-2 min-w-0">
                                         <button
@@ -1209,10 +1209,10 @@ export default function AdminPanelPage() {
                                               attachment: rx,
                                             })
                                           }
-                                          className="h-9 w-9 shrink-0 overflow-hidden rounded-md border border-emerald-500/30 bg-[#061510] cursor-pointer flex items-center justify-center"
+                                          className="h-9 w-9 shrink-0 overflow-hidden rounded-md border border-slate-200 bg-slate-50 cursor-pointer flex items-center justify-center"
                                         >
                                           {isPdfAttachment(rx) ? (
-                                            <FileText className="h-4 w-4 text-rose-300" />
+                                            <FileText className="h-4 w-4 text-rose-600" />
                                           ) : (
                                             <>
                                               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1225,10 +1225,10 @@ export default function AdminPanelPage() {
                                           )}
                                         </button>
                                         <div className="min-w-0">
-                                          <p className="truncate text-[11px] font-bold text-white">
+                                          <p className="truncate text-[11px] font-bold text-slate-900">
                                             {rx.fileName}
                                           </p>
-                                          <p className="text-[10px] text-slate-400">
+                                          <p className="text-[10px] text-slate-500">
                                             {Math.max(1, Math.round(rx.sizeBytes / 1024))} KB
                                           </p>
                                         </div>
@@ -1243,14 +1243,14 @@ export default function AdminPanelPage() {
                                               attachment: rx,
                                             })
                                           }
-                                          className="inline-flex items-center gap-1 rounded-md border border-white/20 bg-white/5 px-2 py-1 text-[10px] font-bold text-slate-300 hover:bg-white/10 cursor-pointer"
+                                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
                                         >
                                           <Eye className="h-3 w-3" /> View
                                         </button>
                                         <a
                                           href={rx.dataUrl}
                                           download={rx.fileName}
-                                          className="inline-flex items-center gap-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-1 text-[10px] font-bold hover:bg-emerald-500/30"
+                                          className="inline-flex items-center gap-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-1 text-[10px] font-bold hover:bg-emerald-100"
                                         >
                                           <Download className="h-3 w-3" /> Save
                                         </a>
@@ -1265,7 +1265,7 @@ export default function AdminPanelPage() {
                                       type="button"
                                       disabled={updatingId === order.orderId}
                                       onClick={() => handlePrescriptionReview(order.orderId, "Approved")}
-                                      className="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 py-1.5 text-xs font-bold text-white cursor-pointer shadow-sm"
+                                      className="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 py-1.5 text-xs font-bold text-white cursor-pointer shadow-xs"
                                     >
                                       ✓ Approve Rx &amp; Confirm (Start 12h SLA)
                                     </button>
@@ -1273,7 +1273,7 @@ export default function AdminPanelPage() {
                                       type="button"
                                       disabled={updatingId === order.orderId}
                                       onClick={() => setRejectingOrder(order)}
-                                      className="rounded-lg border border-rose-500/30 bg-rose-500/15 px-3 py-1.5 text-xs font-bold text-rose-300 hover:bg-rose-500/25 cursor-pointer"
+                                      className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
                                     >
                                       Reject Rx
                                     </button>
@@ -1282,20 +1282,20 @@ export default function AdminPanelPage() {
                               </div>
                             )}
 
-                            <div className="border-t border-emerald-500/20 pt-2 space-y-1 text-xs">
-                              <div className="flex justify-between text-slate-400">
+                            <div className="border-t border-slate-200 pt-2 space-y-1 text-xs">
+                              <div className="flex justify-between text-slate-500">
                                 <span>Subtotal</span>
-                                <span className="tabular-nums text-slate-200">₹{order.subtotal}</span>
+                                <span className="tabular-nums text-slate-800">₹{order.subtotal}</span>
                               </div>
-                              <div className="flex justify-between text-slate-400">
+                              <div className="flex justify-between text-slate-500">
                                 <span>12-Hour Siliguri Delivery Fee</span>
-                                <span className="tabular-nums font-semibold text-emerald-400">
+                                <span className="tabular-nums font-semibold text-emerald-700">
                                   {order.deliveryFee === 0 ? "FREE" : `₹${order.deliveryFee}`}
                                 </span>
                               </div>
-                              <div className="flex justify-between text-sm font-extrabold text-white pt-1 border-t border-emerald-500/20">
+                              <div className="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
                                 <span>Total Payable</span>
-                                <span className="text-emerald-400 tabular-nums">
+                                <span className="text-emerald-700 tabular-nums">
                                   ₹{order.totalAmount}
                                 </span>
                               </div>
@@ -1305,18 +1305,18 @@ export default function AdminPanelPage() {
 
                         {/* Col 2: Customer Address & Location */}
                         <div className="lg:col-span-4 min-w-0 space-y-2">
-                          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                             Customer &amp; Delivery Destination
                           </p>
-                          <div className="rounded-xl border border-emerald-500/20 bg-[#061510] p-3.5 text-xs space-y-2.5">
+                          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs space-y-2.5">
                             <div>
-                              <p className="text-sm font-extrabold text-white">
+                              <p className="text-sm font-extrabold text-slate-900">
                                 {order.customerName}
                               </p>
                               <div className="mt-1 flex flex-wrap items-center gap-2">
                                 <a
                                   href={`tel:${order.customerPhone}`}
-                                  className="inline-flex items-center gap-1 font-semibold text-emerald-400 hover:underline"
+                                  className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
                                 >
                                   <Phone className="h-3.5 w-3.5" /> {order.customerPhone}
                                 </a>
@@ -1324,21 +1324,21 @@ export default function AdminPanelPage() {
                                   href={`https://wa.me/${customerWaPhone}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-md bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/30"
+                                  className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100"
                                 >
                                   Chat Customer
                                 </a>
                               </div>
                             </div>
 
-                            <div className="border-t border-emerald-500/20 pt-2 space-y-1.5">
-                              <p className="flex items-start gap-1.5 text-slate-300 leading-relaxed">
-                                <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-emerald-400" />
+                            <div className="border-t border-slate-200 pt-2 space-y-1.5">
+                              <p className="flex items-start gap-1.5 text-slate-600 leading-relaxed">
+                                <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-emerald-600" />
                                 <span>
-                                  <strong className="text-white">{order.addressLine}</strong>
+                                  <strong className="text-slate-900">{order.addressLine}</strong>
                                   {order.landmark ? ` (Near ${order.landmark})` : ""},{" "}
                                   Siliguri —{" "}
-                                  <strong className="text-white">{order.pincode}</strong>
+                                  <strong className="text-slate-900">{order.pincode}</strong>
                                 </span>
                               </p>
                               {order.location?.googleMapsUrl ? (
@@ -1346,7 +1346,7 @@ export default function AdminPanelPage() {
                                   href={order.location.googleMapsUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/30"
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100"
                                 >
                                   Open Exact GPS Pin in Google Maps{" "}
                                   <ExternalLink className="h-3 w-3" />
@@ -1358,13 +1358,13 @@ export default function AdminPanelPage() {
                                   )}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:bg-white/15"
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
                                 >
                                   View Address on Maps <ExternalLink className="h-3 w-3" />
                                 </a>
                               )}
                               {order.prescriptionNote && (
-                                <p className="rounded-lg bg-amber-400/10 border border-amber-400/25 px-2.5 py-1.5 text-[11px] font-medium text-amber-200">
+                                <p className="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">
                                   Note: {order.prescriptionNote}
                                 </p>
                               )}
@@ -1374,29 +1374,29 @@ export default function AdminPanelPage() {
 
                         {/* Col 3: Payment Verification & COD Actions */}
                         <div className="lg:col-span-3 min-w-0 space-y-2">
-                          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                             Payment Management
                           </p>
 
-                          <div className="rounded-xl border border-emerald-500/20 bg-[#061510] p-3.5 text-xs space-y-3">
+                          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs space-y-3">
                             <div>
-                              <p className="font-bold text-white">
+                              <p className="font-bold text-slate-900">
                                 Method: {order.paymentMethod}
                               </p>
-                              <p className="text-slate-400 mt-0.5">
+                              <p className="text-slate-500 mt-0.5">
                                 Status:{" "}
                                 <strong
                                   className={
                                     order.paymentStatus === "Verified / Paid"
-                                      ? "text-emerald-400"
-                                      : "text-amber-300"
+                                      ? "text-emerald-700"
+                                      : "text-amber-700"
                                   }
                                 >
                                   {order.paymentStatus}
                                 </strong>
                               </p>
                               {order.paymentVerifiedAt && (
-                                <p className="text-[10px] text-slate-400 mt-0.5">
+                                <p className="text-[10px] text-slate-500 mt-0.5">
                                   Verified on {new Date(order.paymentVerifiedAt).toLocaleTimeString("en-IN")}
                                 </p>
                               )}
@@ -1404,11 +1404,11 @@ export default function AdminPanelPage() {
 
                             {/* UTR reference display for UPI */}
                             {order.paymentMethod === "UPI Dynamic QR Code" && (
-                              <div className="rounded-lg border border-purple-500/30 bg-[#160D1E] p-2.5 space-y-1">
-                                <p className="text-[11px] font-bold text-purple-300">
+                              <div className="rounded-lg border border-purple-200 bg-purple-50/70 p-2.5 space-y-1">
+                                <p className="text-[11px] font-bold text-purple-800">
                                   Customer UTR / Ref Number:
                                 </p>
-                                <p className="text-sm font-mono font-extrabold text-purple-200 tracking-wider">
+                                <p className="text-sm font-mono font-extrabold text-purple-950 tracking-wider">
                                   {order.upiTransactionRef || "Awaiting customer UTR..."}
                                 </p>
                                 {order.paymentStatus !== "Verified / Paid" && (
@@ -1416,7 +1416,7 @@ export default function AdminPanelPage() {
                                     type="button"
                                     disabled={updatingId === order.orderId}
                                     onClick={() => handlePaymentStatusChange(order.orderId, "Verified / Paid")}
-                                    className="w-full mt-2 rounded-lg bg-purple-600 hover:bg-purple-500 py-1.5 text-xs font-bold text-white transition cursor-pointer shadow-sm"
+                                    className="w-full mt-2 rounded-lg bg-purple-600 hover:bg-purple-700 py-1.5 text-xs font-bold text-white transition cursor-pointer shadow-xs"
                                   >
                                     Verify UPI &amp; Mark Paid
                                   </button>
@@ -1430,27 +1430,27 @@ export default function AdminPanelPage() {
                                 type="button"
                                 disabled={updatingId === order.orderId}
                                 onClick={() => handlePaymentStatusChange(order.orderId, "Verified / Paid")}
-                                className="w-full rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 py-1.5 text-xs font-bold text-slate-950 transition cursor-pointer shadow-md shadow-emerald-500/20"
+                                className="w-full rounded-lg bg-emerald-600 hover:bg-emerald-700 py-1.5 text-xs font-bold text-white transition cursor-pointer shadow-xs"
                               >
                                 Mark Cash Collected (₹{order.totalAmount})
                               </button>
                             )}
 
                             {order.paymentStatus === "Verified / Paid" && (
-                              <div className="flex items-center gap-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/30 p-2 text-[11px] font-bold text-emerald-300">
-                                <Check className="h-4 w-4 text-emerald-400" />
+                              <div className="flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200 p-2 text-[11px] font-bold text-emerald-700">
+                                <Check className="h-4 w-4 text-emerald-600" />
                                 <span>Payment Confirmed in Full</span>
                               </div>
                             )}
 
                             {/* Alert Notifications Status */}
-                            <div className="border-t border-emerald-500/20 pt-2 flex items-center justify-between text-[11px] text-slate-400">
+                            <div className="border-t border-slate-200 pt-2 flex items-center justify-between text-[11px] text-slate-500">
                               <span>WhatsApp &amp; Email Dispatch</span>
                               <button
                                 type="button"
                                 disabled={resendingId === order.orderId}
                                 onClick={() => handleResendNotifications(order.orderId)}
-                                className="font-bold text-emerald-400 hover:underline cursor-pointer"
+                                className="font-bold text-emerald-700 hover:underline cursor-pointer"
                               >
                                 Resend
                               </button>
@@ -1473,19 +1473,19 @@ export default function AdminPanelPage() {
       {/* Prescription Preview Modal */}
       {previewRx && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
           onClick={() => setPreviewRx(null)}
           role="dialog"
           aria-modal="true"
         >
           <div
-            className="w-full max-w-3xl rounded-3xl border border-emerald-500/25 bg-[#091B16] p-4 space-y-3 shadow-2xl"
+            className="w-full max-w-3xl rounded-3xl border border-slate-200 bg-white p-4 space-y-3 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-emerald-500/20">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
               <div className="min-w-0">
-                <p className="text-xs font-bold text-emerald-400">Order #{previewRx.orderId}</p>
-                <p className="truncate text-sm font-extrabold text-white">
+                <p className="text-xs font-bold text-emerald-700">Order #{previewRx.orderId}</p>
+                <p className="truncate text-sm font-extrabold text-slate-900">
                   {previewRx.attachment.fileName}
                 </p>
               </div>
@@ -1493,20 +1493,20 @@ export default function AdminPanelPage() {
                 <a
                   href={previewRx.attachment.dataUrl}
                   download={previewRx.attachment.fileName}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
                 >
                   <Download className="h-3.5 w-3.5" /> Download Rx
                 </a>
                 <button
                   type="button"
                   onClick={() => setPreviewRx(null)}
-                  className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
+                  className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
             </div>
-            <div className="max-h-[75vh] overflow-auto rounded-xl bg-[#061510] flex items-center justify-center p-2">
+            <div className="max-h-[75vh] overflow-auto rounded-xl bg-slate-100 flex items-center justify-center p-2">
               {isPdfAttachment(previewRx.attachment) ? (
                 <iframe
                   src={previewRx.attachment.dataUrl}
@@ -1531,18 +1531,18 @@ export default function AdminPanelPage() {
       {/* Prescription Rejection Reason Modal */}
       {rejectingOrder && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
           onClick={() => setRejectingOrder(null)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-emerald-500/25 bg-[#091B16] p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-1">
-              <h3 className="text-base font-extrabold text-white">
+              <h3 className="text-base font-extrabold text-slate-900">
                 Reject Prescription for Order #{rejectingOrder.orderId}
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Specify the pharmacist review reason. This will be visible to the customer on their order tracking page.
               </p>
             </div>
@@ -1552,21 +1552,21 @@ export default function AdminPanelPage() {
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
               placeholder="e.g. Prescription expired, doctor signature missing, or unreadable handwriting."
-              className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] p-3 text-xs text-white placeholder:text-slate-500 focus:border-rose-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:bg-white focus:outline-none"
             />
 
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setRejectingOrder(null)}
-                className="rounded-xl border border-white/20 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-white/10"
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => handlePrescriptionReview(rejectingOrder.orderId, "Rejected", rejectionReason)}
-                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 shadow-sm"
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 shadow-xs"
               >
                 Confirm Prescription Rejection
               </button>

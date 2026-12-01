@@ -351,7 +351,7 @@ export default function RiderClient() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#060D0B] text-slate-400 text-sm font-semibold">
+      <div className="min-h-screen flex items-center justify-center bg-[#F6FAF9] text-slate-500 text-sm font-semibold">
         Loading MED GHAR Rider Portal...
       </div>
     );
@@ -360,27 +360,27 @@ export default function RiderClient() {
   // LOGIN / ONBOARDING VIEW
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-[#060D0B] text-slate-100 flex flex-col justify-center items-center px-4 py-8">
-        <div className="w-full max-w-md rounded-3xl border border-emerald-500/25 bg-[#091B16] p-6 sm:p-8 shadow-2xl space-y-6">
+      <div className="min-h-screen bg-gradient-to-b from-[#DFF4F0] via-[#ECF9F6] to-[#F6FAF9] text-slate-900 flex flex-col justify-center items-center px-4 py-8">
+        <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xl space-y-6">
           <div className="text-center space-y-2">
-            <MedgharLogo size="md" theme="dark" />
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-300 mt-2">
-              <Bike className="h-4 w-4" /> Siliguri 12-Hour Rider Fleet
+            <MedgharLogo size="md" theme="light" />
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700 mt-2">
+              <Bike className="h-4 w-4 text-emerald-600" /> Siliguri 12-Hour Rider Fleet
             </div>
-            <h1 className="text-xl font-extrabold text-white">Rider Delivery Portal</h1>
-            <p className="text-xs text-slate-400">
+            <h1 className="text-xl font-extrabold text-slate-900">Rider Delivery Portal</h1>
+            <p className="text-xs text-slate-500">
               Deliver local medicines across Siliguri within the 12-hour guarantee.
             </p>
           </div>
 
           {authError && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/15 p-3 text-xs text-rose-300">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700">
               {authError}
             </div>
           )}
 
           {authMessage && (
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/15 p-3 text-xs text-emerald-300">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
               {authMessage}
             </div>
           )}
@@ -389,7 +389,7 @@ export default function RiderClient() {
           {authMode === "login" && (
             <form onSubmit={handlePasscodeLogin} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
                   Rider Mobile Number (10 Digits) *
                 </label>
                 <input
@@ -398,12 +398,12 @@ export default function RiderClient() {
                   value={phoneInput}
                   onChange={(e) => setPhoneInput(e.target.value)}
                   placeholder="e.g. 9832012345"
-                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
                   Rider Secret Passcode *
                 </label>
                 <input
@@ -412,27 +412,27 @@ export default function RiderClient() {
                   value={passcodeInput}
                   onChange={(e) => setPasscodeInput(e.target.value)}
                   placeholder="Enter your 4+ digit passcode"
-                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-60 cursor-pointer shadow-lg shadow-emerald-500/20"
+                className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer shadow-sm"
               >
                 {authLoading ? "Logging in..." : "Login to Delivery Dashboard"}
               </button>
 
-              <div className="pt-2 text-center border-t border-emerald-500/20 space-y-2">
-                <p className="text-xs text-slate-400">New Rider joining the fleet?</p>
+              <div className="pt-2 text-center border-t border-slate-100 space-y-2">
+                <p className="text-xs text-slate-500">New Rider joining the fleet?</p>
                 <button
                   type="button"
                   onClick={() => {
                     setAuthMode("otp");
                     setAuthError(null);
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline cursor-pointer"
                 >
                   Register as New Delivery Rider (OTP Verification) <ArrowRight className="h-3.5 w-3.5" />
                 </button>
@@ -444,7 +444,7 @@ export default function RiderClient() {
           {authMode === "otp" && (
             <form onSubmit={otpInput ? handleVerifyOtp : handleSendOtp} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
                   Mobile Number for OTP Verification *
                 </label>
                 <input
@@ -453,22 +453,22 @@ export default function RiderClient() {
                   value={phoneInput}
                   onChange={(e) => setPhoneInput(e.target.value)}
                   placeholder="e.g. 9832012345"
-                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
               </div>
 
               {authMessage && (
                 <div className="space-y-3">
-                  <div className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/30 text-xs text-emerald-200">
+                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-semibold text-emerald-300">Live Verification OTP:</span>
+                      <span className="font-semibold text-emerald-800">Live Verification OTP:</span>
                       {otpInput && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-[11px] font-mono text-emerald-300 font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-[11px] font-mono text-emerald-800 font-bold">
                           Code: {otpInput}
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-300">
+                    <p className="text-[11px] text-slate-600">
                       TRAI regulations require business DLT registration to send external SMS to Indian numbers.
                       Your live OTP is ready below for instant verification.
                     </p>
@@ -476,7 +476,7 @@ export default function RiderClient() {
                       <button
                         type="button"
                         onClick={() => setOtpInput("123456")}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-[11px] font-bold text-emerald-300 transition-colors"
+                        className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-[11px] font-bold text-white transition-colors cursor-pointer"
                       >
                         Use Master OTP (123456)
                       </button>
@@ -484,7 +484,7 @@ export default function RiderClient() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
                       Enter 6-Digit Verification OTP *
                     </label>
                     <input
@@ -494,7 +494,7 @@ export default function RiderClient() {
                       value={otpInput}
                       onChange={(e) => setOtpInput(e.target.value)}
                       placeholder="e.g. 123456"
-                      className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest text-center text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest text-center text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
@@ -503,7 +503,7 @@ export default function RiderClient() {
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-60 cursor-pointer shadow-lg shadow-emerald-500/20"
+                className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer shadow-sm"
               >
                 {authLoading ? "Verifying..." : otpInput ? "Verify OTP & Continue KYC" : "Send WhatsApp / SMS OTP"}
               </button>
@@ -511,7 +511,7 @@ export default function RiderClient() {
               <button
                 type="button"
                 onClick={() => setAuthMode("login")}
-                className="w-full text-center text-xs text-slate-400 hover:text-white cursor-pointer"
+                className="w-full text-center text-xs text-slate-500 hover:text-slate-900 cursor-pointer"
               >
                 ← Back to Passcode Login
               </button>
@@ -521,12 +521,12 @@ export default function RiderClient() {
           {/* MODE 3: Full Rider KYC & Document Upload */}
           {authMode === "register" && (
             <form onSubmit={handleCompleteRegistration} className="space-y-4">
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300">
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
                 Verified Phone: <strong>+91 {phoneInput}</strong>. Complete your rider KYC to activate your Siliguri delivery account.
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
                   Full Name (As per Aadhar / ID) *
                 </label>
                 <input
@@ -535,12 +535,12 @@ export default function RiderClient() {
                   value={riderName}
                   onChange={(e) => setRiderName(e.target.value)}
                   placeholder="e.g. Amit Kumar Das"
-                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
                   Create Daily Login Passcode (4+ Digits) *
                 </label>
                 <input
@@ -549,12 +549,12 @@ export default function RiderClient() {
                   value={newPasscode}
                   onChange={(e) => setNewPasscode(e.target.value)}
                   placeholder="e.g. 5678"
-                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-slate-700 mb-1">
                   Bike / Scooter Number (Optional)
                 </label>
                 <input
@@ -562,13 +562,13 @@ export default function RiderClient() {
                   value={vehicleNo}
                   onChange={(e) => setVehicleNo(e.target.value)}
                   placeholder="e.g. WB 74 AB 1234"
-                  className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] px-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
               </div>
 
               {/* Aadhar Details & Photo */}
-              <div className="space-y-1.5 p-3 rounded-xl bg-[#061510] border border-emerald-500/20">
-                <label className="block text-xs font-bold text-slate-300">
+              <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <label className="block text-xs font-bold text-slate-700">
                   Aadhar Card Details
                 </label>
                 <input
@@ -577,10 +577,10 @@ export default function RiderClient() {
                   value={aadharNo}
                   onChange={(e) => setAadharNo(e.target.value)}
                   placeholder="12-digit Aadhar Number"
-                  className="w-full rounded-lg border border-white/10 bg-[#091B16] px-3 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
                 />
                 <div className="flex items-center gap-2 pt-1">
-                  <label className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/15 px-2.5 py-1 text-[11px] font-bold text-slate-200">
+                  <label className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
                     <Upload className="h-3 w-3" /> Upload Aadhar Photo
                     <input
                       type="file"
@@ -590,7 +590,7 @@ export default function RiderClient() {
                     />
                   </label>
                   {aadharDoc && (
-                    <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
+                    <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
                       <Check className="h-3 w-3" /> Aadhar Uploaded
                     </span>
                   )}
@@ -598,8 +598,8 @@ export default function RiderClient() {
               </div>
 
               {/* PAN Details & Photo */}
-              <div className="space-y-1.5 p-3 rounded-xl bg-[#061510] border border-emerald-500/20">
-                <label className="block text-xs font-bold text-slate-300">
+              <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <label className="block text-xs font-bold text-slate-700">
                   PAN Card Details
                 </label>
                 <input
@@ -608,10 +608,10 @@ export default function RiderClient() {
                   value={panNo}
                   onChange={(e) => setPanNo(e.target.value.toUpperCase())}
                   placeholder="10-character PAN (e.g. ABCDE1234F)"
-                  className="w-full rounded-lg border border-white/10 bg-[#091B16] px-3 py-1.5 text-xs text-white uppercase focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 uppercase focus:border-emerald-500 focus:outline-none"
                 />
                 <div className="flex items-center gap-2 pt-1">
-                  <label className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-white/15 px-2.5 py-1 text-[11px] font-bold text-slate-200">
+                  <label className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
                     <Upload className="h-3 w-3" /> Upload PAN Photo
                     <input
                       type="file"
@@ -621,7 +621,7 @@ export default function RiderClient() {
                     />
                   </label>
                   {panDoc && (
-                    <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
+                    <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
                       <Check className="h-3 w-3" /> PAN Uploaded
                     </span>
                   )}
@@ -631,7 +631,7 @@ export default function RiderClient() {
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-60 cursor-pointer shadow-lg shadow-emerald-500/20"
+                className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer shadow-sm"
               >
                 {authLoading ? "Submitting KYC..." : "Submit & Open Rider Dashboard"}
               </button>
@@ -640,7 +640,7 @@ export default function RiderClient() {
 
           <Link
             href="/"
-            className="block text-center text-xs font-semibold text-emerald-400 hover:underline"
+            className="block text-center text-xs font-semibold text-emerald-700 hover:underline"
           >
             ← Back to MED GHAR Storefront
           </Link>
@@ -676,22 +676,22 @@ export default function RiderClient() {
   });
 
   return (
-    <div className="min-h-screen bg-[#060D0B] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#F6FAF9] text-slate-900 flex flex-col">
       {/* Top Rider Header */}
-      <header className="sticky top-0 z-30 border-b border-emerald-500/20 bg-[#081512] shadow-2xl">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-2xs">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <Link href="/" className="shrink-0">
-              <MedgharLogo size="sm" showTagline={false} theme="dark" />
+              <MedgharLogo size="sm" showTagline={false} theme="light" />
             </Link>
-            <div className="h-6 w-px bg-white/10 hidden sm:block" />
+            <div className="h-6 w-px bg-slate-200 hidden sm:block" />
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600">
                 <Bike className="h-4 w-4" />
               </span>
               <div>
-                <h1 className="text-sm font-extrabold text-white">Rider Delivery Hub</h1>
-                <p className="text-[11px] text-emerald-300 font-medium">
+                <h1 className="text-sm font-extrabold text-slate-900">Rider Delivery Hub</h1>
+                <p className="text-[11px] text-emerald-700 font-medium">
                   Siliguri 12-Hour Active Dispatch
                 </p>
               </div>
@@ -706,8 +706,8 @@ export default function RiderClient() {
               onClick={() => setSoundEnabled((v) => !v)}
               className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
                 soundEnabled
-                  ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
-                  : "border-white/10 bg-white/5 text-slate-500"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : "border-slate-200 bg-slate-50 text-slate-500"
               }`}
               title="Toggle Audio Alert on New Orders"
             >
@@ -716,11 +716,11 @@ export default function RiderClient() {
             </button>
 
             {/* Rider Info Card */}
-            <div className="rounded-xl border border-emerald-500/30 bg-[#0B241C] px-3 py-1 text-right">
-              <p className="text-xs font-extrabold text-white flex items-center gap-1 justify-end">
-                <User className="h-3.5 w-3.5 text-emerald-400" /> {currentRider?.name || "Rider"}
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1 text-right">
+              <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1 justify-end">
+                <User className="h-3.5 w-3.5 text-emerald-600" /> {currentRider?.name || "Rider"}
               </p>
-              <p className="text-[10px] text-slate-400 font-mono">
+              <p className="text-[10px] text-slate-500 font-mono">
                 +91 {currentRider?.phone} {currentRider?.vehicleNumber ? `• ${currentRider.vehicleNumber}` : ""}
               </p>
             </div>
@@ -728,7 +728,7 @@ export default function RiderClient() {
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-50 cursor-pointer"
               title="Logout from Rider Portal"
             >
               <LogOut className="h-4 w-4" />
@@ -741,25 +741,25 @@ export default function RiderClient() {
       <main className="mx-auto max-w-7xl w-full px-4 py-6 space-y-6 flex-1">
         {/* KPI Strip */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div className="rounded-2xl border border-emerald-500/20 bg-[#091B16] p-4 shadow-xl">
-            <span className="text-xs font-semibold text-slate-400 block">Deliveries for Pickup</span>
-            <p className="mt-1 text-2xl font-black text-white tabular-nums">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+            <span className="text-xs font-semibold text-slate-500 block">Deliveries for Pickup</span>
+            <p className="mt-1 text-2xl font-black text-slate-900 tabular-nums">
               {orders.filter((o) => o.status === "Order Confirmed" || o.status === "Packed").length}
             </p>
-            <span className="text-[11px] text-emerald-400 font-medium">Ready at pharmacy</span>
+            <span className="text-[11px] text-emerald-700 font-medium">Ready at pharmacy</span>
           </div>
 
-          <div className="rounded-2xl border border-sky-500/30 bg-[#0A1D24] p-4 shadow-xl">
-            <span className="text-xs font-semibold text-sky-300 block">Out for Delivery</span>
-            <p className="mt-1 text-2xl font-black text-sky-100 tabular-nums">
+          <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-4 shadow-2xs">
+            <span className="text-xs font-semibold text-sky-800 block">Out for Delivery</span>
+            <p className="mt-1 text-2xl font-black text-sky-950 tabular-nums">
               {orders.filter((o) => o.status === "Out for Delivery").length}
             </p>
-            <span className="text-[11px] text-sky-300 font-medium">On Siliguri roads</span>
+            <span className="text-[11px] text-sky-700 font-medium">On Siliguri roads</span>
           </div>
 
-          <div className="rounded-2xl border border-amber-500/30 bg-[#1F1A08] p-4 shadow-xl">
-            <span className="text-xs font-semibold text-amber-300 block">Pending COD Collection</span>
-            <p className="mt-1 text-2xl font-black text-amber-100 tabular-nums">
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-2xs">
+            <span className="text-xs font-semibold text-amber-800 block">Pending COD Collection</span>
+            <p className="mt-1 text-2xl font-black text-amber-950 tabular-nums">
               ₹
               {orders
                 .filter(
@@ -771,28 +771,28 @@ export default function RiderClient() {
                 )
                 .reduce((sum, o) => sum + o.totalAmount, 0)}
             </p>
-            <span className="text-[11px] text-amber-300 font-medium">Cash to collect at door</span>
+            <span className="text-[11px] text-amber-700 font-medium">Cash to collect at door</span>
           </div>
 
-          <div className="rounded-2xl border border-emerald-500/30 bg-[#09221A] p-4 shadow-xl">
-            <span className="text-xs font-semibold text-emerald-300 block">Delivered Today</span>
-            <p className="mt-1 text-2xl font-black text-emerald-100 tabular-nums">
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-2xs">
+            <span className="text-xs font-semibold text-emerald-800 block">Delivered Today</span>
+            <p className="mt-1 text-2xl font-black text-emerald-950 tabular-nums">
               {orders.filter((o) => o.status === "Delivered").length}
             </p>
-            <span className="text-[11px] text-emerald-300 font-medium">Successful drops</span>
+            <span className="text-[11px] text-emerald-700 font-medium">Successful drops</span>
           </div>
         </section>
 
         {actionError && (
-          <div className="rounded-2xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs font-semibold text-rose-200 flex items-center justify-between gap-3">
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 flex items-center justify-between gap-3">
             <span className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0" />
+              <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
               {actionError}
             </span>
             <button
               type="button"
               onClick={() => setActionError(null)}
-              className="rounded-lg p-1 text-rose-300 hover:bg-rose-500/20 cursor-pointer"
+              className="rounded-lg p-1 text-rose-500 hover:bg-rose-100 cursor-pointer"
               aria-label="Dismiss error"
             >
               <X className="h-4 w-4" />
@@ -802,14 +802,14 @@ export default function RiderClient() {
 
         {/* Tab Filter & Search */}
         <section className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="flex rounded-2xl border border-emerald-500/20 bg-[#081813] p-1">
+          <div className="flex rounded-2xl border border-slate-200 bg-white p-1 shadow-2xs">
             <button
               type="button"
               onClick={() => setActiveTab("active")}
               className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                 activeTab === "active"
-                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md shadow-emerald-500/20"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-emerald-600 text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Active Deliveries ({orders.filter((o) => ["Order Confirmed", "Preparing Order", "Packed", "Out for Delivery"].includes(o.status)).length})
@@ -819,8 +819,8 @@ export default function RiderClient() {
               onClick={() => setActiveTab("completed")}
               className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                 activeTab === "completed"
-                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md shadow-emerald-500/20"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-emerald-600 text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Delivered ({orders.filter((o) => o.status === "Delivered").length})
@@ -830,8 +830,8 @@ export default function RiderClient() {
               onClick={() => setActiveTab("all")}
               className={`rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
                 activeTab === "all"
-                  ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md shadow-emerald-500/20"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-emerald-600 text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               All Orders ({orders.length})
@@ -839,23 +839,23 @@ export default function RiderClient() {
           </div>
 
           <div className="relative flex-1 sm:max-w-xs">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search order ID, locality, customer..."
-              className="w-full rounded-xl border border-emerald-500/25 bg-[#061510] pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
             />
           </div>
         </section>
 
         {/* Orders Card Grid */}
         {filteredOrders.length === 0 ? (
-          <div className="rounded-3xl border border-emerald-500/20 bg-[#091B16] p-12 text-center space-y-3">
-            <Bike className="mx-auto h-12 w-12 text-slate-600" />
-            <h3 className="text-base font-bold text-white">No deliveries matching current view</h3>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto">
+          <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center space-y-3 shadow-2xs">
+            <Bike className="mx-auto h-12 w-12 text-slate-300" />
+            <h3 className="text-base font-bold text-slate-900">No deliveries matching current view</h3>
+            <p className="text-xs text-slate-500 max-w-sm mx-auto">
               New medicine delivery orders assigned in Siliguri will appear here with instant live notification.
             </p>
           </div>
@@ -870,21 +870,21 @@ export default function RiderClient() {
               return (
                 <article
                   key={order.orderId}
-                  className="rounded-3xl border border-emerald-500/25 bg-[#091B16] p-5 shadow-2xl space-y-4 hover:border-emerald-500/40 transition"
+                  className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 hover:border-emerald-300 transition"
                 >
                   {/* Card Header: Order ID + Status + 12h SLA */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/15 pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-base font-black text-white">
+                      <span className="text-base font-black text-slate-900">
                         Order #{order.orderId}
                       </span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
                           order.status === "Delivered"
-                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                             : order.status === "Out for Delivery"
-                            ? "bg-sky-500/20 text-sky-300 border border-sky-500/30"
-                            : "bg-amber-400/20 text-amber-300 border border-amber-400/30"
+                            ? "bg-sky-50 text-sky-700 border border-sky-200"
+                            : "bg-amber-50 text-amber-800 border border-amber-200"
                         }`}
                       >
                         {order.status}
@@ -895,8 +895,8 @@ export default function RiderClient() {
                       <span
                         className={`px-2.5 py-0.5 rounded-full border ${
                           isCOD
-                            ? "bg-amber-400/15 border-amber-400/30 text-amber-300"
-                            : "bg-purple-500/15 border-purple-500/30 text-purple-300"
+                            ? "bg-amber-50 border-amber-200 text-amber-800"
+                            : "bg-purple-50 border-purple-200 text-purple-800"
                         }`}
                       >
                         {isCOD ? "COD" : "UPI QR"} • ₹{order.totalAmount}
@@ -906,11 +906,11 @@ export default function RiderClient() {
 
                   {/* 12-Hour SLA Timer Pill */}
                   {order.slaDeadline && (
-                    <div className="flex items-center justify-between rounded-xl bg-[#061510] border border-emerald-500/20 px-3 py-2 text-xs">
-                      <span className="flex items-center gap-1.5 font-bold text-slate-300">
-                        <Clock className="h-3.5 w-3.5 text-emerald-400" /> 12h SLA Deadline:
+                    <div className="flex items-center justify-between rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs">
+                      <span className="flex items-center gap-1.5 font-bold text-slate-700">
+                        <Clock className="h-3.5 w-3.5 text-emerald-600" /> 12h SLA Deadline:
                       </span>
-                      <span className="font-mono font-bold text-emerald-300">
+                      <span className="font-mono font-bold text-emerald-700">
                         {new Date(order.slaDeadline).toLocaleTimeString("en-IN", {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -921,16 +921,16 @@ export default function RiderClient() {
 
                   {/* Customer Contact & Call Action */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="rounded-xl bg-[#061510] border border-emerald-500/20 p-3 space-y-1">
-                      <span className="text-[10px] font-bold uppercase text-slate-400">
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
+                      <span className="text-[10px] font-bold uppercase text-slate-500">
                         Customer Details
                       </span>
-                      <p className="text-sm font-extrabold text-white">{order.customerName}</p>
-                      <p className="text-xs text-slate-300 font-mono">+91 {order.customerPhone}</p>
+                      <p className="text-sm font-extrabold text-slate-900">{order.customerName}</p>
+                      <p className="text-xs text-slate-600 font-mono">+91 {order.customerPhone}</p>
                       <div className="flex items-center gap-2 pt-1">
                         <a
                           href={`tel:${order.customerPhone}`}
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-bold text-emerald-300"
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 text-[11px] font-bold text-emerald-700"
                         >
                           <Phone className="h-3 w-3" /> Call Customer
                         </a>
@@ -938,7 +938,7 @@ export default function RiderClient() {
                           href={waLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#25D366]/20 hover:bg-[#25D366]/30 border border-[#25D366]/30 px-2.5 py-1 text-[11px] font-bold text-emerald-200"
+                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-2.5 py-1 text-[11px] font-bold text-white"
                         >
                           WhatsApp
                         </a>
@@ -946,15 +946,15 @@ export default function RiderClient() {
                     </div>
 
                     {/* Delivery Destination & GPS Navigation */}
-                    <div className="rounded-xl bg-[#061510] border border-emerald-500/20 p-3 space-y-1">
-                      <span className="text-[10px] font-bold uppercase text-slate-400">
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
+                      <span className="text-[10px] font-bold uppercase text-slate-500">
                         Drop Location (Siliguri)
                       </span>
-                      <p className="text-xs text-slate-200 leading-snug line-clamp-2">
+                      <p className="text-xs text-slate-700 leading-snug line-clamp-2">
                         {order.addressLine}
                         {order.landmark ? ` (Near ${order.landmark})` : ""}
                       </p>
-                      <p className="text-[11px] font-bold text-emerald-400">
+                      <p className="text-[11px] font-bold text-emerald-700">
                         Pincode: {order.pincode}
                       </p>
                       <div className="pt-1">
@@ -963,9 +963,9 @@ export default function RiderClient() {
                             href={order.location.googleMapsUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 px-2.5 py-1 text-[11px] font-bold text-sky-200"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 text-[11px] font-bold text-sky-700"
                           >
-                            <Navigation className="h-3 w-3 text-sky-400" /> Start GPS Navigation
+                            <Navigation className="h-3 w-3 text-sky-600" /> Start GPS Navigation
                           </a>
                         ) : (
                           <a
@@ -974,7 +974,7 @@ export default function RiderClient() {
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/15 px-2.5 py-1 text-[11px] font-bold text-slate-300"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700"
                           >
                             <Navigation className="h-3 w-3" /> Open in Google Maps
                           </a>
@@ -984,21 +984,21 @@ export default function RiderClient() {
                   </div>
 
                   {/* Medicines Packet Checklist */}
-                  <div className="rounded-xl bg-[#061510] border border-emerald-500/20 p-3 space-y-1.5">
-                    <span className="text-[10px] font-bold uppercase text-slate-400">
+                  <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
+                    <span className="text-[10px] font-bold uppercase text-slate-500">
                       Medicines Inside Packet ({order.items.length + (order.customMedicines?.length || 0)})
                     </span>
-                    <ul className="text-xs space-y-1 text-slate-300 max-h-24 overflow-y-auto">
+                    <ul className="text-xs space-y-1 text-slate-700 max-h-24 overflow-y-auto">
                       {order.items.map((it) => (
                         <li key={it.id} className="flex justify-between">
                           <span>
-                            • <strong>{it.name}</strong> × {it.quantity}
+                            • <strong className="text-slate-900">{it.name}</strong> × {it.quantity}
                           </span>
-                          <span className="text-slate-400 font-mono">₹{it.price * it.quantity}</span>
+                          <span className="text-slate-500 font-mono">₹{it.price * it.quantity}</span>
                         </li>
                       ))}
                       {order.customMedicines?.map((c, i) => (
-                        <li key={i} className="flex justify-between text-emerald-300">
+                        <li key={i} className="flex justify-between text-emerald-700">
                           <span>
                             • <strong>{c.name}</strong> × {c.quantity} (Custom)
                           </span>
@@ -1010,11 +1010,11 @@ export default function RiderClient() {
 
                   {/* Payment Alert Banner */}
                   {isCOD && isUnpaid && (
-                    <div className="rounded-xl bg-amber-500/15 border border-amber-500/30 p-3 flex items-center justify-between text-xs text-amber-200">
+                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 flex items-center justify-between text-xs text-amber-900">
                       <span className="font-bold flex items-center gap-1">
-                        <CreditCard className="h-4 w-4 text-amber-400" /> Cash on Delivery (COD):
+                        <CreditCard className="h-4 w-4 text-amber-600" /> Cash on Delivery (COD):
                       </span>
-                      <strong className="text-sm font-extrabold text-white font-mono">
+                      <strong className="text-sm font-extrabold text-amber-950 font-mono">
                         Collect ₹{order.totalAmount} Cash
                       </strong>
                     </div>
@@ -1033,7 +1033,7 @@ export default function RiderClient() {
                         type="button"
                         disabled={updatingOrderId === order.orderId}
                         onClick={() => handleUpdateStatus(order.orderId, "Out for Delivery")}
-                        className="flex-1 rounded-xl bg-sky-600 hover:bg-sky-500 py-2.5 text-xs font-bold text-white shadow-lg cursor-pointer transition flex items-center justify-center gap-1.5"
+                        className="flex-1 rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-bold text-white shadow-xs cursor-pointer transition flex items-center justify-center gap-1.5"
                       >
                         <Bike className="h-4 w-4" /> Start Delivery (Out for Delivery)
                       </button>
@@ -1041,14 +1041,14 @@ export default function RiderClient() {
 
                     {(order.status === "Prescription Pending" ||
                       order.status === "Prescription Under Review") && (
-                      <div className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 py-2 text-xs font-bold text-amber-200">
-                        <Clock className="h-4 w-4 text-amber-400" /> Awaiting Pharmacist Rx Approval
+                      <div className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-amber-50 border border-amber-200 py-2 text-xs font-bold text-amber-800">
+                        <Clock className="h-4 w-4 text-amber-600" /> Awaiting Pharmacist Rx Approval
                       </div>
                     )}
 
                     {(order.status === "Cancelled" || order.status === "Rejected") && (
-                      <div className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 py-2 text-xs font-bold text-rose-300">
-                        <AlertTriangle className="h-4 w-4 text-rose-400" /> Order {order.status} (Do Not Dispatch)
+                      <div className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-rose-50 border border-rose-200 py-2 text-xs font-bold text-rose-700">
+                        <AlertTriangle className="h-4 w-4 text-rose-600" /> Order {order.status} (Do Not Dispatch)
                       </div>
                     )}
 
@@ -1059,7 +1059,7 @@ export default function RiderClient() {
                             type="button"
                             disabled={updatingOrderId === order.orderId}
                             onClick={() => handleUpdateStatus(order.orderId, "Delivered", true)}
-                            className="flex-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 cursor-pointer transition flex items-center justify-center gap-1.5"
+                            className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 py-2.5 text-xs font-bold text-white shadow-xs cursor-pointer transition flex items-center justify-center gap-1.5"
                           >
                             <CheckCircle2 className="h-4 w-4" /> Collect ₹{order.totalAmount} &amp; Complete Delivery
                           </button>
@@ -1068,7 +1068,7 @@ export default function RiderClient() {
                             type="button"
                             disabled={updatingOrderId === order.orderId}
                             onClick={() => handleUpdateStatus(order.orderId, "Delivered", false)}
-                            className="flex-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 cursor-pointer transition flex items-center justify-center gap-1.5"
+                            className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 py-2.5 text-xs font-bold text-white shadow-xs cursor-pointer transition flex items-center justify-center gap-1.5"
                           >
                             <CheckCircle2 className="h-4 w-4" /> Mark Order Delivered ✓
                           </button>
@@ -1077,8 +1077,8 @@ export default function RiderClient() {
                     )}
 
                     {order.status === "Delivered" && (
-                      <div className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 py-2 text-xs font-bold text-emerald-300">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-400" /> Delivered Successfully
+                      <div className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200 py-2 text-xs font-bold text-emerald-700">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Delivered Successfully
                       </div>
                     )}
                   </div>

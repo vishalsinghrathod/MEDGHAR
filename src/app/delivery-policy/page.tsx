@@ -12,10 +12,10 @@ export const metadata = {
 
 export default function DeliveryPolicyPage() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
+    <div className="min-h-screen bg-[#F6FAF9] text-slate-800 flex flex-col">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3">
-          <MedgharLogo size="sm" />
+          <MedgharLogo size="sm" theme="light" />
           <div className="flex items-center gap-2.5 shrink-0">
             <LanguageSelector theme="light" />
             <Link

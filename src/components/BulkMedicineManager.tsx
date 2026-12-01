@@ -312,17 +312,17 @@ export function BulkMedicineManager() {
   return (
     <div className="space-y-6">
       {/* Bulk Upload Workspace */}
-      <section className="rounded-2xl border border-white/10 bg-[#0D1916] p-4 sm:p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div className="flex items-start sm:items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/25 text-emerald-300">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600">
               <FileSpreadsheet className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-white">
+              <h2 className="text-base font-extrabold text-slate-900">
                 Bulk List Medicines to Store
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Upload a CSV file, paste multiple lines at once, or fill multiple rows — published
                 medicines appear immediately in search &amp; catalog.
               </p>
@@ -333,11 +333,11 @@ export function BulkMedicineManager() {
             <button
               type="button"
               onClick={handleDownloadSampleCsv}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
-              <Download className="h-3.5 w-3.5 text-emerald-400" /> Sample CSV
+              <Download className="h-3.5 w-3.5 text-emerald-600" /> Sample CSV
             </button>
-            <label className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 cursor-pointer">
               <Upload className="h-3.5 w-3.5" /> Upload .CSV
               <input
                 type="file"
@@ -351,14 +351,14 @@ export function BulkMedicineManager() {
 
         {/* Mode Toggle */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-xl border border-white/10 bg-[#081210] p-1">
+          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
             <button
               type="button"
               onClick={() => setEntryMode("csv")}
               className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                 entryMode === "csv"
-                  ? "bg-emerald-500 text-slate-950"
-                  : "text-slate-300 hover:text-white"
+                  ? "bg-emerald-600 text-white"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Paste List / CSV
@@ -368,8 +368,8 @@ export function BulkMedicineManager() {
               onClick={() => setEntryMode("grid")}
               className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                 entryMode === "grid"
-                  ? "bg-emerald-500 text-slate-950"
-                  : "text-slate-300 hover:text-white"
+                  ? "bg-emerald-600 text-white"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Multi-Row Quick Entry
@@ -378,14 +378,14 @@ export function BulkMedicineManager() {
 
           {entryMode === "csv" && (
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-slate-400">Default Category:</span>
+              <span className="text-slate-500">Default Category:</span>
               <select
                 value={defaultCategory}
                 onChange={(e) => setDefaultCategory(e.target.value)}
-                className="rounded-xl border border-white/15 bg-[#081210] px-3 py-1.5 text-xs font-semibold text-white focus:border-emerald-400 focus:outline-none"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none"
               >
                 {CATEGORIES_NO_ALL.map((cat) => (
-                  <option key={cat} value={cat} className="bg-[#0D1916]">
+                  <option key={cat} value={cat}>
                     {cat}
                   </option>
                 ))}
@@ -396,18 +396,18 @@ export function BulkMedicineManager() {
 
         {entryMode === "csv" ? (
           <div className="space-y-3">
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-[11px] text-slate-300 space-y-1">
-              <p className="font-bold text-emerald-300">Supported Formats (1 medicine per line):</p>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-[11px] text-slate-600 space-y-1">
+              <p className="font-bold text-emerald-800">Supported Formats (1 medicine per line):</p>
               <p>
-                • Quick 2-column: <code className="text-white">Medicine Name, Price</code> (e.g.{" "}
-                <code className="text-emerald-200">Calpol 650, 31</code>)
+                • Quick 2-column: <code className="text-slate-900 font-semibold">Medicine Name, Price</code> (e.g.{" "}
+                <code className="text-emerald-700 font-semibold">Calpol 650, 31</code>)
               </p>
               <p>
-                • Quick 3-column: <code className="text-white">Medicine Name, Brand, Price</code>
+                • Quick 3-column: <code className="text-slate-900 font-semibold">Medicine Name, Brand, Price</code>
               </p>
               <p>
                 • Full CSV:{" "}
-                <code className="text-white">
+                <code className="text-slate-900 font-semibold">
                   Name, Generic Salt, Brand, Category, Pack Size, Price, MRP, Dosage Form, Rx (yes/no)
                 </code>
               </p>
@@ -418,14 +418,14 @@ export function BulkMedicineManager() {
               value={bulkText}
               onChange={(e) => setBulkText(e.target.value)}
               placeholder="Paste your medicine list here..."
-              className="w-full rounded-xl border border-white/15 bg-[#081210] p-3.5 text-xs sm:text-sm font-mono text-emerald-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs sm:text-sm font-mono text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
             />
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="overflow-x-auto rounded-xl border border-white/10">
+            <div className="overflow-x-auto rounded-xl border border-slate-200">
               <table className="w-full min-w-[780px] text-left text-xs">
-                <thead className="bg-[#081210] text-slate-400 border-b border-white/10">
+                <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
                   <tr>
                     <th className="p-2.5">Medicine Name *</th>
                     <th className="p-2.5">Brand</th>
@@ -437,7 +437,7 @@ export function BulkMedicineManager() {
                     <th className="p-2.5 text-center">Rx</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/10 bg-[#0D1916]">
+                <tbody className="divide-y divide-slate-100 bg-white">
                   {gridRows.map((row, idx) => (
                     <tr key={idx}>
                       <td className="p-2">
@@ -450,7 +450,7 @@ export function BulkMedicineManager() {
                             )
                           }
                           placeholder="e.g. Dolo 650"
-                          className="w-full rounded-lg border border-white/15 bg-[#081210] px-2.5 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                         />
                       </td>
                       <td className="p-2">
@@ -463,7 +463,7 @@ export function BulkMedicineManager() {
                             )
                           }
                           placeholder="Cipla"
-                          className="w-full rounded-lg border border-white/15 bg-[#081210] px-2.5 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                         />
                       </td>
                       <td className="p-2">
@@ -476,10 +476,10 @@ export function BulkMedicineManager() {
                               )
                             )
                           }
-                          className="w-full rounded-lg border border-white/15 bg-[#081210] px-2 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                         >
                           {CATEGORIES_NO_ALL.map((c) => (
-                            <option key={c} value={c} className="bg-[#0D1916]">
+                            <option key={c} value={c}>
                               {c}
                             </option>
                           ))}
@@ -496,7 +496,7 @@ export function BulkMedicineManager() {
                               )
                             )
                           }
-                          className="w-full rounded-lg border border-white/15 bg-[#081210] px-2.5 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                         />
                       </td>
                       <td className="p-2">
@@ -510,7 +510,7 @@ export function BulkMedicineManager() {
                             )
                           }
                           placeholder="35"
-                          className="w-full rounded-lg border border-white/15 bg-[#081210] px-2.5 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                         />
                       </td>
                       <td className="p-2">
@@ -524,7 +524,7 @@ export function BulkMedicineManager() {
                             )
                           }
                           placeholder="40"
-                          className="w-full rounded-lg border border-white/15 bg-[#081210] px-2.5 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                         />
                       </td>
                       <td className="p-2">
@@ -539,10 +539,10 @@ export function BulkMedicineManager() {
                               )
                             )
                           }
-                          className="w-full rounded-lg border border-white/15 bg-[#081210] px-2 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none"
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                         >
                           {DOSAGE_FORMS.map((f) => (
-                            <option key={f} value={f} className="bg-[#0D1916]">
+                            <option key={f} value={f}>
                               {f}
                             </option>
                           ))}
@@ -559,7 +559,7 @@ export function BulkMedicineManager() {
                               )
                             )
                           }
-                          className="h-4 w-4 accent-emerald-500"
+                          className="h-4 w-4 accent-emerald-600"
                         />
                       </td>
                     </tr>
@@ -580,21 +580,21 @@ export function BulkMedicineManager() {
                   createEmptyRow(),
                 ])
               }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
-              <Plus className="h-3.5 w-3.5 text-emerald-400" /> Add 5 More Rows
+              <Plus className="h-3.5 w-3.5 text-emerald-600" /> Add 5 More Rows
             </button>
           </div>
         )}
 
         {/* Live Preview Count & Publish */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-white/10 pt-4">
-          <div className="text-xs text-slate-300">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <div className="text-xs text-slate-600">
             Ready to publish:{" "}
-            <strong className="text-emerald-400 tabular-nums">{validPreviewCount}</strong> valid{" "}
+            <strong className="text-emerald-700 tabular-nums">{validPreviewCount}</strong> valid{" "}
             {validPreviewCount === 1 ? "medicine" : "medicines"}
             {parsedItems.length > validPreviewCount && (
-              <span className="ml-2 text-amber-300">
+              <span className="ml-2 text-amber-700">
                 ({parsedItems.length - validPreviewCount} incomplete rows will be skipped)
               </span>
             )}
@@ -604,7 +604,7 @@ export function BulkMedicineManager() {
             type="button"
             onClick={handlePublishBulk}
             disabled={submitting || validPreviewCount === 0}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-950 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-50 transition cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50 transition cursor-pointer shadow-xs"
           >
             {submitting ? (
               <>
@@ -622,20 +622,20 @@ export function BulkMedicineManager() {
           <div
             className={`rounded-xl border p-3 text-xs space-y-1 ${
               feedback.type === "success"
-                ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-200"
-                : "border-rose-500/30 bg-rose-500/15 text-rose-200"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-rose-200 bg-rose-50 text-rose-800"
             }`}
           >
             <div className="flex items-center gap-2 font-bold">
               {feedback.type === "success" ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
               ) : (
-                <AlertCircle className="h-4 w-4 text-rose-300 shrink-0" />
+                <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
               )}
               <span>{feedback.text}</span>
             </div>
             {feedback.skipped && feedback.skipped.length > 0 && (
-              <ul className="pl-6 list-disc text-[11px] text-amber-200">
+              <ul className="pl-6 list-disc text-[11px] text-amber-800">
                 {feedback.skipped.slice(0, 5).map((s, idx) => (
                   <li key={idx}>
                     Row {s.index} ({s.name}): {s.reason}
@@ -648,13 +648,13 @@ export function BulkMedicineManager() {
       </section>
 
       {/* Live Custom Added Medicines List */}
-      <section className="rounded-2xl border border-white/10 bg-[#0D1916] p-4 sm:p-6 space-y-4">
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm sm:text-base font-extrabold text-white">
+            <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
               Bulk-Added Store Medicines ({customAddedList.length})
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Total active catalog on store: {catalogMedicines.length} medicines
             </p>
           </div>
@@ -665,15 +665,15 @@ export function BulkMedicineManager() {
               value={catalogSearch}
               onChange={(e) => setCatalogSearch(e.target.value)}
               placeholder="Filter added medicines..."
-              className="w-full rounded-xl border border-white/15 bg-[#081210] pl-8 pr-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-8 pr-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
             />
           </div>
         </div>
 
         {loadingCatalog ? (
-          <p className="text-xs text-slate-400 py-6 text-center">Loading catalog...</p>
+          <p className="text-xs text-slate-500 py-6 text-center">Loading catalog...</p>
         ) : customAddedList.length === 0 ? (
-          <p className="text-xs text-slate-400 py-6 text-center rounded-xl border border-dashed border-white/10">
+          <p className="text-xs text-slate-500 py-6 text-center rounded-xl border border-dashed border-slate-200">
             No custom bulk medicines added yet. Use the CSV paste or Multi-Row Quick Entry above to
             add your store inventory.
           </p>
@@ -682,23 +682,23 @@ export function BulkMedicineManager() {
             {customAddedList.map((med) => (
               <div
                 key={med.id}
-                className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-[#081210] p-3.5"
+                className="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <p className="text-xs sm:text-sm font-bold text-white truncate">{med.name}</p>
+                    <p className="text-xs sm:text-sm font-bold text-slate-900 truncate">{med.name}</p>
                     {med.rxRequired && (
-                      <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                      <span className="rounded bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
                         Rx
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-400 truncate">
+                  <p className="text-[11px] text-slate-500 truncate">
                     {med.brand} • {med.packSize}
                   </p>
-                  <p className="mt-1 text-xs font-extrabold text-emerald-400 tabular-nums">
+                  <p className="mt-1 text-xs font-extrabold text-emerald-700 tabular-nums">
                     ₹{med.price}{" "}
-                    <span className="text-[11px] font-normal text-slate-400">
+                    <span className="text-[11px] font-normal text-slate-500">
                       ({med.category})
                     </span>
                   </p>
@@ -709,7 +709,7 @@ export function BulkMedicineManager() {
                   disabled={deletingId === med.id}
                   onClick={() => handleDeleteCustom(med.id)}
                   aria-label={`Delete ${med.name}`}
-                  className="rounded-lg border border-white/10 p-1.5 text-slate-400 hover:border-rose-400/40 hover:bg-rose-500/15 hover:text-rose-300 cursor-pointer shrink-0"
+                  className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-400 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 cursor-pointer shrink-0"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

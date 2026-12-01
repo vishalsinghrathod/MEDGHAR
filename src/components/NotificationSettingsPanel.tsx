@@ -152,21 +152,21 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
   };
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#0D1916] shadow-lg shadow-black/30 overflow-hidden">
+    <section className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-4 text-left hover:bg-white/5 transition cursor-pointer"
+        className="flex w-full flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-4 text-left hover:bg-slate-50 transition cursor-pointer"
       >
         <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/25 text-emerald-300">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600">
             <Settings2 className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm sm:text-base font-extrabold text-white">
+            <h2 className="text-sm sm:text-base font-extrabold text-slate-900">
               Automatic WhatsApp &amp; Email Setup
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Connect your shop WhatsApp &amp; Email once so every order triggers automatic alerts
               with customer address &amp; medicine list.
             </p>
@@ -175,10 +175,10 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
 
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <span
-            className={`inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+            className={`inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
               settings?.whatsappAutoConfigured
-                ? "bg-emerald-500/20 text-emerald-300"
-                : "bg-amber-400/15 text-amber-300"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                : "bg-amber-50 border-amber-200 text-amber-800"
             }`}
           >
             <MessageCircle className="h-3 w-3 shrink-0" />
@@ -187,10 +187,10 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
             </span>
           </span>
           <span
-            className={`inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+            className={`inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold border ${
               settings?.emailAutoConfigured
-                ? "bg-emerald-500/20 text-emerald-300"
-                : "bg-amber-400/15 text-amber-300"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                : "bg-amber-50 border-amber-200 text-amber-800"
             }`}
           >
             <Mail className="h-3 w-3 shrink-0" />
@@ -209,19 +209,19 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
       {open && (
         <form
           onSubmit={handleSave}
-          className="animate-fade-up border-t border-white/10 px-4 sm:px-5 py-5 space-y-5 bg-[#081210]"
+          className="animate-fade-up border-t border-slate-200 px-4 sm:px-5 py-5 space-y-5 bg-slate-50/70"
         >
-          <div className="rounded-2xl border border-white/10 bg-[#0D1916] p-4 space-y-3">
-            <h3 className="inline-flex items-center gap-2 text-sm font-extrabold text-white">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 text-xs">₹</span>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+            <h3 className="inline-flex items-center gap-2 text-sm font-extrabold text-slate-900">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs">₹</span>
               Owner Merchant UPI ID &amp; Custom Barcode QR
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Payments from customers go directly to this UPI ID or your uploaded/supplied barcode image.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Merchant UPI ID (e.g. medghar@okaxis) *
                 </label>
                 <input
@@ -229,11 +229,11 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                   value={merchantUpiId}
                   onChange={(e) => setMerchantUpiId(e.target.value)}
                   placeholder="e.g. medghar@okaxis, yourname@upi"
-                  className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2 text-sm font-mono font-semibold text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-mono font-semibold text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Custom Barcode / QR Image URL or Path
                 </label>
                 <input
@@ -241,7 +241,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                   value={customPaymentQrUrl}
                   onChange={(e) => setCustomPaymentQrUrl(e.target.value)}
                   placeholder="e.g. /payment-qr.png or image URL or Data URL"
-                  className="w-full rounded-xl border border-white/15 bg-[#081210] px-3.5 py-2 text-sm font-semibold text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
@@ -251,9 +251,9 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                 <img
                   src={customPaymentQrUrl}
                   alt="Custom Barcode Preview"
-                  className="h-20 w-20 object-contain rounded-lg border border-white/10 bg-white p-1"
+                  className="h-20 w-20 object-contain rounded-lg border border-slate-200 bg-white p-1"
                 />
-                <span className="text-xs text-emerald-300 font-medium">
+                <span className="text-xs text-emerald-700 font-medium">
                   Custom Barcode active! This QR image will be shown to customers at checkout.
                 </span>
               </div>
@@ -262,16 +262,16 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* WhatsApp Auto-Send Configuration */}
-            <div className="min-w-0 rounded-2xl border border-white/10 bg-[#0D1916] p-4 space-y-3.5">
+            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="inline-flex items-center gap-2 text-sm font-extrabold text-white">
-                  <MessageCircle className="h-4 w-4 text-emerald-400" />
+                <h3 className="inline-flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                  <MessageCircle className="h-4 w-4 text-emerald-600" />
                   1. Automatic WhatsApp Alerts
                 </h3>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Your WhatsApp Number (with 91 country code) *
                 </label>
                 <input
@@ -279,7 +279,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                   value={ownerWhatsappNumber}
                   onChange={(e) => setOwnerWhatsappNumber(e.target.value)}
                   placeholder="919832011223"
-                  className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -298,8 +298,8 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                     onClick={() => setWaMode(tab.id)}
                     className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                       waMode === tab.id
-                        ? "bg-emerald-500 text-slate-950"
-                        : "bg-white/10 text-slate-300 hover:bg-white/15"
+                        ? "bg-emerald-600 text-white"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                     }`}
                   >
                     {tab.label}
@@ -309,17 +309,17 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
 
               {waMode === "callmebot" && (
                 <div className="space-y-2.5">
-                  <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 text-[11px] text-slate-300 space-y-1">
-                    <p className="font-bold text-emerald-300">2-Minute Free WhatsApp Activation:</p>
-                    <p>1. Save phone <strong className="text-white">+34 644 71 81 99</strong> as &ldquo;CallMeBot&rdquo;.</p>
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-[11px] text-slate-600 space-y-1">
+                    <p className="font-bold text-emerald-800">2-Minute Free WhatsApp Activation:</p>
+                    <p>1. Save phone <strong className="text-slate-900">+34 644 71 81 99</strong> as &ldquo;CallMeBot&rdquo;.</p>
                     <p>
                       2. Send WhatsApp message:{" "}
-                      <code className="text-emerald-200">I allow callmebot to send me messages</code>
+                      <code className="text-emerald-700 font-semibold">I allow callmebot to send me messages</code>
                     </p>
                     <p>3. Paste the API Key you receive below.</p>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
                       CallMeBot API Key {settings?.hasCallMeBotKey ? "(Saved ✓)" : ""}
                     </label>
                     <input
@@ -329,7 +329,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                       placeholder={
                         settings?.hasCallMeBotKey ? "Leave blank to keep saved key" : "Enter CallMeBot API Key"
                       }
-                      className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
@@ -337,7 +337,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
 
               {waMode === "webhook" && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Webhook URL (WATI / AiSensy / Pabbly / Make / n8n)
                   </label>
                   <input
@@ -345,7 +345,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                     value={whatsappWebhookUrl}
                     onChange={(e) => setWhatsappWebhookUrl(e.target.value)}
                     placeholder="https://hook.eu1.make.com/..."
-                    className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                   />
                 </div>
               )}
@@ -357,21 +357,21 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                     value={twilioAccountSid}
                     onChange={(e) => setTwilioAccountSid(e.target.value)}
                     placeholder="Twilio Account SID (AC...)"
-                    className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                   />
                   <input
                     type="password"
                     value={twilioAuthToken}
                     onChange={(e) => setTwilioAuthToken(e.target.value)}
                     placeholder={settings?.hasTwilioToken ? "Saved ✓ (leave blank to keep)" : "Twilio Auth Token"}
-                    className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                   />
                   <input
                     type="text"
                     value={twilioWhatsappFrom}
                     onChange={(e) => setTwilioWhatsappFrom(e.target.value)}
                     placeholder="whatsapp:+14155238886"
-                    className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                   />
                 </div>
               )}
@@ -383,28 +383,28 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                     value={whatsappPhoneNumberId}
                     onChange={(e) => setWhatsappPhoneNumberId(e.target.value)}
                     placeholder="Meta Phone Number ID"
-                    className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                   />
                   <input
                     type="password"
                     value={whatsappCloudToken}
                     onChange={(e) => setWhatsappCloudToken(e.target.value)}
                     placeholder={settings?.hasMetaToken ? "Saved ✓ (leave blank to keep)" : "Meta Cloud API Token"}
-                    className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                   />
                 </div>
               )}
             </div>
 
             {/* Email Auto-Send Configuration */}
-            <div className="min-w-0 rounded-2xl border border-white/10 bg-[#0D1916] p-4 space-y-3.5">
-              <h3 className="inline-flex items-center gap-2 text-sm font-extrabold text-white">
-                <Mail className="h-4 w-4 text-emerald-400" />
+            <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 space-y-3.5">
+              <h3 className="inline-flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                <Mail className="h-4 w-4 text-emerald-600" />
                 2. Automatic Email Alerts
               </h3>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Shop Owner Email (Receives every order) *
                 </label>
                 <input
@@ -412,7 +412,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                   value={ownerEmail}
                   onChange={(e) => setOwnerEmail(e.target.value)}
                   placeholder="medgharsiliguri@gmail.com"
-                  className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -422,8 +422,8 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                   onClick={() => setEmailMode("smtp")}
                   className={`rounded-lg px-3 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                     emailMode === "smtp"
-                      ? "bg-emerald-500 text-slate-950"
-                      : "bg-white/10 text-slate-300 hover:bg-white/15"
+                      ? "bg-emerald-600 text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   }`}
                 >
                   Gmail / SMTP (App Password)
@@ -433,8 +433,8 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                   onClick={() => setEmailMode("resend")}
                   className={`rounded-lg px-3 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                     emailMode === "resend"
-                      ? "bg-emerald-500 text-slate-950"
-                      : "bg-white/10 text-slate-300 hover:bg-white/15"
+                      ? "bg-emerald-600 text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                   }`}
                 >
                   Resend API
@@ -443,8 +443,8 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
 
               {emailMode === "smtp" ? (
                 <div className="space-y-2.5">
-                  <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-2.5 text-[11px] text-slate-300">
-                    For Gmail: Google Account → Security → 2-Step Verification → <strong className="text-white">App Passwords</strong> → generate 16-character password.
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-[11px] text-slate-600">
+                    For Gmail: Google Account → Security → 2-Step Verification → <strong className="text-slate-900">App Passwords</strong> → generate 16-character password.
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <input
@@ -452,14 +452,14 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                       value={smtpHost}
                       onChange={(e) => setSmtpHost(e.target.value)}
                       placeholder="smtp.gmail.com"
-                      className="col-span-2 rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                      className="col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                     />
                     <input
                       type="number"
                       value={smtpPort}
                       onChange={(e) => setSmtpPort(e.target.value)}
                       placeholder="587"
-                      className="rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                     />
                   </div>
                   <input
@@ -467,7 +467,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                     value={smtpUser}
                     onChange={(e) => setSmtpUser(e.target.value)}
                     placeholder="Sender Gmail (e.g. medgharsiliguri@gmail.com)"
-                    className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                   />
                   <input
                     type="password"
@@ -478,12 +478,12 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                         ? "App Password Saved ✓ (leave blank to keep)"
                         : "16-char Gmail App Password"
                     }
-                    className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                   />
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Resend API Key {settings?.hasResendKey ? "(Saved ✓)" : ""}
                   </label>
                   <input
@@ -491,7 +491,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                     value={resendApiKey}
                     onChange={(e) => setResendApiKey(e.target.value)}
                     placeholder={settings?.hasResendKey ? "Leave blank to keep saved key" : "re_..."}
-                    className="w-full rounded-xl border border-white/15 bg-[#081210] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
                   />
                 </div>
               )}
@@ -499,7 +499,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
           </div>
 
           {saveMessage && (
-            <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-semibold text-emerald-200">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800">
               {saveMessage}
             </div>
           )}
@@ -511,17 +511,17 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
                   key={res.channel}
                   className={`rounded-xl border p-3 text-xs ${
                     res.status === "sent"
-                      ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-200"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                       : res.status === "failed"
-                      ? "border-rose-500/30 bg-rose-500/15 text-rose-200"
-                      : "border-sky-400/30 bg-sky-500/15 text-sky-200"
+                      ? "border-rose-200 bg-rose-50 text-rose-800"
+                      : "border-sky-200 bg-sky-50 text-sky-800"
                   }`}
                 >
                   <div className="flex items-center justify-between font-bold">
                     <span className="uppercase">{res.channel} • {res.provider}</span>
                     <span className="inline-flex items-center gap-1">
                       {res.status === "sent" ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                       ) : (
                         <AlertCircle className="h-3.5 w-3.5" />
                       )}
@@ -539,7 +539,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
               type="button"
               onClick={handleTestNotification}
               disabled={testing}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 disabled:opacity-60 cursor-pointer"
             >
               {testing ? (
                 <>
@@ -554,7 +554,7 @@ export function NotificationSettingsPanel({ defaultOpen = false }: { defaultOpen
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-sm hover:from-emerald-400 hover:to-teal-500 disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
             >
               {saving ? (
                 <>
