@@ -184,6 +184,19 @@ function mapRowToOrder(row: SupabaseOrderRow): OrderRecord {
   return baseOrder;
 }
 
+const VALID_YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function getIstDateYmd(isoOrDate: string | Date): string {
+  const date = typeof isoOrDate === "string" ? new Date(isoOrDate) : isoOrDate;
+  if (isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
 async function listLocalOrders(): Promise<OrderRecord[]> {
   try {
     const filePath = await getOrdersFilePath();
@@ -195,23 +208,62 @@ async function listLocalOrders(): Promise<OrderRecord[]> {
   }
 }
 
-export async function listOrders(): Promise<OrderRecord[]> {
+export async function listOrders(options?: {
+  dateYmd?: string | null;
+  limit?: number;
+}): Promise<OrderRecord[]> {
+  const cleanDate =
+    options?.dateYmd && VALID_YMD_RE.test(options.dateYmd) ? options.dateYmd : null;
+  const maxRows = options?.limit ?? 500;
+
   const supabase = getSupabaseAdminClient();
   if (supabase) {
-    const { data, error } = await supabase
+    let query = supabase
       .from("orders")
       .select("*")
-      .order("created_at", { ascending: false })
-      .limit(500);
+      .order("created_at", { ascending: false });
+
+    if (cleanDate) {
+      query = query
+        .gte("created_at", `${cleanDate}T00:00:00+05:30`)
+        .lte("created_at", `${cleanDate}T23:59:59.999+05:30`)
+        .limit(1000);
+    } else {
+      query = query.limit(maxRows);
+    }
+
+    const { data, error } = await query;
 
     if (error) {
       console.warn("Supabase listOrders fallback:", error.message);
-      return listLocalOrders();
+      const local = await listLocalOrders();
+      return cleanDate
+        ? local.filter((o) => getIstDateYmd(o.createdAt) === cleanDate)
+        : local;
     }
     return ((data || []) as SupabaseOrderRow[]).map(mapRowToOrder);
   }
 
-  return listLocalOrders();
+  const local = await listLocalOrders();
+  return cleanDate
+    ? local.filter((o) => getIstDateYmd(o.createdAt) === cleanDate)
+    : local;
+}
+
+export async function countTotalOrders(): Promise<number> {
+  const supabase = getSupabaseAdminClient();
+  if (supabase) {
+    const { count, error } = await supabase
+      .from("orders")
+      .select("order_id", { count: "exact", head: true });
+
+    if (!error && typeof count === "number") {
+      return count;
+    }
+  }
+
+  const local = await listLocalOrders();
+  return local.length;
 }
 
 export async function getOrderById(orderId: string): Promise<OrderRecord | null> {

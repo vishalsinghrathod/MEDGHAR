@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   BellRing,
+  Calendar,
   CheckCircle2,
   Clock,
   Database,
@@ -49,6 +50,40 @@ const STATUS_OPTIONS: { value: OrderStatus; label: string }[] = [
 ];
 
 type AdminTab = "tracker" | "bulk" | "settings";
+type DatePreset = "all" | "today" | "yesterday" | "7days" | "month" | "custom";
+
+function getIstYmd(value: Date | string): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  if (isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+function getIstDaysAgoYmd(daysAgo: number): string {
+  const now = new Date();
+  return getIstYmd(new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000));
+}
+
+function formatIstDateHeading(ymd: string): string {
+  if (!ymd) return "Unknown Date";
+  const todayYmd = getIstYmd(new Date());
+  const yesterdayYmd = getIstDaysAgoYmd(1);
+  const parsed = new Date(`${ymd}T12:00:00+05:30`);
+  const formatted = parsed.toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    weekday: "short",
+  });
+  if (ymd === todayYmd) return `Today • ${formatted}`;
+  if (ymd === yesterdayYmd) return `Yesterday • ${formatted}`;
+  return formatted;
+}
 
 function escapeCsvCell(value: string | number | undefined): string {
   const str = String(value ?? "").replace(/"/g, '""');
@@ -72,6 +107,7 @@ export default function AdminPanelPage() {
 
   const [activeTab, setActiveTab] = useState<AdminTab>("tracker");
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [totalAllTimeOrders, setTotalAllTimeOrders] = useState<number>(0);
   const [storageBackend, setStorageBackend] = useState<"supabase" | "local">("local");
   const [loading, setLoading] = useState(true);
   const [liveSync, setLiveSync] = useState(true);
@@ -79,6 +115,8 @@ export default function AdminPanelPage() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All");
+  const [datePreset, setDatePreset] = useState<DatePreset>("all");
+  const [customDate, setCustomDate] = useState<string>(() => getIstYmd(new Date()));
 
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [resendingId, setResendingId] = useState<string | null>(null);
@@ -95,28 +133,40 @@ export default function AdminPanelPage() {
     attachment: PrescriptionAttachment;
   } | null>(null);
 
-  const fetchOrders = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const res = await fetch("/api/orders", { cache: "no-store" });
-      const data = await res.json();
-      setOrders(Array.isArray(data.orders) ? data.orders : []);
-      if (data.storage === "supabase" || data.storage === "local") {
-        setStorageBackend(data.storage);
+  const activeServerDate = datePreset === "custom" && customDate ? customDate : "";
+
+  const fetchOrders = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const query = activeServerDate ? `?date=${encodeURIComponent(activeServerDate)}` : "";
+        const res = await fetch(`/api/orders${query}`, { cache: "no-store" });
+        const data = await res.json();
+        const incoming = Array.isArray(data.orders) ? data.orders : [];
+        setOrders(incoming);
+        if (typeof data.totalAllTimeOrders === "number") {
+          setTotalAllTimeOrders(data.totalAllTimeOrders);
+        } else if (!query) {
+          setTotalAllTimeOrders(incoming.length);
+        }
+        if (data.storage === "supabase" || data.storage === "local") {
+          setStorageBackend(data.storage);
+        }
+        setLastSyncedAt(
+          new Date().toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          })
+        );
+      } catch {
+        if (!silent) setOrders([]);
+      } finally {
+        if (!silent) setLoading(false);
       }
-      setLastSyncedAt(
-        new Date().toLocaleTimeString("en-IN", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-        })
-      );
-    } catch {
-      if (!silent) setOrders([]);
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, []);
+    },
+    [activeServerDate]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -127,9 +177,7 @@ export default function AdminPanelPage() {
         if (cancelled) return;
         setAuthenticated(Boolean(authData.authenticated));
         setAuthChecked(true);
-        if (authData.authenticated) {
-          await fetchOrders(false);
-        } else {
+        if (!authData.authenticated) {
           setLoading(false);
         }
       } catch {
@@ -144,7 +192,15 @@ export default function AdminPanelPage() {
     return () => {
       cancelled = true;
     };
-  }, [fetchOrders]);
+  }, []);
+
+  useEffect(() => {
+    if (!authenticated) return;
+    const timer = setTimeout(() => {
+      void fetchOrders(false);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [authenticated, fetchOrders]);
 
   useEffect(() => {
     if (!authenticated || !liveSync) return;
@@ -299,6 +355,7 @@ export default function AdminPanelPage() {
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setOrders((prev) => prev.filter((o) => o.orderId !== orderId));
+        setTotalAllTimeOrders((prev) => Math.max(0, prev - 1));
         setConfirmDeleteId(null);
         setActionFeedback({
           type: "success",
@@ -321,7 +378,7 @@ export default function AdminPanelPage() {
   };
 
   const metrics = useMemo(() => {
-    const todayStr = new Date().toDateString();
+    const todayYmd = getIstYmd(new Date());
     let todayCount = 0;
     let pendingRxCount = 0;
     let confirmedCount = 0;
@@ -333,7 +390,7 @@ export default function AdminPanelPage() {
     let delayedCount = 0;
 
     for (const order of orders) {
-      if (new Date(order.createdAt).toDateString() === todayStr) todayCount += 1;
+      if (getIstYmd(order.createdAt) === todayYmd) todayCount += 1;
       if (order.prescriptionStatus === "Pending Review") pendingRxCount += 1;
       if (order.status === "Order Confirmed" || order.status === "Preparing Order") confirmedCount += 1;
       if (order.status === "Out for Delivery") deliveringCount += 1;
@@ -369,7 +426,19 @@ export default function AdminPanelPage() {
 
   const filteredOrders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const todayYmd = getIstYmd(new Date());
+    const yesterdayYmd = getIstDaysAgoYmd(1);
+    const sevenDaysAgoYmd = getIstDaysAgoYmd(6);
+    const currentMonthPrefix = todayYmd.slice(0, 7);
+
     return orders.filter((order) => {
+      const orderYmd = getIstYmd(order.createdAt);
+      if (datePreset === "today" && orderYmd !== todayYmd) return false;
+      if (datePreset === "yesterday" && orderYmd !== yesterdayYmd) return false;
+      if (datePreset === "7days" && orderYmd < sevenDaysAgoYmd) return false;
+      if (datePreset === "month" && !orderYmd.startsWith(currentMonthPrefix)) return false;
+      if (datePreset === "custom" && customDate && orderYmd !== customDate) return false;
+
       if (statusFilter !== "All" && order.status !== statusFilter) return false;
       if (!q) return true;
 
@@ -391,7 +460,38 @@ export default function AdminPanelPage() {
         medText.includes(q)
       );
     });
-  }, [orders, searchQuery, statusFilter]);
+  }, [orders, searchQuery, statusFilter, datePreset, customDate]);
+
+  const filteredSummary = useMemo(() => {
+    return filteredOrders.reduce(
+      (acc, order) => {
+        acc.count += 1;
+        acc.totalValue += order.totalAmount || 0;
+        return acc;
+      },
+      { count: 0, totalValue: 0 }
+    );
+  }, [filteredOrders]);
+
+  const ordersByDate = useMemo(() => {
+    const groups = new Map<string, { dateYmd: string; label: string; orders: OrderRecord[]; totalValue: number }>();
+    for (const order of filteredOrders) {
+      const ymd = getIstYmd(order.createdAt) || "unknown";
+      let group = groups.get(ymd);
+      if (!group) {
+        group = {
+          dateYmd: ymd,
+          label: formatIstDateHeading(ymd),
+          orders: [],
+          totalValue: 0,
+        };
+        groups.set(ymd, group);
+      }
+      group.orders.push(order);
+      group.totalValue += order.totalAmount || 0;
+    }
+    return Array.from(groups.values());
+  }, [filteredOrders]);
 
   const handleExportCsv = () => {
     const headers = [
@@ -605,7 +705,7 @@ export default function AdminPanelPage() {
                     : "bg-white/10 text-slate-300"
                 }`}
               >
-                {orders.length}
+                {totalAllTimeOrders || orders.length}
               </span>
             </button>
             <button
@@ -700,14 +800,14 @@ export default function AdminPanelPage() {
             <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
               <div className="rounded-2xl border border-emerald-500/20 bg-[#081813] p-4 shadow-xl">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-400">
-                  <span>Total Orders</span>
+                  <span>All-Time Total Orders</span>
                   <Package className="h-4 w-4 text-emerald-400" />
                 </div>
                 <p className="mt-2 text-2xl font-extrabold text-white tabular-nums">
-                  {metrics.totalCount}
+                  {totalAllTimeOrders}
                 </p>
                 <p className="mt-0.5 text-[11px] font-semibold text-emerald-400">
-                  {metrics.todayCount} today
+                  {metrics.todayCount} today • Aaj tak total
                 </p>
               </div>
 
@@ -792,6 +892,69 @@ export default function AdminPanelPage() {
                 )}
               </div>
 
+              {/* Date Filter Controls + Summary */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-emerald-500/15 pb-3">
+                <div className="no-scrollbar flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 mr-1">
+                    <Calendar className="h-3.5 w-3.5 text-emerald-400" />
+                    Date:
+                  </span>
+                  {(
+                    [
+                      { id: "all", label: "All Dates" },
+                      { id: "today", label: "Today" },
+                      { id: "yesterday", label: "Yesterday" },
+                      { id: "7days", label: "Last 7 Days" },
+                      { id: "month", label: "This Month" },
+                    ] as const
+                  ).map((preset) => {
+                    const active = datePreset === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => setDatePreset(preset.id)}
+                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer ${
+                          active
+                            ? "bg-emerald-500 text-slate-950 font-bold shadow-md shadow-emerald-500/20"
+                            : "border border-white/10 bg-[#061510] text-slate-300 hover:border-emerald-500/30 hover:text-emerald-300"
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-[#061510] px-2.5 py-1">
+                    <span className="text-[11px] font-semibold text-slate-400">Pick Date:</span>
+                    <input
+                      type="date"
+                      value={customDate}
+                      max={getIstYmd(new Date())}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val) {
+                          setCustomDate(val);
+                          setDatePreset("custom");
+                        }
+                      }}
+                      aria-label="Filter orders by exact date"
+                      className={`bg-transparent text-xs font-bold focus:outline-none cursor-pointer [color-scheme:dark] ${
+                        datePreset === "custom" ? "text-emerald-300" : "text-slate-300"
+                      }`}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs text-slate-300 shrink-0">
+                  <span className="rounded-lg border border-emerald-500/20 bg-[#061510] px-2.5 py-1 font-semibold tabular-nums">
+                    Showing <strong className="text-white">{filteredSummary.count}</strong>{" "}
+                    {filteredSummary.count === 1 ? "order" : "orders"} •{" "}
+                    <strong className="text-emerald-400">₹{filteredSummary.totalValue}</strong>
+                  </span>
+                </div>
+              </div>
+
               <div className="no-scrollbar flex w-full min-w-0 items-center gap-2 overflow-x-auto pb-0.5">
                 {["All", "Order Placed", "Prescription Under Review", "Order Confirmed", "Preparing Order", "Out for Delivery", "Delivered"].map(
                   (tab) => {
@@ -837,6 +1000,7 @@ export default function AdminPanelPage() {
                     onClick={() => {
                       setSearchQuery("");
                       setStatusFilter("All");
+                      setDatePreset("all");
                     }}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-bold text-slate-950 cursor-pointer shadow-md shadow-emerald-500/20"
                   >
@@ -845,8 +1009,27 @@ export default function AdminPanelPage() {
                 )}
               </div>
             ) : (
-              <div className="space-y-4">
-                {filteredOrders.map((order, idx) => {
+              <div className="space-y-6">
+                {ordersByDate.map((dateGroup) => (
+                  <div key={dateGroup.dateYmd} className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/20 bg-[#081813]/90 px-4 py-2.5">
+                      <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
+                        <Calendar className="h-4 w-4 text-emerald-400 shrink-0" />
+                        <span>{dateGroup.label}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs font-bold text-slate-300 tabular-nums">
+                        <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-white">
+                          {dateGroup.orders.length}{" "}
+                          {dateGroup.orders.length === 1 ? "Order" : "Orders"}
+                        </span>
+                        <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[11px] text-emerald-300">
+                          ₹{dateGroup.totalValue}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-4">
+                      {dateGroup.orders.map((order, idx) => {
                   const cleanCustomerDigits = order.customerPhone.replace(/[^\d]/g, "");
                   const customerWaPhone =
                     cleanCustomerDigits.length === 10
@@ -1278,6 +1461,9 @@ export default function AdminPanelPage() {
                     </article>
                   );
                 })}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </>

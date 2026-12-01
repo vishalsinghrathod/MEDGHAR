@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
-import { listOrders, saveOrder } from "@/lib/order-store";
+import { countTotalOrders, listOrders, saveOrder } from "@/lib/order-store";
 import { sendEmailNotification, sendWhatsAppNotification } from "@/lib/notifications";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { OrderRecord, OrderRequestPayload, PaymentMethod, PaymentStatus, PrescriptionAttachment } from "@/types/medicine";
@@ -48,13 +48,21 @@ function sanitizePrescriptions(raw: unknown): PrescriptionAttachment[] {
   return valid;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const orders = await listOrders();
+  const { searchParams } = new URL(request.url);
+  const dateParam = searchParams.get("date")?.trim() || null;
+
+  const [orders, totalAllTimeOrders] = await Promise.all([
+    listOrders({ dateYmd: dateParam }),
+    countTotalOrders(),
+  ]);
+
   return NextResponse.json({
     orders,
+    totalAllTimeOrders,
     storage: isSupabaseConfigured() ? "supabase" : "local",
   });
 }
