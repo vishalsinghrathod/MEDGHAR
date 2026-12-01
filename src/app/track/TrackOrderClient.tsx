@@ -23,6 +23,8 @@ import { MedgharLogo } from "@/components/MedgharLogo";
 import { OrderRecord, OrderStatus } from "@/types/medicine";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { useLanguage } from "@/components/LanguageContext";
+import { UpiManualPayActions } from "@/components/UpiManualPayActions";
+import { DEFAULT_MERCHANT_UPI_ID } from "@/lib/upi-qr";
 
 function getTimelineIndex(status: OrderStatus): number {
   switch (status) {
@@ -63,7 +65,7 @@ export default function TrackOrderClient() {
   const [utrSuccess, setUtrSuccess] = useState<string | null>(null);
   const [utrError, setUtrError] = useState<string | null>(null);
   const [submittingUtr, startUtrTransition] = useTransition();
-  const [customPaymentQrUrl, setCustomPaymentQrUrl] = useState<string | null>(null);
+  const [customPaymentQrUrl, setCustomPaymentQrUrl] = useState<string | null>("/payment-qr.png");
 
   useEffect(() => {
     async function loadPublicSettings() {
@@ -475,31 +477,12 @@ export default function TrackOrderClient() {
                       </div>
                     )}
 
-                    {/* UTR Input Form */}
+                    {/* Manual Mobile No. / UPI ID & UTR Input Form */}
                     <div className="space-y-3">
-                      {/* Direct Mobile Pay CTA */}
-                      <div className="p-3.5 rounded-2xl bg-[#061510] border border-emerald-500/25 space-y-2">
-                        <p className="text-xs font-extrabold text-white">
-                          Pay Directly Using Mobile UPI App:
-                        </p>
-                        <div className="grid grid-cols-2 gap-2">
-                          <a
-                            href={`intent://pay?pa=8250170240%40ybl&pn=VISHAL%20RAJ%20SINGH&am=${searchedOrder.totalAmount.toFixed(2)}&cu=INR#Intent;scheme=upi;package=com.phonepe.app;end;`}
-                            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#5f259f] border border-purple-400/40 px-3 py-2 text-xs font-bold text-white shadow-md hover:bg-[#6c2bb3] cursor-pointer text-center"
-                          >
-                            Pay with PhonePe
-                          </a>
-                          <a
-                            href={`upi://pay?pa=8250170240%40ybl&pn=VISHAL%20RAJ%20SINGH&am=${searchedOrder.totalAmount.toFixed(2)}&cu=INR`}
-                            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 cursor-pointer text-center"
-                          >
-                            ⚡ Other UPI Apps
-                          </a>
-                        </div>
-                        <p className="text-[10px] text-slate-400">
-                          Opens your UPI app with exact amount ₹{searchedOrder.totalAmount} ready to pay.
-                        </p>
-                      </div>
+                      <UpiManualPayActions
+                        amount={searchedOrder.totalAmount}
+                        merchantUpiId={searchedOrder.merchantUpiId || DEFAULT_MERCHANT_UPI_ID}
+                      />
 
                       <div className="space-y-1">
                         <label className="text-xs font-bold text-white block">

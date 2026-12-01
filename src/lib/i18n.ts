@@ -210,6 +210,11 @@ export interface TranslationDictionary {
     continueBrowsing: string;
     orderHeadingPrefix: string;
     paymentCodPrefix: string;
+    payViaMobileLabel: string;
+    copyMobileNo: string;
+    copiedMobile: string;
+    paySafeTitle: string;
+    paySafeBody: string;
   };
   customModal: {
     title: string;
@@ -490,6 +495,11 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       continueBrowsing: "Continue Browsing",
       orderHeadingPrefix: "Order #",
       paymentCodPrefix: "Payment: Cash on Delivery",
+      payViaMobileLabel: "PhonePe / GPay Mobile No.:",
+      copyMobileNo: "Copy Mobile No.",
+      copiedMobile: "Number Copied!",
+      paySafeTitle: "How to Pay Safely (Zero Decline):",
+      paySafeBody: "Open PhonePe, GPay, or Paytm and pay via Mobile Number, UPI ID, or Scan/Gallery QR above — direct browser links are blocked by UPI apps for security.",
     },
     customModal: {
       title: "Request Unlisted Medicine",
@@ -771,6 +781,11 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       continueBrowsing: "और दवाइयाँ देखें",
       orderHeadingPrefix: "ऑर्डर #",
       paymentCodPrefix: "भुगतान: कैश ऑन डिलीवरी",
+      payViaMobileLabel: "PhonePe / GPay मोबाइल नंबर:",
+      copyMobileNo: "नंबर कॉपी करें",
+      copiedMobile: "नंबर कॉपी हो गया!",
+      paySafeTitle: "बिना किसी रुकावट के भुगतान कैसे करें:",
+      paySafeBody: "सीधे ब्राउज़र लिंक UPI ऐप्स द्वारा ब्लॉक कर दिए जाते हैं। अपने PhonePe, GPay या Paytm में ऊपर दिए गए मोबाइल नंबर, UPI ID या QR कोड से आसानी से भुगतान करें।",
     },
     customModal: {
       title: "अन्य दवाई का अनुरोध करें",
@@ -1048,6 +1063,11 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       continueBrowsing: "আরও ওষুধ দেখুন",
       orderHeadingPrefix: "অর্ডার #",
       paymentCodPrefix: "পেমেন্ট: ক্যাশ অন ডেলিভারি",
+      payViaMobileLabel: "PhonePe / GPay মোবাইল নম্বর:",
+      copyMobileNo: "নম্বর কপি করুন",
+      copiedMobile: "নম্বর কপি হয়েছে!",
+      paySafeTitle: "নিরাপদে পেমেন্ট করার নিয়ম (কোনো এরর ছাড়াই):",
+      paySafeBody: "নিরাপত্তার কারণে ব্রাউজার লিঙ্ক UPI অ্যাপ ব্লক করে। তাই আপনার PhonePe, GPay বা Paytm খুলে উপরের মোবাইল নম্বর, UPI ID বা QR কোড স্ক্যান করে পেমেন্ট করুন।",
     },
     customModal: {
       title: "তালিকাবহির্ভূত ওষুধ অনুরোধ করুন",
@@ -1323,6 +1343,11 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       continueBrowsing: "थप औषधि हेर्नुहोस्",
       orderHeadingPrefix: "अर्डर #",
       paymentCodPrefix: "भुक्तानी: क्यास अन डेलिभरी",
+      payViaMobileLabel: "PhonePe / GPay मोबाइल नं.:",
+      copyMobileNo: "नम्बर कपी गर्नुहोस्",
+      copiedMobile: "नम्बर कपी भयो!",
+      paySafeTitle: "सुरक्षित भुक्तानी गर्ने तरिका (बिना रोक):",
+      paySafeBody: "सुरक्षाका कारण ब्राउजर लिङ्क UPI एपहरूले रोक्छन्। आफ्नो PhonePe, GPay वा Paytm खोलेर माथिको मोबाइल नम्बर, UPI ID वा QR कोड स्क्यान गरी भुक्तानी गर्नुहोस्।",
     },
     customModal: {
       title: "नभएको औषधि अनुरोध गर्नुहोस्",

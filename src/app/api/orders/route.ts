@@ -6,7 +6,7 @@ import { isSupabaseConfigured } from "@/lib/supabase";
 import { OrderRecord, OrderRequestPayload, PaymentMethod, PaymentStatus, PrescriptionAttachment } from "@/types/medicine";
 import { isServiceableSiliguri, calculateDeliveryFee } from "@/lib/delivery-config";
 import { getEffectiveNotificationConfig } from "@/lib/notification-config";
-import { generateUpiQrDataUrl } from "@/lib/upi-qr";
+import { generateUpiQrDataUrl, DEFAULT_MERCHANT_UPI_ID, MERCHANT_NAME } from "@/lib/upi-qr";
 
 const ALLOWED_RX_DATA_URL_RE = /^data:(image\/(?:jpeg|jpg|png|webp|heic|heif)|application\/pdf);base64,([A-Za-z0-9+/=]+)$/i;
 const MAX_RX_FILES = 4;
@@ -127,14 +127,14 @@ export async function POST(request: Request) {
     const createdAt = new Date().toISOString();
 
     const notifConfig = await getEffectiveNotificationConfig();
-    const merchantUpiId = notifConfig.merchantUpiId || "medghar@upi";
+    const merchantUpiId = notifConfig.merchantUpiId || DEFAULT_MERCHANT_UPI_ID;
 
     // Dynamic UPI QR code generation if UPI is selected
     let upiQrDataUrl: string | undefined = undefined;
     if (isUpi) {
       upiQrDataUrl = await generateUpiQrDataUrl({
         merchantUpiId,
-        merchantName: notifConfig.ownerShopName || "MEDGHAR Siliguri Pharmacy",
+        merchantName: MERCHANT_NAME,
         amount: totalAmount,
         orderId,
         note: `MEDGHAR Order ${orderId}`,

@@ -16,9 +16,7 @@ import {
   LocateFixed,
   FileImage,
   QrCode,
-  Copy,
   Download,
-  Check,
 } from "lucide-react";
 import {
   CartItem,
@@ -34,10 +32,10 @@ import {
   calculateDeliveryFee,
 } from "@/lib/delivery-config";
 import { detectBrowserLocation, DetectedLocationResult } from "@/lib/geolocation";
-import { PrescriptionUploader } from "./PrescriptionUploader";
-import { buildUpiPaymentUri } from "@/lib/upi-qr";
+import { buildUpiPaymentUri, DEFAULT_MERCHANT_UPI_ID } from "@/lib/upi-qr";
 import QRCode from "qrcode";
 import { useLanguage } from "./LanguageContext";
+import { UpiManualPayActions } from "./UpiManualPayActions";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -106,12 +104,11 @@ export function CartDrawer({
   const [customerUtr, setCustomerUtr] = useState("");
   const [submittingUtr, setSubmittingUtr] = useState(false);
   const [utrSuccess, setUtrSuccess] = useState(false);
-  const [copiedUpi, setCopiedUpi] = useState(false);
 
   // Dynamic preview QR during checkout
   const [checkoutQrUrl, setCheckoutQrUrl] = useState<string>("");
-  const [merchantUpiId, setMerchantUpiId] = useState<string>("medghar@upi");
-  const [customPaymentQrUrl, setCustomPaymentQrUrl] = useState<string | null>(null);
+  const [merchantUpiId, setMerchantUpiId] = useState<string>(DEFAULT_MERCHANT_UPI_ID);
+  const [customPaymentQrUrl, setCustomPaymentQrUrl] = useState<string | null>("/payment-qr.png");
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -317,13 +314,6 @@ export function CartDrawer({
     } finally {
       setSubmittingUtr(false);
     }
-  };
-
-  const handleCopyUpiId = () => {
-    const upi = confirmedOrder?.merchantUpiId || merchantUpiId;
-    navigator.clipboard.writeText(upi);
-    setCopiedUpi(true);
-    setTimeout(() => setCopiedUpi(false), 2000);
   };
 
   return (
@@ -783,78 +773,40 @@ export function CartDrawer({
                       </span>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-center gap-3 bg-[#061510] p-3 rounded-xl border border-emerald-500/20">
+                    <div className="flex flex-col sm:flex-row items-center sm:items-start gap-3 bg-[#061510] p-3 rounded-xl border border-emerald-500/20">
                       {customPaymentQrUrl ? (
-                        <div className="relative flex flex-col items-center">
+                        <div className="relative flex flex-col items-center shrink-0">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={customPaymentQrUrl}
                             alt="MEDGHAR Payment Barcode QR"
                             className="h-32 w-32 shrink-0 object-contain rounded-xl border-2 border-emerald-500/40 bg-[#060D0B] p-1.5 shadow-lg"
                           />
-                          <span className="mt-1 text-[10px] font-bold text-emerald-400">{t.cartDrawer.scanAnyUpi}</span>
+                          <a
+                            href={customPaymentQrUrl}
+                            download="medghar-upi-qr.png"
+                            className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 hover:underline"
+                          >
+                            <Download className="h-3 w-3" /> {t.cartDrawer.saveQrCode}
+                          </a>
                         </div>
                       ) : checkoutQrUrl ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={checkoutQrUrl}
-                          alt="Dynamic UPI QR"
-                          className="h-32 w-32 shrink-0 object-contain rounded-xl border-2 border-emerald-500/40 bg-white p-1 shadow-lg"
-                        />
+                        <div className="flex flex-col items-center shrink-0">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={checkoutQrUrl}
+                            alt="Dynamic UPI QR"
+                            className="h-32 w-32 shrink-0 object-contain rounded-xl border-2 border-emerald-500/40 bg-white p-1 shadow-lg"
+                          />
+                          <span className="mt-1 text-[10px] font-bold text-emerald-400">{t.cartDrawer.scanAnyUpi}</span>
+                        </div>
                       ) : (
                         <div className="h-32 w-32 shrink-0 rounded-xl bg-white/5 flex items-center justify-center text-xs text-slate-400">
                           {t.cartDrawer.generatingQr}
                         </div>
                       )}
 
-                      <div className="min-w-0 flex-1 space-y-2 text-xs text-slate-300">
-                        <p>
-                          <strong className="text-white">{t.cartDrawer.merchantUpiId}</strong>{" "}
-                          <code className="bg-white/10 px-1.5 py-0.5 rounded font-bold text-emerald-300">
-                            {merchantUpiId}
-                          </code>
-                        </p>
-                        <button
-                          type="button"
-                          onClick={handleCopyUpiId}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:underline cursor-pointer"
-                        >
-                          {copiedUpi ? (
-                            <>
-                              <Check className="h-3 w-3" /> {t.cartDrawer.copied}
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-3 w-3" /> {t.cartDrawer.copyUpiId}
-                            </>
-                          )}
-                        </button>
-
-                        {/* Mobile Direct Pay Buttons */}
-                        <div className="pt-1.5 space-y-1.5">
-                          <p className="text-[11px] font-bold text-white flex items-center gap-1">
-                            <span>{t.cartDrawer.directPayTitle}</span>
-                          </p>
-                          <div className="grid grid-cols-2 gap-2">
-                            <a
-                              href={`intent://pay?pa=8250170240%40ybl&pn=VISHAL%20RAJ%20SINGH&am=${grandTotal.toFixed(2)}&cu=INR#Intent;scheme=upi;package=com.phonepe.app;end;`}
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#5f259f] border border-purple-400/40 px-2.5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#6c2bb3] cursor-pointer"
-                            >
-                              <span>{t.cartDrawer.payWithPhonePe}</span>
-                            </a>
-                            <a
-                              href={`upi://pay?pa=8250170240%40ybl&pn=VISHAL%20RAJ%20SINGH&am=${grandTotal.toFixed(2)}&cu=INR`}
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 px-2.5 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 cursor-pointer"
-                            >
-                              <span>{t.cartDrawer.otherUpiApps}</span>
-                            </a>
-                          </div>
-                        </div>
-
-                        <p className="text-[11px] text-slate-400 pt-0.5">
-                          {t.cartDrawer.tapToPayNote}
-                        </p>
-                      </div>
+                      <UpiManualPayActions amount={grandTotal} merchantUpiId={merchantUpiId} />
                     </div>
                   </div>
                 )}
@@ -913,47 +865,11 @@ export function CartDrawer({
                       </div>
                     )}
 
-                      <div className="flex-1 space-y-2.5 text-xs text-slate-300">
-                        <div>
-                          <span className="text-slate-400 block font-medium">{t.cartDrawer.merchantUpiId}</span>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <code className="bg-[#09221B] px-2 py-1 rounded border border-emerald-500/30 font-bold text-emerald-300 text-xs">
-                              {confirmedOrder.merchantUpiId || merchantUpiId}
-                            </code>
-                            <button
-                              type="button"
-                              onClick={handleCopyUpiId}
-                              className="p-1 text-slate-400 hover:text-emerald-300 cursor-pointer"
-                              title={t.cartDrawer.copyUpiId}
-                            >
-                              {copiedUpi ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Direct Mobile UPI Pay Link */}
-                        <div className="p-3 rounded-xl bg-[#09221B] border border-emerald-500/30 space-y-2">
-                          <p className="font-extrabold text-white text-xs flex items-center gap-1.5">
-                            <span>{t.cartDrawer.directPayOnMobile} (₹{confirmedOrder.totalAmount})</span>
-                          </p>
-                          <div className="grid grid-cols-2 gap-2">
-                            <a
-                              href={`intent://pay?pa=8250170240%40ybl&pn=VISHAL%20RAJ%20SINGH&am=${confirmedOrder.totalAmount.toFixed(2)}&cu=INR#Intent;scheme=upi;package=com.phonepe.app;end;`}
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#5f259f] border border-purple-400/40 px-3 py-2 text-xs font-bold text-white shadow-md hover:bg-[#6c2bb3] cursor-pointer text-center"
-                            >
-                              {t.cartDrawer.payWithPhonePe}
-                            </a>
-                            <a
-                              href={`upi://pay?pa=8250170240%40ybl&pn=VISHAL%20RAJ%20SINGH&am=${confirmedOrder.totalAmount.toFixed(2)}&cu=INR`}
-                              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:from-emerald-400 hover:to-teal-400 cursor-pointer text-center"
-                            >
-                              {t.cartDrawer.otherUpiApps}
-                            </a>
-                          </div>
-                          <p className="text-[10px] text-slate-400">
-                            {t.cartDrawer.prefilledNote}
-                          </p>
-                        </div>
+                      <div className="flex-1 space-y-2.5 text-xs text-slate-300 min-w-0 w-full">
+                        <UpiManualPayActions
+                          amount={confirmedOrder.totalAmount}
+                          merchantUpiId={confirmedOrder.merchantUpiId || merchantUpiId}
+                        />
 
                         <div className="text-[11px] text-slate-400 leading-relaxed bg-amber-400/10 p-2.5 rounded-lg border border-amber-400/25 text-amber-200">
                           <strong>{t.cartDrawer.verificationPolicyTitle}</strong> {t.cartDrawer.verificationPolicyBody}

@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 
 export const DEFAULT_MERCHANT_UPI_ID = "8250170240@ybl";
+export const DEFAULT_MERCHANT_MOBILE = "8250170240";
 export const MERCHANT_NAME = "VISHAL RAJ SINGH";
 
 export interface UpiPaymentParams {
@@ -12,10 +13,31 @@ export interface UpiPaymentParams {
 }
 
 /**
- * Builds the official minimal standard NPCI UPI Payment URI
- * e.g. upi://pay?pa=8250170240@ybl&pn=VISHAL%20RAJ%20SINGH&am=499.00&cu=INR
- * Note: Keeping strictly minimal (pa, pn, am, cu) is required by PhonePe & GPay
- * to avoid "Something went wrong" validation crashes.
+ * Extracts a 10-digit Indian mobile number from a phone-based UPI ID (e.g. 8250170240@ybl),
+ * falling back to DEFAULT_MERCHANT_MOBILE when applicable.
+ */
+export function extractMobileFromUpiId(upiId?: string | null): string {
+  const handle = (upiId || DEFAULT_MERCHANT_UPI_ID).split("@")[0] || "";
+  const digits = handle.replace(/[^\d]/g, "");
+  if (digits.length === 10) {
+    return digits;
+  }
+  return DEFAULT_MERCHANT_MOBILE;
+}
+
+/**
+ * Detects whether the VPA appears to be a personal P2P UPI ID (e.g. 10-digit@ybl).
+ * PhonePe/GPay security policies block browser intents and P2P QR payloads with
+ * unverified `am=` or mismatched `pn=`, whereas the standard static PhonePe format
+ * (`pa`, `pn`, `mc=0000`, `mode=02`, `purpose=00`) scans cleanly everywhere.
+ */
+function isPersonalP2pVpa(upiId: string): boolean {
+  return /^\d{10}@[a-z0-9]+$/i.test(upiId.trim());
+}
+
+/**
+ * Builds a clean, PhonePe/GPay-compatible NPCI UPI QR payload.
+ * Uses `%20` encoding instead of `+` so every scanner parses the payee name identically.
  */
 export function buildUpiPaymentUri({
   merchantUpiId,
@@ -23,84 +45,26 @@ export function buildUpiPaymentUri({
   amount,
 }: UpiPaymentParams): string {
   const cleanUpi = (merchantUpiId || DEFAULT_MERCHANT_UPI_ID).trim();
+  const cleanName = (merchantName || MERCHANT_NAME).trim();
+
+  if (isPersonalP2pVpa(cleanUpi)) {
+    return (
+      `upi://pay?pa=${cleanUpi}` +
+      `&pn=${encodeURIComponent(cleanName)}` +
+      `&mc=0000&mode=02&purpose=00`
+    );
+  }
+
   const cleanAmount = Number(amount).toFixed(2);
-
-  const params = new URLSearchParams({
-    pa: cleanUpi,
-    pn: merchantName,
-    am: cleanAmount,
-    cu: "INR",
-  });
-
-  return `upi://pay?${params.toString()}`;
+  return (
+    `upi://pay?pa=${encodeURIComponent(cleanUpi)}` +
+    `&pn=${encodeURIComponent(cleanName)}` +
+    `&am=${cleanAmount}&cu=INR`
+  );
 }
 
 /**
- * Builds Android Chrome Intent URI specifically targeted to the PhonePe package
- * to cleanly launch the app directly without generic chooser failure.
- */
-export function buildPhonePeIntentUri({
-  merchantUpiId,
-  merchantName = MERCHANT_NAME,
-  amount,
-}: UpiPaymentParams): string {
-  const cleanUpi = (merchantUpiId || DEFAULT_MERCHANT_UPI_ID).trim();
-  const cleanAmount = Number(amount).toFixed(2);
-
-  const query = new URLSearchParams({
-    pa: cleanUpi,
-    pn: merchantName,
-    am: cleanAmount,
-    cu: "INR",
-  }).toString();
-
-  return `intent://pay?${query}#Intent;scheme=upi;package=com.phonepe.app;end;`;
-}
-
-/**
- * Builds Android Chrome Intent URI specifically targeted to Google Pay
- */
-export function buildGPayIntentUri({
-  merchantUpiId,
-  merchantName = MERCHANT_NAME,
-  amount,
-}: UpiPaymentParams): string {
-  const cleanUpi = (merchantUpiId || DEFAULT_MERCHANT_UPI_ID).trim();
-  const cleanAmount = Number(amount).toFixed(2);
-
-  const query = new URLSearchParams({
-    pa: cleanUpi,
-    pn: merchantName,
-    am: cleanAmount,
-    cu: "INR",
-  }).toString();
-
-  return `intent://pay?${query}#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end;`;
-}
-
-/**
- * Builds Android Chrome Intent URI specifically targeted to Paytm
- */
-export function buildPaytmIntentUri({
-  merchantUpiId,
-  merchantName = MERCHANT_NAME,
-  amount,
-}: UpiPaymentParams): string {
-  const cleanUpi = (merchantUpiId || DEFAULT_MERCHANT_UPI_ID).trim();
-  const cleanAmount = Number(amount).toFixed(2);
-
-  const query = new URLSearchParams({
-    pa: cleanUpi,
-    pn: merchantName,
-    am: cleanAmount,
-    cu: "INR",
-  }).toString();
-
-  return `intent://pay?${query}#Intent;scheme=upi;package=net.one97.paytm;end;`;
-}
-
-/**
- * Generates high-contrast, scannable PNG Data URL for the dynamic UPI payment QR
+ * Generates high-contrast, scannable PNG Data URL for the UPI payment QR.
  */
 export async function generateUpiQrDataUrl(params: UpiPaymentParams): Promise<string> {
   const uri = buildUpiPaymentUri(params);
@@ -110,13 +74,12 @@ export async function generateUpiQrDataUrl(params: UpiPaymentParams): Promise<st
       margin: 2,
       width: 320,
       color: {
-        dark: "#064e3b", // Deep emerald for brand consistency
+        dark: "#064e3b",
         light: "#ffffff",
       },
     });
   } catch (error) {
     console.error("Failed to generate UPI QR code:", error);
-    // Fallback black & white QR
     return await QRCode.toDataURL(uri, {
       errorCorrectionLevel: "L",
       margin: 1,
@@ -126,31 +89,9 @@ export async function generateUpiQrDataUrl(params: UpiPaymentParams): Promise<st
 }
 
 /**
- * Validates standard Indian Bank/UPI 12-digit UTR (Unique Transaction Reference)
+ * Validates standard Indian Bank/UPI 12-digit UTR (Unique Transaction Reference).
  */
 export function validateUtrReference(utr: string): boolean {
   const clean = (utr || "").trim();
-  // Standard UPI UTRs are 12 digits, but some netbanking ref IDs are alphanumeric (10-22 chars)
   return /^[A-Za-z0-9]{8,24}$/.test(clean);
-}
-
-/**
- * Builds app-specific UPI deep link intents for mobile users:
- * - Generic UPI (system app chooser)
- * - Google Pay
- * - PhonePe
- * - Paytm
- * - BHIM
- */
-export function buildUpiAppLinks(params: UpiPaymentParams) {
-  const genericUri = buildUpiPaymentUri(params);
-  const rawQuery = genericUri.replace("upi://pay?", "");
-
-  return {
-    generic: genericUri,
-    phonepe: `phonepe://pay?${rawQuery}`,
-    gpay: `gpay://upi/pay?${rawQuery}`,
-    paytm: `paytmmp://pay?${rawQuery}`,
-    bhim: `bhim://pay?${rawQuery}`,
-  };
 }

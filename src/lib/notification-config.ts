@@ -140,7 +140,7 @@ export async function getEffectiveNotificationConfig(): Promise<EffectiveNotific
       process.env.OWNER_SHOP_NAME || stored.ownerShopName || "MEDGHAR Siliguri Pharmacy",
     ownerWhatsappNumber: rawWhatsapp,
     ownerEmail: rawEmail,
-    merchantUpiId: (process.env.MERCHANT_UPI_ID || stored.merchantUpiId || "medghar@upi").trim(),
+    merchantUpiId: (process.env.MERCHANT_UPI_ID || stored.merchantUpiId || "8250170240@ybl").trim(),
     customPaymentQrUrl: (process.env.CUSTOM_PAYMENT_QR_URL || stored.customPaymentQrUrl || "").trim(),
     smtpHost: process.env.SMTP_HOST || stored.smtpHost || "smtp.gmail.com",
     smtpPort: Number(process.env.SMTP_PORT || stored.smtpPort || 587),
