@@ -78,6 +78,9 @@ export interface TranslationDictionary {
     genuineValue: string;
     genuineLabel: string;
     freeOrderLabel: string;
+    youCanAlsoOrderVia: string;
+    whatsappOrder: string;
+    callOrder: string;
   };
   catalog: {
     categories: Record<MedicineCategory, string>;
@@ -306,10 +309,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
     },
     hero: {
       badge: "Siliguri's Local Online Pharmacy",
-      titlePrefix: "Order medicines online in Siliguri —",
-      titleHighlight: "12-Hour Delivery",
+      titlePrefix: "Get medicines fast",
+      titleHighlight: "within 12 hours in Siliguri",
       subtitle: "Search medicines or upload your doctor's prescription.",
-      searchPlaceholder: "Search Dolo 650, Pan 40, Telma, Cetirizine, syrup...",
+      searchPlaceholder: "Search for Medicine (e.g. Dolo 650, Pan 40)...",
       clearSearchAria: "Clear search",
       uploadPrescription: "Upload Prescription",
       addUnlistedMedicine: "Add Unlisted Medicine",
@@ -343,6 +346,9 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       genuineValue: "100%",
       genuineLabel: "Genuine Meds",
       freeOrderLabel: "Orders ₹499+",
+      youCanAlsoOrderVia: "You can also order via",
+      whatsappOrder: "WhatsApp",
+      callOrder: "Call",
     },
     catalog: {
       categories: {
@@ -594,10 +600,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
     },
     hero: {
       badge: "सिलीगुड़ी की ऑनलाइन फार्मेसी",
-      titlePrefix: "सिलीगुड़ी में ऑनलाइन दवाई मंगाएं —",
-      titleHighlight: "12 घंटे में डिलीवरी",
+      titlePrefix: "दवाई जल्दी मंगाएं",
+      titleHighlight: "सिलीगुड़ी में 12 घंटे के भीतर",
       subtitle: "दवाई खोजें या डॉक्टर का पर्चा अपलोड करें।",
-      searchPlaceholder: "खोजें: Dolo 650, Pan 40, Telma, Cetirizine...",
+      searchPlaceholder: "दवाई खोजें (जैसे Dolo 650, Pan 40)...",
       clearSearchAria: "खोज साफ़ करें",
       uploadPrescription: "डॉक्टर का पर्चा अपलोड करें",
       addUnlistedMedicine: "अन्य दवाई जोड़ें",
@@ -631,6 +637,9 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       genuineValue: "100%",
       genuineLabel: "असली दवाइयाँ",
       freeOrderLabel: "₹499+ पर मुफ्त",
+      youCanAlsoOrderVia: "आप इस तरह भी ऑर्डर कर सकते हैं",
+      whatsappOrder: "WhatsApp",
+      callOrder: "कॉल करें",
     },
     catalog: {
       categories: {
@@ -875,10 +884,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
     },
     hero: {
       badge: "শিলিগুড়ির অনলাইন ফার্মেসি",
-      titlePrefix: "শিলিগুড়িতে অনলাইনে ওষুধ অর্ডার করুন —",
-      titleHighlight: "১২ ঘণ্টায় ডেলিভারি",
+      titlePrefix: "দ্রুত ওষুধ পান",
+      titleHighlight: "শিলিগুড়িতে ১২ ঘণ্টায় ডেলিভারি",
       subtitle: "ওষুধ খুঁজুন বা প্রেসক্রিপশনের ছবি আপলোড করুন।",
-      searchPlaceholder: "খুঁজুন: Dolo 650, Pan 40, Telma, Cetirizine...",
+      searchPlaceholder: "ওষুধ খুঁজুন (যেমন Dolo 650, Pan 40)...",
       clearSearchAria: "সার্চ মুছুন",
       uploadPrescription: "প্রেসক্রিপশন আপলোড করুন",
       addUnlistedMedicine: "অন্য ওষুধ যোগ করুন",
@@ -912,6 +921,9 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       genuineValue: "১০০%",
       genuineLabel: "আসল ওষুধ",
       freeOrderLabel: "₹৪৯৯+ ফ্রি ডেলিভারি",
+      youCanAlsoOrderVia: "আপনি এভাবেও অর্ডার করতে পারেন",
+      whatsappOrder: "WhatsApp",
+      callOrder: "কল করুন",
     },
     catalog: {
       categories: {
@@ -1156,10 +1168,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
     },
     hero: {
       badge: "सिलिगुडीको अनलाइन फार्मेसी",
-      titlePrefix: "सिलिगुडीमा अनलाइन औषधि मगाउनुहोस् —",
-      titleHighlight: "१२ घण्टामा डेलिभरी",
+      titlePrefix: "औषधि छिटो मगाउनुहोस्",
+      titleHighlight: "सिलिगुडीमा १२ घण्टा भित्र डेलिभरी",
       subtitle: "औषधि खोज्नुहोस् वा डाक्टरको पर्चा अपलोड गर्नुहोस्।",
-      searchPlaceholder: "खोज्नुहोस्: Dolo 650, Pan 40, Telma, Cetirizine...",
+      searchPlaceholder: "औषधि खोज्नुहोस् (जस्तै Dolo 650, Pan 40)...",
       clearSearchAria: "खोज खाली गर्नुहोस्",
       uploadPrescription: "डाक्टरको पर्चा अपलोड गर्नुहोस्",
       addUnlistedMedicine: "नभएको औषधि थप्नुहोस्",
@@ -1193,6 +1205,9 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       genuineValue: "१००%",
       genuineLabel: "सक्कली औषधि",
       freeOrderLabel: "₹४९९+ मा निःशुल्क",
+      youCanAlsoOrderVia: "तपाईं यसरी पनि अर्डर गर्न सक्नुहुन्छ",
+      whatsappOrder: "WhatsApp",
+      callOrder: "कल गर्नुहोस्",
     },
     catalog: {
       categories: {
