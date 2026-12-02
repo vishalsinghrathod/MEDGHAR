@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { X, ShieldAlert, Pill, CheckCircle2, ShoppingCart, AlertCircle, Building2, FlaskConical } from "lucide-react";
 import { Medicine } from "@/types/medicine";
+import { MedicineVisual } from "./MedicineVisual";
 import { useLanguage } from "./LanguageContext";
 
 interface ProductDetailModalProps {
@@ -75,14 +76,17 @@ export function ProductDetailModal({
 
         {/* Content — Medicine name & clinical details remain strictly in English */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
-          <div>
-            <h2 id="medicine-title" className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
-              {medicine.name}
-            </h2>
-            <p className="text-sm font-semibold text-emerald-700 flex items-center gap-1.5 mt-1">
-              <FlaskConical className="h-4 w-4 shrink-0 text-emerald-600" />
-              <span>{t.productModal.genericComposition} {medicine.genericName}</span>
-            </p>
+          <div className="flex items-start gap-3.5">
+            <MedicineVisual dosageForm={medicine.dosageForm} size="lg" className="shrink-0" />
+            <div className="min-w-0">
+              <h2 id="medicine-title" className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+                {medicine.name}
+              </h2>
+              <p className="text-sm font-semibold text-emerald-700 flex items-center gap-1.5 mt-1">
+                <FlaskConical className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span>{t.productModal.genericComposition} {medicine.genericName}</span>
+              </p>
+            </div>
           </div>
 
           {/* Pricing & Stock Card */}
