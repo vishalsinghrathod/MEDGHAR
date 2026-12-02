@@ -26,24 +26,22 @@ import { useLanguage } from "@/components/LanguageContext";
 import { UpiManualPayActions } from "@/components/UpiManualPayActions";
 import { DEFAULT_MERCHANT_UPI_ID } from "@/lib/upi-qr";
 
-function getTimelineIndex(status: OrderStatus): number {
+function getTimelineIndex(status: OrderStatus, hasPrescription: boolean): number {
   switch (status) {
     case "Order Placed":
       return 0;
     case "Prescription Pending":
     case "Prescription Under Review":
-      return 1;
+      return hasPrescription ? 1 : 0;
     case "Order Confirmed":
     case "Confirmed — Preparing 1-Day Dispatch":
-      return 2;
     case "Preparing Order":
-      return 3;
     case "Packed":
-      return 4;
+      return hasPrescription ? 2 : 1;
     case "Out for Delivery":
-      return 5;
+      return hasPrescription ? 3 : 2;
     case "Delivered":
-      return 6;
+      return hasPrescription ? 4 : 3;
     case "Cancelled":
     case "Rejected":
       return -1;
@@ -175,18 +173,26 @@ export default function TrackOrderClient() {
     return { hours, minutes, isOverdue: false };
   };
 
+  const hasPrescription = Boolean(
+    searchedOrder &&
+      ((searchedOrder.prescriptions && searchedOrder.prescriptions.length > 0) ||
+        searchedOrder.items.some((i) => i.rxRequired) ||
+        searchedOrder.status === "Prescription Pending" ||
+        searchedOrder.status === "Prescription Under Review")
+  );
+
   const timelineSteps = [
     { status: "Order Placed" as OrderStatus, ...t.trackOrder.steps.placed },
-    { status: "Prescription Under Review" as OrderStatus, ...t.trackOrder.steps.review },
-    { status: "Order Confirmed" as OrderStatus, ...t.trackOrder.steps.confirmed },
+    ...(hasPrescription
+      ? [{ status: "Prescription Under Review" as OrderStatus, ...t.trackOrder.steps.review }]
+      : []),
     { status: "Preparing Order" as OrderStatus, ...t.trackOrder.steps.preparing },
-    { status: "Packed" as OrderStatus, ...t.trackOrder.steps.packed },
     { status: "Out for Delivery" as OrderStatus, ...t.trackOrder.steps.outForDelivery },
     { status: "Delivered" as OrderStatus, ...t.trackOrder.steps.delivered },
   ];
 
   const remaining = getRemainingTime();
-  const currentStepIdx = searchedOrder ? getTimelineIndex(searchedOrder.status) : 0;
+  const currentStepIdx = searchedOrder ? getTimelineIndex(searchedOrder.status, hasPrescription) : 0;
   const isCancelledOrRejected =
     searchedOrder?.status === "Cancelled" || searchedOrder?.status === "Rejected";
 
@@ -263,7 +269,7 @@ export default function TrackOrderClient() {
           <div className="space-y-6 animate-fade-up">
             {/* Top Status Banner */}
             <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-lg font-extrabold text-slate-900">
@@ -282,12 +288,19 @@ export default function TrackOrderClient() {
                   </p>
                 </div>
 
-                <div className="text-right">
-                  <p className="text-xs text-slate-500">{t.trackOrder.totalPayable}</p>
-                  <p className="text-xl font-extrabold text-emerald-700">₹{searchedOrder.totalAmount}</p>
-                  <p className="text-[11px] font-semibold text-slate-600">
-                    {searchedOrder.paymentMethod}
-                  </p>
+                <div className="flex items-center justify-between sm:block sm:text-right rounded-xl sm:rounded-none bg-slate-50 sm:bg-transparent px-3.5 py-2.5 sm:p-0 border border-slate-100 sm:border-0">
+                  <div>
+                    <p className="text-xs text-slate-500">{t.trackOrder.totalPayable}</p>
+                    <p className="text-[11px] font-semibold text-slate-600 sm:hidden">
+                      {searchedOrder.paymentMethod}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xl font-extrabold text-emerald-700 tabular-nums">₹{searchedOrder.totalAmount}</p>
+                    <p className="hidden sm:block text-[11px] font-semibold text-slate-600">
+                      {searchedOrder.paymentMethod}
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -354,52 +367,68 @@ export default function TrackOrderClient() {
                 </div>
               )}
 
-              {/* Visual Lifecycle Progress Bar */}
+              {/* Clean Vertical Lifecycle Timeline */}
               {!isCancelledOrRejected ? (
-                <div className="space-y-4 pt-2">
-                  <div className="relative">
-                    <div className="grid grid-cols-2 md:grid-cols-7 gap-3">
-                      {timelineSteps.map((step, idx) => {
-                        const isDone = currentStepIdx >= idx;
-                        const isCurrent = currentStepIdx === idx;
-                        return (
+                <div className="pt-1">
+                  <div className="space-y-0">
+                    {timelineSteps.map((step, idx) => {
+                      const isDone = currentStepIdx >= idx;
+                      const isCurrent = currentStepIdx === idx;
+                      const isLast = idx === timelineSteps.length - 1;
+                      return (
+                        <div key={step.status} className="relative flex gap-3.5 pb-5 last:pb-0">
+                          {!isLast && (
+                            <span
+                              className={`absolute left-3.5 top-7 bottom-0 w-0.5 -translate-x-1/2 ${
+                                currentStepIdx > idx ? "bg-emerald-500" : "bg-slate-200"
+                              }`}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <div className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center">
+                            <span
+                              className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition ${
+                                isCurrent
+                                  ? "bg-emerald-600 text-white ring-4 ring-emerald-100"
+                                  : isDone
+                                  ? "bg-emerald-600 text-white"
+                                  : "bg-slate-100 border border-slate-200 text-slate-400"
+                              }`}
+                            >
+                              {isDone ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+                            </span>
+                          </div>
                           <div
-                            key={step.status}
-                            className={`rounded-2xl border p-3 flex flex-col justify-between space-y-2 transition ${
+                            className={`flex-1 rounded-xl px-3.5 py-2.5 border transition ${
                               isCurrent
-                                ? "border-emerald-500 bg-emerald-50 text-slate-900 shadow-sm ring-2 ring-emerald-500/20"
+                                ? "border-emerald-300 bg-[#ECF9F5]"
                                 : isDone
-                                ? "border-emerald-200 bg-white text-slate-800"
-                                : "border-slate-200 bg-slate-50 text-slate-400"
+                                ? "border-slate-200 bg-white"
+                                : "border-slate-100 bg-slate-50/70"
                             }`}
                           >
-                            <div className="flex items-center justify-between">
-                              <span
-                                className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                                  isDone
-                                    ? "bg-emerald-600 text-white"
-                                    : "bg-slate-200 text-slate-500"
+                            <div className="flex items-center justify-between gap-2">
+                              <p
+                                className={`text-sm font-bold leading-snug ${
+                                  isDone ? "text-slate-900" : "text-slate-400"
                                 }`}
                               >
-                                {isDone ? <Check className="h-3.5 w-3.5" /> : idx + 1}
-                              </span>
+                                {step.label}
+                              </p>
                               {isCurrent && (
-                                <span className="relative flex h-2 w-2">
-                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white shrink-0">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
+                                  Live
                                 </span>
                               )}
                             </div>
-                            <div>
-                              <p className="text-xs font-bold leading-tight">{step.label}</p>
-                              <p className={`text-[10px] mt-0.5 ${isDone ? "text-slate-500" : "text-slate-400"}`}>
-                                {step.desc}
-                              </p>
-                            </div>
+                            <p className={`text-xs mt-0.5 ${isDone ? "text-slate-600" : "text-slate-400"}`}>
+                              {step.desc}
+                            </p>
                           </div>
-                        );
-                      })}
-                    </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               ) : (
