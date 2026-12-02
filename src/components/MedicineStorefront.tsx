@@ -56,7 +56,6 @@ import { CartDrawer } from "./CartDrawer";
 import { CustomMedicineModal } from "./CustomMedicineModal";
 import { PrescriptionModal } from "./PrescriptionModal";
 import { ProductDetailModal } from "./ProductDetailModal";
-import { MedicineVisual } from "./MedicineVisual";
 import { LanguageSelector } from "./LanguageSelector";
 import { useLanguage } from "./LanguageContext";
 
@@ -1081,13 +1080,6 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                           </span>
                         )}
                       </div>
-                    </div>
-
-                    <div
-                      onClick={() => setSelectedProductForModal(med)}
-                      className="mt-3 cursor-pointer"
-                    >
-                      <MedicineVisual dosageForm={med.dosageForm} size="md" />
                     </div>
 
                     <h3
