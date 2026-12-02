@@ -27,6 +27,14 @@ import {
   Phone,
   Home,
   LayoutGrid,
+  Thermometer,
+  Wind,
+  HeartPulse,
+  Droplets,
+  Sparkles,
+  Baby,
+  ChevronsUp,
+  Stethoscope,
 } from "lucide-react";
 import {
   MEDICINES_CATALOG,
@@ -54,6 +62,81 @@ interface MedicineStorefrontProps {
   initialMedicines?: Medicine[];
 }
 
+const CATEGORY_CARDS: {
+  category: MedicineCategory;
+  bg: string;
+  iconBg: string;
+  iconColor: string;
+  badge?: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  {
+    category: "Fever & Pain",
+    bg: "bg-rose-50/70",
+    iconBg: "bg-rose-100",
+    iconColor: "text-rose-600",
+    badge: "Popular",
+    Icon: Thermometer,
+  },
+  {
+    category: "Cold & Cough",
+    bg: "bg-sky-50/70",
+    iconBg: "bg-sky-100",
+    iconColor: "text-sky-600",
+    Icon: Wind,
+  },
+  {
+    category: "Gastric & Digestion",
+    bg: "bg-amber-50/70",
+    iconBg: "bg-amber-100",
+    iconColor: "text-amber-600",
+    Icon: Droplets,
+  },
+  {
+    category: "Diabetes Care",
+    bg: "bg-teal-50/70",
+    iconBg: "bg-teal-100",
+    iconColor: "text-teal-700",
+    Icon: Stethoscope,
+  },
+  {
+    category: "Heart & BP",
+    bg: "bg-red-50/70",
+    iconBg: "bg-red-100",
+    iconColor: "text-red-600",
+    Icon: HeartPulse,
+  },
+  {
+    category: "Vitamins & Wellness",
+    bg: "bg-emerald-50/70",
+    iconBg: "bg-emerald-100",
+    iconColor: "text-emerald-600",
+    badge: "Trending",
+    Icon: Sparkles,
+  },
+  {
+    category: "Antibiotics (Rx)",
+    bg: "bg-indigo-50/70",
+    iconBg: "bg-indigo-100",
+    iconColor: "text-indigo-600",
+    Icon: Pill,
+  },
+  {
+    category: "Skin & First Aid",
+    bg: "bg-orange-50/70",
+    iconBg: "bg-orange-100",
+    iconColor: "text-orange-600",
+    Icon: ShieldCheck,
+  },
+  {
+    category: "Baby & Mother Care",
+    bg: "bg-pink-50/70",
+    iconBg: "bg-pink-100",
+    iconColor: "text-pink-600",
+    Icon: Baby,
+  },
+];
+
 export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps) {
   const { t } = useLanguage();
   const catalogMedicines = useMemo(
@@ -63,6 +146,14 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<MedicineCategory>("All");
   const [onlyNonRx, setOnlyNonRx] = useState(false);
+  const [showAllMedicines, setShowAllMedicines] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowScrollTop(window.scrollY > 420);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const [selectedPincode, setSelectedPincode] = useState("");
   const [manualAddress, setManualAddress] = useState("");
   const [draftAddress, setDraftAddress] = useState("");
@@ -782,9 +873,72 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
       </section>
 
       {/* Main Catalog Section */}
-      <main id="catalog" className="mx-auto w-full max-w-6xl flex-1 px-3.5 sm:px-6 py-6 sm:py-8 space-y-5 min-w-0">
+      <main id="catalog" className="mx-auto w-full max-w-6xl flex-1 px-3.5 sm:px-6 py-6 sm:py-8 space-y-6 min-w-0">
+        {/* PharmEasy-style Shop by Category Visual Grid */}
+        <section aria-label="Shop by Category" className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+              Shop by Category
+            </h2>
+            {selectedCategory !== "All" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("All");
+                  setShowAllMedicines(false);
+                }}
+                className="text-xs font-bold text-emerald-700 hover:underline cursor-pointer"
+              >
+                {t.catalog.resetFilters}
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2.5 sm:gap-3">
+            {CATEGORY_CARDS.map(({ category, bg, iconBg, iconColor, badge, Icon }) => {
+              const active = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(active ? "All" : category);
+                    setShowAllMedicines(false);
+                    document.getElementById("catalog-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className="group flex flex-col items-center gap-1.5 text-center cursor-pointer"
+                >
+                  <div
+                    className={`relative w-full aspect-square rounded-2xl border p-3 flex items-center justify-center transition ${
+                      active
+                        ? "border-emerald-600 bg-[#ECF9F5] ring-2 ring-emerald-500/20 shadow-sm"
+                        : `border-slate-200/80 ${bg} group-hover:border-emerald-300 group-hover:shadow-xs`
+                    }`}
+                  >
+                    {badge && (
+                      <span className="absolute top-1.5 left-1.5 right-1.5 mx-auto w-fit rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] font-bold text-white leading-none shadow-2xs">
+                        {badge}
+                      </span>
+                    )}
+                    <div className={`flex h-12 w-12 sm:h-11 sm:w-11 items-center justify-center rounded-2xl ${iconBg} ${iconColor} transition-transform group-hover:scale-105`}>
+                      <Icon className="h-6 w-6" />
+                    </div>
+                  </div>
+                  <span
+                    className={`text-[11px] sm:text-xs font-bold leading-tight line-clamp-2 ${
+                      active ? "text-emerald-700" : "text-slate-700 group-hover:text-slate-900"
+                    }`}
+                  >
+                    {t.catalog.categories[category] || category}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
         {/* Category Pills + Filter */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0 w-full">
+        <div id="catalog-results" className="flex flex-col md:flex-row md:items-center justify-between gap-3 min-w-0 w-full scroll-mt-20">
           <div className="no-scrollbar flex w-full min-w-0 flex-1 items-center gap-2 overflow-x-auto pb-1">
             {MEDICINE_CATEGORIES.map((category) => {
               const active = selectedCategory === category;
@@ -792,7 +946,10 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                 <button
                   key={category}
                   type="button"
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => {
+                    setSelectedCategory(category);
+                    setShowAllMedicines(false);
+                  }}
                   className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer ${
                     active
                       ? "bg-emerald-600 text-white font-bold shadow-sm"
@@ -863,8 +1020,9 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredMedicines.map((med, idx) => {
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {(showAllMedicines ? filteredMedicines : filteredMedicines.slice(0, 9)).map((med, idx) => {
               const inCartQty = cart[med.id]?.quantity || 0;
               const discountPct =
                 med.mrp > med.price ? Math.round(((med.mrp - med.price) / med.mrp) * 100) : 0;
@@ -959,7 +1117,22 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                 </article>
               );
             })}
-          </div>
+            </div>
+
+            {filteredMedicines.length > 9 && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAllMedicines((prev) => !prev)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-emerald-700 hover:bg-[#ECF9F5] transition cursor-pointer shadow-2xs"
+                >
+                  {showAllMedicines
+                    ? "Show fewer medicines"
+                    : `View all ${filteredMedicines.length} medicines`}
+                </button>
+              </div>
+            )}
+          </>
         )}
 
         {/* Compact Helper Strip */}
@@ -993,6 +1166,17 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
           </div>
         </section>
       </main>
+
+      {/* Floating Scroll to Top Pill */}
+      {showScrollTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 hover:bg-slate-900 text-white px-4 py-2 text-xs font-bold shadow-lg backdrop-blur-xs transition cursor-pointer"
+        >
+          Scroll to Top <ChevronsUp className="h-3.5 w-3.5" />
+        </button>
+      )}
 
       {/* Clean Light Footer */}
       <footer
