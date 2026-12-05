@@ -1082,7 +1082,12 @@ export default function AdminPanelPage() {
                             )}
                           </div>
                           <p className="text-xs text-slate-500 mt-1 flex items-center gap-2">
-                            <span>Placed: {new Date(order.createdAt).toLocaleString("en-IN")}</span>
+                            <span>
+                              Placed:{" "}
+                              {order.createdAt && !isNaN(new Date(order.createdAt).getTime())
+                                ? new Date(order.createdAt).toLocaleString("en-IN")
+                                : "Recent Order"}
+                            </span>
                             {order.slaDeadline && (
                               <span className="font-semibold text-emerald-700">
                                 • 12h SLA Deadline: {new Date(order.slaDeadline).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}

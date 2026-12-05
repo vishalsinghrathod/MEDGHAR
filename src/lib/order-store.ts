@@ -127,15 +127,21 @@ function mapRowToOrder(row: SupabaseOrderRow): OrderRecord {
     defaultPaymentStatus = row.payment_status;
   }
 
+  const anyRow = row as unknown as Record<string, unknown>;
+  const resolvedSubtotal = Number(row.subtotal ?? anyRow.subtotal ?? 0) || 0;
+  const resolvedDeliveryFee = Number(row.delivery_fee ?? anyRow.deliveryFee ?? 0) || 0;
+  const resolvedTotalAmount =
+    Number(row.total_amount ?? anyRow.totalAmount ?? 0) || resolvedSubtotal + resolvedDeliveryFee;
+
   const baseOrder: OrderRecord = {
-    orderId: row.order_id,
-    createdAt: row.created_at,
-    customerName: row.customer_name,
-    customerPhone: row.customer_phone,
-    customerEmail: row.customer_email ?? undefined,
-    locality: row.locality,
-    pincode: row.pincode,
-    addressLine: row.address_line,
+    orderId: row.order_id || (typeof anyRow.orderId === "string" ? anyRow.orderId : ""),
+    createdAt: row.created_at || (typeof anyRow.createdAt === "string" ? anyRow.createdAt : ""),
+    customerName: row.customer_name || (typeof anyRow.customerName === "string" ? anyRow.customerName : "Customer"),
+    customerPhone: row.customer_phone || (typeof anyRow.customerPhone === "string" ? anyRow.customerPhone : ""),
+    customerEmail: row.customer_email ?? (typeof anyRow.customerEmail === "string" ? anyRow.customerEmail : undefined),
+    locality: row.locality || (typeof anyRow.locality === "string" ? anyRow.locality : "Siliguri"),
+    pincode: row.pincode || (typeof anyRow.pincode === "string" ? anyRow.pincode : ""),
+    addressLine: row.address_line || (typeof anyRow.addressLine === "string" ? anyRow.addressLine : ""),
     landmark: row.landmark ?? undefined,
     location: row.location ?? undefined,
     deliverySlot: row.delivery_slot || "Delivery within 12 Hours (Siliguri Operational Area)",
@@ -158,9 +164,9 @@ function mapRowToOrder(row: SupabaseOrderRow): OrderRecord {
     prescriptionReviewedBy: row.prescription_reviewed_by ?? undefined,
     items: Array.isArray(row.items) ? row.items : [],
     customMedicines: Array.isArray(row.custom_medicines) ? row.custom_medicines : [],
-    subtotal: Number(row.subtotal) || 0,
-    deliveryFee: Number(row.delivery_fee) || 0,
-    totalAmount: Number(row.total_amount) || 0,
+    subtotal: resolvedSubtotal,
+    deliveryFee: resolvedDeliveryFee,
+    totalAmount: resolvedTotalAmount,
     status: row.status,
     confirmedAt: row.confirmed_at ?? undefined,
     slaDeadline: row.sla_deadline ?? undefined,
