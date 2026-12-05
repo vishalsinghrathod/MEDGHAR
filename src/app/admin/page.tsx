@@ -1039,7 +1039,7 @@ export default function AdminPanelPage() {
 
                   return (
                     <article
-                      key={order.orderId}
+                      key={`${order.orderId || "order"}-${idx}`}
                       style={{ animationDelay: `${Math.min(idx * 40, 200)}ms` }}
                       className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4 shadow-xs transition hover:border-emerald-300"
                     >
@@ -1151,8 +1151,8 @@ export default function AdminPanelPage() {
                             Ordered Medicines ({order.items.length + (order.customMedicines?.length || 0)})
                           </p>
                           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
-                            {order.items.map((item) => (
-                              <div key={item.id} className="flex justify-between gap-2 text-xs">
+                            {order.items.map((item, iIdx) => (
+                              <div key={`${item.id || item.name}-${iIdx}`} className="flex justify-between gap-2 text-xs">
                                 <span className="text-slate-600">
                                   <strong className="text-slate-900">{item.name}</strong>{" "}
                                   <span className="text-slate-500">({item.packSize})</span> ×{" "}
@@ -1196,9 +1196,9 @@ export default function AdminPanelPage() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                  {order.prescriptions.map((rx) => (
+                                  {order.prescriptions.map((rx, rxIdx) => (
                                     <div
-                                      key={rx.id}
+                                      key={`${rx.id || rx.fileName}-${rxIdx}`}
                                       className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2"
                                     >
                                       <div className="flex items-center gap-2 min-w-0">
