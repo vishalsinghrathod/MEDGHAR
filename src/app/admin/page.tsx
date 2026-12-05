@@ -52,9 +52,10 @@ const STATUS_OPTIONS: { value: OrderStatus; label: string }[] = [
 type AdminTab = "tracker" | "bulk" | "settings";
 type DatePreset = "all" | "today" | "yesterday" | "7days" | "month" | "custom";
 
-function getIstYmd(value: Date | string): string {
-  const date = typeof value === "string" ? new Date(value) : value;
-  if (isNaN(date.getTime())) return "";
+function getIstYmd(value?: Date | string | null): string {
+  if (!value) return "";
+  const date = value instanceof Date ? value : new Date(value);
+  if (!(date instanceof Date) || isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
