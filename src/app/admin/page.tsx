@@ -1031,7 +1031,7 @@ export default function AdminPanelPage() {
 
                     <div className="space-y-4">
                       {dateGroup.orders.map((order, idx) => {
-                  const cleanCustomerDigits = order.customerPhone.replace(/[^\d]/g, "");
+                  const cleanCustomerDigits = (order.customerPhone || "").replace(/[^\d]/g, "");
                   const customerWaPhone =
                     cleanCustomerDigits.length === 10
                       ? `91${cleanCustomerDigits}`
