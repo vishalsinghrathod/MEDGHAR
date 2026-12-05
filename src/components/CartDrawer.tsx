@@ -291,7 +291,24 @@ export function CartDrawer({
         throw new Error(data.error || "Failed to place order.");
       }
 
-      setConfirmedOrder(data.order as OrderRecord);
+      const createdOrder = data.order as OrderRecord;
+      try {
+        const raw = localStorage.getItem("medghar_recent_orders");
+        const prev = raw ? (JSON.parse(raw) as { orderId: string; customerPhone: string; totalAmount: number; createdAt: string }[]) : [];
+        const next = [
+          {
+            orderId: createdOrder.orderId,
+            customerPhone: createdOrder.customerPhone,
+            totalAmount: createdOrder.totalAmount,
+            createdAt: createdOrder.createdAt,
+          },
+          ...prev.filter((o) => o.orderId !== createdOrder.orderId),
+        ].slice(0, 10);
+        localStorage.setItem("medghar_recent_orders", JSON.stringify(next));
+      } catch {
+        // ignore localStorage errors
+      }
+      setConfirmedOrder(createdOrder);
       setStep("confirmed");
       onClearCart();
     } catch (err) {

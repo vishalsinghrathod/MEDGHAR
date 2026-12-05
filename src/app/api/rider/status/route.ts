@@ -60,6 +60,10 @@ export async function PATCH(req: Request) {
     const now = new Date().toISOString();
     const updates: Partial<OrderRecord> = {
       status,
+      assignedRiderId: rider.id,
+      assignedRiderName: rider.name,
+      assignedRiderPhone: rider.phone,
+      assignedAt: existing.assignedAt || now,
       ...(status === "Delivered" ? { deliveredAt: now } : {}),
       ...(cashCollected
         ? {

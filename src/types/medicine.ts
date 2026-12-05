@@ -176,6 +176,12 @@ export interface OrderRecord extends OrderRequestPayload {
   cashCollectedBy?: string;
   paymentAuditLogs?: PaymentAuditLog[];
 
+  // Rider assignment & delivery tracking
+  assignedRiderId?: string;
+  assignedRiderName?: string;
+  assignedRiderPhone?: string;
+  assignedAt?: string;
+
   notifications: {
     whatsapp: ChannelDispatchResult;
     email: ChannelDispatchResult;

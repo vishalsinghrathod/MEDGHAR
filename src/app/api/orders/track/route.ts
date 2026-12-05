@@ -1,0 +1,24 @@
+import { NextResponse } from "next/server";
+import { getOrderById, listOrders } from "@/lib/order-store";
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const query = (searchParams.get("q") || "").trim();
+
+  if (!query) {
+    return NextResponse.json({ error: "Please enter a phone number or Order ID." }, { status: 400 });
+  }
+
+  const cleanDigits = query.replace(/[^\d]/g, "");
+  if (cleanDigits.length >= 10 && !query.toUpperCase().startsWith("MG-")) {
+    const last10 = cleanDigits.slice(-10);
+    const allOrders = await listOrders();
+    const matched = allOrders.filter(
+      (o) => o.customerPhone.replace(/[^\d]/g, "").slice(-10) === last10
+    );
+    return NextResponse.json({ orders: matched });
+  }
+
+  const order = await getOrderById(query.toUpperCase());
+  return NextResponse.json({ orders: order ? [order] : [] });
+}

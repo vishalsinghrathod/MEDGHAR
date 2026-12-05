@@ -1331,6 +1331,29 @@ export default function AdminPanelPage() {
                               </div>
                             </div>
 
+                            {(order.assignedRiderName || order.cashCollectedBy) && (
+                              <div className="border-t border-slate-200 pt-2.5">
+                                <div className="rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <p className="text-[10px] font-bold uppercase tracking-wider text-sky-700">
+                                      Assigned Rider
+                                    </p>
+                                    <p className="text-xs font-extrabold text-slate-900 truncate">
+                                      {order.assignedRiderName || order.cashCollectedBy}
+                                    </p>
+                                  </div>
+                                  {order.assignedRiderPhone && (
+                                    <a
+                                      href={`tel:${order.assignedRiderPhone}`}
+                                      className="inline-flex items-center gap-1 rounded-md bg-white border border-sky-200 px-2.5 py-1 text-[11px] font-bold text-sky-700 hover:bg-sky-100 shrink-0"
+                                    >
+                                      <Phone className="h-3 w-3" /> {order.assignedRiderPhone}
+                                    </a>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+
                             <div className="border-t border-slate-200 pt-2 space-y-1.5">
                               <p className="flex items-start gap-1.5 text-slate-600 leading-relaxed">
                                 <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-emerald-600" />

@@ -56,6 +56,8 @@ export default function TrackOrderClient() {
   const initialOrderId = searchParams.get("id") || "";
   const [orderIdQuery, setOrderIdQuery] = useState(initialOrderId);
   const [searchedOrder, setSearchedOrder] = useState<OrderRecord | null>(null);
+  const [matchedOrders, setMatchedOrders] = useState<OrderRecord[]>([]);
+  const [recentOrderIds, setRecentOrderIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedUpi, setCopiedUpi] = useState(false);
@@ -82,21 +84,25 @@ export default function TrackOrderClient() {
     loadPublicSettings();
   }, []);
 
-  const fetchOrder = async (id: string) => {
-    if (!id.trim()) return;
+  const fetchOrder = async (query: string) => {
+    const trimmed = query.trim();
+    if (!trimmed) return;
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await fetch(`/api/orders/${encodeURIComponent(id.trim())}`);
+      const res = await fetch(`/api/orders/track?q=${encodeURIComponent(trimmed)}`);
       const data = await res.json();
-      if (!res.ok || !data.order) {
-        throw new Error(data.error || "Order not found. Please check the Order ID.");
+      const ordersList: OrderRecord[] = Array.isArray(data.orders) ? data.orders : [];
+      if (!res.ok || ordersList.length === 0) {
+        throw new Error(data.error || "Order not found. Please check your Phone Number or Order ID.");
       }
-      setSearchedOrder(data.order);
-      if (data.order.upiTransactionRef) {
-        setUtrInput(data.order.upiTransactionRef);
+      setMatchedOrders(ordersList);
+      setSearchedOrder(ordersList[0]);
+      if (ordersList[0].upiTransactionRef) {
+        setUtrInput(ordersList[0].upiTransactionRef);
       }
     } catch (err) {
+      setMatchedOrders([]);
       setSearchedOrder(null);
       setErrorMsg(err instanceof Error ? err.message : "Failed to load order.");
     } finally {
@@ -105,6 +111,23 @@ export default function TrackOrderClient() {
   };
 
   useEffect(() => {
+    try {
+      const raw = localStorage.getItem("medghar_recent_orders");
+      if (raw) {
+        const parsed = JSON.parse(raw) as { orderId: string }[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const ids = parsed.map((o) => o.orderId).filter(Boolean);
+          setRecentOrderIds(ids);
+          if (!initialOrderId && ids[0]) {
+            setOrderIdQuery(ids[0]);
+            fetchOrder(ids[0]);
+            return;
+          }
+        }
+      }
+    } catch {
+      // ignore localStorage errors
+    }
     if (initialOrderId) {
       fetchOrder(initialOrderId);
     }
@@ -242,8 +265,8 @@ export default function TrackOrderClient() {
                 type="text"
                 value={orderIdQuery}
                 onChange={(e) => setOrderIdQuery(e.target.value)}
-                placeholder={t.trackOrder.placeholder}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 py-2.5 text-sm font-semibold text-slate-900 uppercase focus:border-emerald-500 focus:bg-white focus:outline-none"
+                placeholder="Enter Phone Number or Order ID (e.g. MG-...)"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 py-2.5 text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
               />
             </div>
             <button
@@ -255,6 +278,52 @@ export default function TrackOrderClient() {
               <span>{t.trackOrder.trackBtn}</span>
             </button>
           </form>
+
+          {recentOrderIds.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-[11px] font-bold text-slate-500">Recent Orders:</span>
+              {recentOrderIds.slice(0, 5).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setOrderIdQuery(id);
+                    fetchOrder(id);
+                  }}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                    searchedOrder?.orderId === id
+                      ? "border-emerald-600 bg-emerald-600 text-white"
+                      : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400"
+                  }`}
+                >
+                  #{id}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {matchedOrders.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-[11px] font-bold text-slate-500">Orders for this number:</span>
+              {matchedOrders.map((o) => (
+                <button
+                  key={o.orderId}
+                  type="button"
+                  onClick={() => {
+                    setSearchedOrder(o);
+                    if (o.upiTransactionRef) setUtrInput(o.upiTransactionRef);
+                  }}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
+                    searchedOrder?.orderId === o.orderId
+                      ? "border-emerald-600 bg-[#ECF9F5] text-emerald-800"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300"
+                  }`}
+                >
+                  #{o.orderId} • ₹{o.totalAmount} ({o.status})
+                </button>
+              ))}
+            </div>
+          )}
 
           {errorMsg && (
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700 flex items-center gap-2">
