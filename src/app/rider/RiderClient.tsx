@@ -660,13 +660,17 @@ export default function RiderClient() {
               {/* Aadhar Details & Photo */}
               <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <label className="block text-xs font-bold text-slate-700">
-                  Aadhar Card Details
+                  Aadhar Card Details <span className="text-rose-600">*</span>
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
+                  required
                   maxLength={12}
+                  pattern="[2-9][0-9]{11}"
+                  title="Enter a valid 12-digit Aadhar number (digits only, starting with 2-9)"
                   value={aadharNo}
-                  onChange={(e) => setAadharNo(e.target.value)}
+                  onChange={(e) => setAadharNo(e.target.value.replace(/\D/g, "").slice(0, 12))}
                   placeholder="12-digit Aadhar Number"
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
                 />
@@ -691,13 +695,16 @@ export default function RiderClient() {
               {/* PAN Details & Photo */}
               <div className="space-y-1.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <label className="block text-xs font-bold text-slate-700">
-                  PAN Card Details
+                  PAN Card Details <span className="text-rose-600">*</span>
                 </label>
                 <input
                   type="text"
+                  required
                   maxLength={10}
+                  pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}"
+                  title="Enter a valid 10-character PAN (e.g. ABCDE1234F)"
                   value={panNo}
-                  onChange={(e) => setPanNo(e.target.value.toUpperCase())}
+                  onChange={(e) => setPanNo(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10))}
                   placeholder="10-character PAN (e.g. ABCDE1234F)"
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 uppercase focus:border-emerald-500 focus:outline-none"
                 />

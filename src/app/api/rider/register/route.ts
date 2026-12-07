@@ -40,6 +40,22 @@ export async function POST(req: Request) {
         );
       }
 
+      const cleanAadhar = (aadharNumber || "").replace(/\D/g, "");
+      if (!/^[2-9]\d{11}$/.test(cleanAadhar)) {
+        return NextResponse.json(
+          { error: "Please enter a valid 12-digit Aadhar number." },
+          { status: 400 }
+        );
+      }
+
+      const cleanPan = (panNumber || "").trim().toUpperCase();
+      if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(cleanPan)) {
+        return NextResponse.json(
+          { error: "Please enter a valid 10-character PAN number (e.g. ABCDE1234F)." },
+          { status: 400 }
+        );
+      }
+
       rider = {
         id: `rider-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
         name: name.trim(),
