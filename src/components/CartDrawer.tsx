@@ -33,6 +33,7 @@ import {
 } from "@/lib/delivery-config";
 import { detectBrowserLocation, DetectedLocationResult } from "@/lib/geolocation";
 import { buildUpiPaymentUri, DEFAULT_MERCHANT_UPI_ID } from "@/lib/upi-qr";
+import { PrescriptionUploader } from "./PrescriptionUploader";
 import QRCode from "qrcode";
 import { useLanguage } from "./LanguageContext";
 import { UpiManualPayActions } from "./UpiManualPayActions";
@@ -513,8 +514,24 @@ export function CartDrawer({
                     </div>
                   )}
 
-                  {/* Prescription Uploaded Box */}
-                  {prescriptions.length > 0 && (
+                  {/* Prescription Upload (only when cart contains Rx medicine) */}
+                  {hasRxItem && (
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 space-y-2">
+                      <p className="text-xs font-bold text-amber-900">
+                        {t.cartDrawer.rxWarningCheckout}
+                      </p>
+                      <PrescriptionUploader
+                        prescriptions={prescriptions}
+                        onAddPrescriptions={onAddPrescriptions}
+                        onRemovePrescription={onRemovePrescription}
+                        compact
+                        recommended
+                      />
+                    </div>
+                  )}
+
+                  {/* Prescription Uploaded Box (for standalone uploaded Rx without Rx cart items) */}
+                  {!hasRxItem && prescriptions.length > 0 && (
                     <div className="space-y-2 rounded-2xl border border-amber-200 bg-amber-50 p-3.5">
                       <p className="text-xs font-bold text-amber-900 uppercase tracking-wider">
                         {t.cartDrawer.rxFilesHeader} ({prescriptions.length})
@@ -558,8 +575,15 @@ export function CartDrawer({
               </div>
 
               {hasRxItem && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                  {t.cartDrawer.rxWarningCheckout}
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 space-y-2.5">
+                  <p className="font-semibold">{t.cartDrawer.rxWarningCheckout}</p>
+                  <PrescriptionUploader
+                    prescriptions={prescriptions}
+                    onAddPrescriptions={onAddPrescriptions}
+                    onRemovePrescription={onRemovePrescription}
+                    compact
+                    recommended
+                  />
                 </div>
               )}
 
