@@ -592,28 +592,31 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
       <section className="relative bg-gradient-to-b from-[#DFF4F0] via-[#ECF9F6] to-[#F6FAF9] pt-6 sm:pt-9 pb-6 sm:pb-8">
         <div className="mx-auto max-w-4xl px-3.5 sm:px-6">
           {/* Hero Banner Title */}
-          <div className="flex items-center justify-between gap-4 pb-5 sm:pb-6">
-            <div className="flex items-center gap-3.5 sm:gap-5 min-w-0">
-              <div className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/20">
-                <Truck className="h-7 w-7 sm:h-8 sm:w-8" />
+          <div className="space-y-3 pb-5 sm:pb-6">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 sm:gap-5 min-w-0">
+                <div className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/20">
+                  <Truck className="h-7 w-7 sm:h-8 sm:w-8" />
+                </div>
+                <div className="min-w-0">
+                  <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-emerald-800 leading-tight">
+                    {t.hero.titlePrefix}
+                  </h1>
+                  <p className="text-sm sm:text-lg font-medium text-slate-700 mt-0.5">
+                    {t.hero.titleHighlight}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-emerald-800 leading-tight">
-                  {t.hero.titlePrefix}
-                </h1>
-                <p className="text-sm sm:text-lg font-medium text-slate-700 mt-0.5">
-                  {t.hero.titleHighlight}
-                </p>
-                <p className="inline-flex items-center gap-1.5 mt-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
-                  <Clock className="h-3 w-3 text-amber-600 shrink-0" />
-                  <span>Orders at/after 8:00 PM → Delivered by 12:00 PM next day</span>
-                </p>
-              </div>
+
+              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-emerald-200 px-3 py-1.5 text-xs font-bold text-emerald-800 shadow-2xs shrink-0">
+                <Clock className="h-3.5 w-3.5 text-emerald-600" /> {t.nav.hoursBadge}
+              </span>
             </div>
 
-            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/90 border border-emerald-200 px-3 py-1.5 text-xs font-bold text-emerald-800 shadow-2xs shrink-0">
-              <Clock className="h-3.5 w-3.5 text-emerald-600" /> {t.nav.hoursBadge}
-            </span>
+            <div className="inline-flex w-full sm:w-auto items-center gap-2 rounded-xl sm:rounded-full bg-amber-50/95 border border-amber-200 px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-amber-900">
+              <Clock className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+              <span className="leading-snug">Orders at/after 8:00 PM → Delivered by 12:00 PM next day</span>
+            </div>
           </div>
 
           {/* Signature Connected White Card: Search + "You can also order via" */}
