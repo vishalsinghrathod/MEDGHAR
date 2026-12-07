@@ -1245,6 +1245,13 @@ export default function RiderClient() {
                   {/* Rider Status Action Buttons */}
                   <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
                     {order.status === "Order Placed" && (
+                      <div className="sm:col-span-2 w-full flex items-center justify-center gap-1.5 rounded-xl bg-amber-50 border border-amber-200 py-2.5 px-4 text-xs font-bold text-amber-800">
+                        <Clock className="h-4 w-4 text-amber-600 shrink-0" />
+                        <span>Waiting for Medical Shop Confirmation</span>
+                      </div>
+                    )}
+
+                    {(order.status === "Packed" || order.status === "Order Confirmed") && (
                       <button
                         type="button"
                         disabled={updatingOrderId === order.orderId}
@@ -1257,7 +1264,6 @@ export default function RiderClient() {
                     )}
 
                     {[
-                      "Order Placed",
                       "Order Confirmed",
                       "Preparing Order",
                       "Packed",
@@ -1268,7 +1274,7 @@ export default function RiderClient() {
                         disabled={updatingOrderId === order.orderId}
                         onClick={() => handleUpdateStatus(order.orderId, "Out for Delivery")}
                         className={`w-full rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 px-4 py-2.5 text-xs font-bold text-white shadow-xs cursor-pointer transition flex items-center justify-center gap-1.5 ${
-                          order.status !== "Order Placed" ? "sm:col-span-2" : ""
+                          order.status !== "Packed" && order.status !== "Order Confirmed" ? "sm:col-span-2" : ""
                         }`}
                       >
                         <Bike className="h-4 w-4 shrink-0" />
