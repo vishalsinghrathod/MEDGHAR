@@ -34,8 +34,8 @@ export default function RiderClient() {
   const [authenticated, setAuthenticated] = useState(false);
   const [currentRider, setCurrentRider] = useState<Partial<RiderProfile> | null>(null);
 
-  // Auth Modes: "login" | "otp" | "register"
-  const [authMode, setAuthMode] = useState<"login" | "otp" | "register">("login");
+  // Auth Modes: "login" | "otp" | "register" | "forgot"
+  const [authMode, setAuthMode] = useState<"login" | "otp" | "register" | "forgot">("login");
   const [phoneInput, setPhoneInput] = useState("");
   const [passcodeInput, setPasscodeInput] = useState("");
   const [otpInput, setOtpInput] = useState("");
@@ -403,9 +403,21 @@ export default function RiderClient() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Rider Secret Passcode *
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-bold text-slate-700">
+                    Rider Secret Passcode *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode("forgot");
+                      setAuthError(null);
+                    }}
+                    className="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer"
+                  >
+                    Forgot Passcode?
+                  </button>
+                </div>
                 <input
                   type="password"
                   required
@@ -437,6 +449,85 @@ export default function RiderClient() {
                   Register as New Delivery Rider (OTP Verification) <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
+            </form>
+          )}
+
+          {/* MODE 4: Forgot Passcode */}
+          {authMode === "forgot" && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setAuthError(null);
+                setAuthLoading(true);
+                try {
+                  const res = await fetch("/api/rider/reset-passcode", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      phone: phoneInput,
+                      newPasscode,
+                    }),
+                  });
+                  const data = await res.json();
+                  if (!res.ok) throw new Error(data.error || "Failed to reset passcode");
+                  setPasscodeInput(newPasscode);
+                  setNewPasscode("");
+                  setAuthMode("login");
+                } catch (err) {
+                  setAuthError(err instanceof Error ? err.message : "Failed to reset passcode");
+                } finally {
+                  setAuthLoading(false);
+                }
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Registered Mobile Number *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={phoneInput}
+                  onChange={(e) => setPhoneInput(e.target.value)}
+                  placeholder="10-digit registered number"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  New Passcode (4+ Digits) *
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={4}
+                  value={newPasscode}
+                  onChange={(e) => setNewPasscode(e.target.value)}
+                  placeholder="Enter new 4+ digit passcode"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer shadow-sm"
+              >
+                {authLoading ? "Updating Passcode..." : "Reset Passcode & Login"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode("login");
+                  setAuthError(null);
+                }}
+                className="w-full text-center text-xs font-semibold text-slate-500 hover:text-slate-700 cursor-pointer"
+              >
+                ← Back to Passcode Login
+              </button>
             </form>
           )}
 
