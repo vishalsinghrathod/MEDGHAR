@@ -559,7 +559,7 @@ export default function ShopClient() {
                     <span className="font-extrabold text-slate-900">Total: ₹{order.totalAmount}</span>
                   </div>
 
-                  {(order.assignedRiderName || order.assignedRiderPhone) && (
+                  {(order.assignedRiderName || order.assignedRiderPhone) ? (
                     <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 flex items-center justify-between text-xs text-sky-900">
                       <span className="font-bold">
                         Rider: {order.assignedRiderName || "Assigned"}
@@ -572,6 +572,11 @@ export default function ShopClient() {
                           <Phone className="h-3 w-3" /> {order.assignedRiderPhone}
                         </a>
                       )}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 flex items-center justify-between text-xs text-slate-500">
+                      <span className="font-semibold">Rider: Waiting for pickup</span>
+                      <span>Not assigned yet</span>
                     </div>
                   )}
 
