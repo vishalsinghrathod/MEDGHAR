@@ -130,6 +130,18 @@ export default function RiderClient() {
           const incoming = Array.isArray(data.orders) ? data.orders : [];
           if (incoming.length > prevOrdersCountRef.current) {
             playAlertSound();
+            const newest = incoming[0];
+            if (newest && typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+              const title = `🔔 New MedGhar Delivery #${newest.orderId}`;
+              const body = `${newest.customerName || "Customer"} • ₹${newest.totalAmount || 0} (${newest.locality || "Siliguri"})`;
+              if ("serviceWorker" in navigator) {
+                navigator.serviceWorker.ready
+                  .then((reg) => reg.showNotification(title, { body, data: { url: "/rider" } }))
+                  .catch(() => new Notification(title, { body }));
+              } else {
+                new Notification(title, { body });
+              }
+            }
           }
           prevOrdersCountRef.current = incoming.length;
           setOrders(incoming);
