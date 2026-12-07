@@ -9,16 +9,23 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Please enter a phone number or Order ID." }, { status: 400 });
   }
 
-  const cleanDigits = query.replace(/[^\d]/g, "");
-  if (cleanDigits.length >= 10 && !query.toUpperCase().startsWith("MG-")) {
+  const cleanQuery = query.replace(/^#/, "").trim();
+  const cleanDigits = cleanQuery.replace(/[^\d]/g, "");
+  if (cleanDigits.length >= 10 && !cleanQuery.toUpperCase().startsWith("MG-")) {
     const last10 = cleanDigits.slice(-10);
     const allOrders = await listOrders();
     const matched = allOrders.filter(
-      (o) => o.customerPhone.replace(/[^\d]/g, "").slice(-10) === last10
+      (o) => (o.customerPhone || "").replace(/[^\d]/g, "").slice(-10) === last10
     );
     return NextResponse.json({ orders: matched });
   }
 
-  const order = await getOrderById(query.toUpperCase());
+  const upperId = cleanQuery.toUpperCase();
+  let order = await getOrderById(upperId);
+  if (!order) {
+    const allOrders = await listOrders();
+    order =
+      allOrders.find((o) => (o.orderId || "").toUpperCase() === upperId) || null;
+  }
   return NextResponse.json({ orders: order ? [order] : [] });
 }
