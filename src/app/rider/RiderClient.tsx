@@ -901,19 +901,30 @@ export default function RiderClient() {
           </div>
 
           <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 shadow-2xs">
-            <span className="text-xs font-semibold text-teal-800 block">Cash Collected (In Hand)</span>
-            <p className="mt-1 text-2xl font-black text-teal-950 tabular-nums">
-              ₹
-              {orders
-                .filter(
-                  (o) =>
-                    o.paymentMethod === "Cash on Delivery" &&
-                    (o.paymentStatus === "Verified / Paid" || o.status === "Delivered") &&
-                    (!currentRider?.id || !o.assignedRiderId || o.assignedRiderId === currentRider.id || (currentRider?.phone && o.assignedRiderPhone === currentRider.phone))
-                )
-                .reduce((sum, o) => sum + (o.totalAmount || 0), 0)}
-            </p>
-            <span className="text-[11px] text-teal-700 font-medium">Total cash with you</span>
+            {(() => {
+              const todayIst = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+              const collected = orders.filter(
+                (o) =>
+                  o.paymentMethod === "Cash on Delivery" &&
+                  (o.paymentStatus === "Verified / Paid" || o.status === "Delivered") &&
+                  (!currentRider?.id || !o.assignedRiderId || o.assignedRiderId === currentRider.id || (currentRider?.phone && o.assignedRiderPhone === currentRider.phone))
+              );
+              const todayCash = collected
+                .filter((o) => {
+                  const rawDate = o.assignedAt || o.createdAt;
+                  const d = rawDate ? new Date(rawDate) : new Date();
+                  return !isNaN(d.getTime()) && d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) === todayIst;
+                })
+                .reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+              const allTimeCash = collected.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+              return (
+                <>
+                  <span className="text-xs font-semibold text-teal-800 block">Today&apos;s Cash Collected</span>
+                  <p className="mt-1 text-2xl font-black text-teal-950 tabular-nums">₹{todayCash}</p>
+                  <span className="text-[11px] text-teal-700 font-medium">Total in hand: ₹{allTimeCash}</span>
+                </>
+              );
+            })()}
           </div>
         </section>
 
@@ -927,11 +938,17 @@ export default function RiderClient() {
           );
           if (collected.length === 0) return null;
 
+          const todayIst = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+          const yesterdayDate = new Date();
+          yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+          const yesterdayIst = yesterdayDate.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
           const byDate = new Map<string, { dateLabel: string; count: number; amount: number }>();
           for (const o of collected) {
             const rawDate = o.assignedAt || o.createdAt;
             const d = rawDate ? new Date(rawDate) : new Date();
-            const dateLabel = !isNaN(d.getTime())
+            const ymd = !isNaN(d.getTime()) ? d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) : "";
+            const formatted = !isNaN(d.getTime())
               ? d.toLocaleDateString("en-IN", {
                   timeZone: "Asia/Kolkata",
                   day: "2-digit",
@@ -939,6 +956,12 @@ export default function RiderClient() {
                   year: "numeric",
                 })
               : "Recent";
+            const dateLabel =
+              ymd === todayIst
+                ? `Today (${formatted})`
+                : ymd === yesterdayIst
+                ? `Yesterday (${formatted})`
+                : formatted;
             const prev = byDate.get(dateLabel) || { dateLabel, count: 0, amount: 0 };
             prev.count += 1;
             prev.amount += o.totalAmount || 0;
