@@ -1083,15 +1083,15 @@ export default function RiderClient() {
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {filteredOrders.map((order) => {
-              const cleanDigits = order.customerPhone.replace(/[^\d]/g, "");
+            {filteredOrders.map((order, idx) => {
+              const cleanDigits = (order.customerPhone || "").replace(/[^\d]/g, "");
               const waLink = `https://wa.me/91${cleanDigits.slice(-10)}`;
               const isCOD = order.paymentMethod === "Cash on Delivery";
               const isUnpaid = order.paymentStatus !== "Verified / Paid";
 
               return (
                 <article
-                  key={order.orderId}
+                  key={order.orderId || `rider-order-${idx}`}
                   className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 hover:border-emerald-300 transition"
                 >
                   {/* Card Header: Order ID + Status + 12h SLA */}
