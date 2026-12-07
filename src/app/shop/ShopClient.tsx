@@ -168,14 +168,14 @@ export default function ShopClient() {
     }
   };
 
-  const handleConfirmOrder = async (orderId: string) => {
+  const handleConfirmOrder = async (orderId: string, action: "confirm" | "cancel" = "confirm") => {
     setConfirmingId(orderId);
     setActionError(null);
     try {
       const res = await fetch("/api/shop/confirm", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId }),
+        body: JSON.stringify({ orderId, action }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to confirm order");
@@ -581,15 +581,30 @@ export default function ShopClient() {
                   )}
 
                   {isNew ? (
-                    <button
-                      type="button"
-                      disabled={confirmingId === order.orderId}
-                      onClick={() => handleConfirmOrder(order.orderId)}
-                      className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 py-2.5 text-xs font-bold text-white cursor-pointer flex items-center justify-center gap-1.5"
-                    >
-                      <PackageCheck className="h-4 w-4" />
-                      {confirmingId === order.orderId ? "Confirming..." : "Confirm & Pack Order (Ready for Rider)"}
-                    </button>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={confirmingId === order.orderId}
+                        onClick={() => handleConfirmOrder(order.orderId, "confirm")}
+                        className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 py-2.5 px-3 text-xs font-bold text-white cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <PackageCheck className="h-4 w-4 shrink-0" />
+                        <span>{confirmingId === order.orderId ? "Updating..." : "Confirm & Pack"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={confirmingId === order.orderId}
+                        onClick={() => handleConfirmOrder(order.orderId, "cancel")}
+                        className="w-full rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 py-2.5 px-3 text-xs font-bold text-white cursor-pointer flex items-center justify-center gap-1.5"
+                      >
+                        <AlertTriangle className="h-4 w-4 shrink-0" />
+                        <span>{confirmingId === order.orderId ? "Updating..." : "Cancel (No Stock)"}</span>
+                      </button>
+                    </div>
+                  ) : order.status === "Cancelled" || order.status === "Rejected" ? (
+                    <div className="w-full rounded-xl bg-rose-50 border border-rose-200 py-2 text-xs font-bold text-rose-700 flex items-center justify-center gap-1.5">
+                      <AlertTriangle className="h-4 w-4 text-rose-600" /> Order {order.status}
+                    </div>
                   ) : (
                     <div className="w-full rounded-xl bg-emerald-50 border border-emerald-200 py-2 text-xs font-bold text-emerald-800 flex items-center justify-center gap-1.5">
                       <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Confirmed &amp; Ready for Rider

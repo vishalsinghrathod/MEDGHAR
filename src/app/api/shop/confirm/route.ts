@@ -17,7 +17,7 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Invalid session" }, { status: 401 });
     }
 
-    const { orderId } = await req.json();
+    const { orderId, action } = await req.json();
     if (!orderId) {
       return NextResponse.json({ error: "Missing orderId" }, { status: 400 });
     }
@@ -29,15 +29,18 @@ export async function PATCH(req: Request) {
 
     if (existing.status === "Cancelled" || existing.status === "Rejected") {
       return NextResponse.json(
-        { error: `Order #${orderId} is ${existing.status} and cannot be confirmed.` },
+        { error: `Order #${orderId} is already ${existing.status}.` },
         { status: 400 }
       );
     }
 
     const shopLabel = session?.shopName || "Partner Medical Shop";
+    const isCancel = action === "cancel";
     const updated = await updateOrderFields(orderId, {
-      status: "Packed",
-      internalNotes: `Confirmed & Packed by Shop: ${shopLabel} (${session?.phone || ""})`,
+      status: isCancel ? "Cancelled" : "Packed",
+      internalNotes: isCancel
+        ? `Cancelled by Shop (Medicine Unavailable): ${shopLabel} (${session?.phone || ""})`
+        : `Confirmed & Packed by Shop: ${shopLabel} (${session?.phone || ""})`,
     });
 
     if (!updated) {
