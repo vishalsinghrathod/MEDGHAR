@@ -441,7 +441,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       qty: "Qty",
       rxFilesHeader: "Prescription Files Attached",
       slaNote:
-        "12-hour delivery starts after order & Rx verification. Orders placed at or after 8:00 PM are delivered by 12:00 PM next day.",
+        "The 12-hour delivery SLA timer begins immediately upon order confirmation and prescription verification.",
       rxWarningCheckout:
         "Your cart contains Rx (Prescription) drugs. Our registered Siliguri pharmacist will review your prescription before dispatch.",
       customerNameLabel: "Customer Name *",

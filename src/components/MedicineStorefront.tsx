@@ -604,6 +604,10 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                 <p className="text-sm sm:text-lg font-medium text-slate-700 mt-0.5">
                   {t.hero.titleHighlight}
                 </p>
+                <p className="inline-flex items-center gap-1.5 mt-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
+                  <Clock className="h-3 w-3 text-amber-600 shrink-0" />
+                  <span>Orders at/after 8:00 PM → Delivered by 12:00 PM next day</span>
+                </p>
               </div>
             </div>
 
