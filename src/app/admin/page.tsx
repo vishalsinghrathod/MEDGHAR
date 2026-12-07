@@ -113,6 +113,51 @@ export default function AdminPanelPage() {
   const [loading, setLoading] = useState(true);
   const [liveSync, setLiveSync] = useState(true);
   const [lastSyncedAt, setLastSyncedAt] = useState<string>("");
+  const [alertsEnabled, setAlertsEnabled] = useState<boolean>(false);
+  const knownOrderIdsRef = React.useRef<Set<string> | null>(null);
+
+  const playNewOrderChime = useCallback(() => {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const notes = [880, 1174.66, 1318.51]; // A5 -> D6 -> E6 chime
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.25, now + idx * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.36);
+      });
+    } catch {
+      // ignore audio context errors
+    }
+  }, []);
+
+  const handleEnableAlerts = async () => {
+    playNewOrderChime();
+    if (typeof window !== "undefined" && "Notification" in window) {
+      if (Notification.permission === "default") {
+        const perm = await Notification.requestPermission();
+        setAlertsEnabled(perm === "granted");
+      } else {
+        setAlertsEnabled(Notification.permission === "granted");
+      }
+    } else {
+      setAlertsEnabled(true);
+    }
+    setActionFeedback({
+      type: "success",
+      message: "New Order Sound & Browser Alerts enabled! Keep this tab open for instant alerts.",
+    });
+  };
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All");
@@ -144,6 +189,27 @@ export default function AdminPanelPage() {
         const res = await fetch(`/api/orders${query}`, { cache: "no-store" });
         const data = await res.json();
         const incoming = Array.isArray(data.orders) ? data.orders : [];
+        if (knownOrderIdsRef.current === null) {
+          knownOrderIdsRef.current = new Set(incoming.map((o: OrderRecord) => o.orderId).filter(Boolean));
+        } else if (silent) {
+          const newOrders = incoming.filter(
+            (o: OrderRecord) => o.orderId && !knownOrderIdsRef.current!.has(o.orderId)
+          );
+          if (newOrders.length > 0) {
+            newOrders.forEach((o: OrderRecord) => knownOrderIdsRef.current!.add(o.orderId));
+            playNewOrderChime();
+            const first = newOrders[0];
+            setActionFeedback({
+              type: "success",
+              message: `🔔 New Order #${first.orderId} received! (${first.customerName || "Customer"} • ₹${first.totalAmount || 0})`,
+            });
+            if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+              new Notification(`🔔 New MedGhar Order #${first.orderId}`, {
+                body: `${first.customerName || "Customer"} • ₹${first.totalAmount || 0} (${first.locality || "Siliguri"})`,
+              });
+            }
+          }
+        }
         setOrders(incoming);
         if (typeof data.totalAllTimeOrders === "number") {
           setTotalAllTimeOrders(data.totalAllTimeOrders);
@@ -654,6 +720,19 @@ export default function AdminPanelPage() {
                 }`}
               />
               <span>Live Sync {liveSync ? "ON" : "OFF"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleEnableAlerts}
+              title="Enable sound & browser notifications for new orders"
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                alertsEnabled
+                  ? "border-amber-300 bg-amber-50 text-amber-800"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              <span>{alertsEnabled ? "🔔 Alerts ON" : "🔔 Enable Alerts"}</span>
             </button>
 
             <button
