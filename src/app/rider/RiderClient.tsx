@@ -908,7 +908,7 @@ export default function RiderClient() {
                 .filter(
                   (o) =>
                     o.paymentMethod === "Cash on Delivery" &&
-                    o.paymentStatus === "Verified / Paid" &&
+                    (o.paymentStatus === "Verified / Paid" || o.status === "Delivered") &&
                     (!currentRider?.id || !o.assignedRiderId || o.assignedRiderId === currentRider.id || (currentRider?.phone && o.assignedRiderPhone === currentRider.phone))
                 )
                 .reduce((sum, o) => sum + (o.totalAmount || 0), 0)}
@@ -922,7 +922,7 @@ export default function RiderClient() {
           const collected = orders.filter(
             (o) =>
               o.paymentMethod === "Cash on Delivery" &&
-              o.paymentStatus === "Verified / Paid" &&
+              (o.paymentStatus === "Verified / Paid" || o.status === "Delivered") &&
               (!currentRider?.id || !o.assignedRiderId || o.assignedRiderId === currentRider.id || (currentRider?.phone && o.assignedRiderPhone === currentRider.phone))
           );
           if (collected.length === 0) return null;
@@ -998,7 +998,7 @@ export default function RiderClient() {
             .filter(
               (o) =>
                 o.paymentMethod === "Cash on Delivery" &&
-                o.paymentStatus === "Verified / Paid" &&
+                (o.paymentStatus === "Verified / Paid" || o.status === "Delivered") &&
                 (!currentRider?.id || !o.assignedRiderId || o.assignedRiderId === currentRider.id || (currentRider?.phone && o.assignedRiderPhone === currentRider.phone))
             )
             .reduce((sum, o) => sum + (o.totalAmount || 0), 0);
