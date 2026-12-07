@@ -1238,9 +1238,9 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <p>© {new Date().getFullYear()} {t.footer.rightsReserved}</p>
-            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-4 font-medium">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <p className="text-center sm:text-left">© {new Date().getFullYear()} {t.footer.rightsReserved}</p>
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-5 gap-y-2 font-medium">
               <Link href="/delivery-policy" className="hover:text-emerald-700 transition">
                 {t.footer.deliveryPolicy}
               </Link>
@@ -1249,12 +1249,6 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
               </Link>
               <Link href="/privacy" className="hover:text-emerald-700 transition">
                 {t.footer.privacy}
-              </Link>
-              <Link href="/track" className="hover:text-emerald-700 transition">
-                {t.footer.trackOrder}
-              </Link>
-              <Link href="/admin" className="hover:text-emerald-700 transition">
-                {t.footer.admin}
               </Link>
             </div>
           </div>
