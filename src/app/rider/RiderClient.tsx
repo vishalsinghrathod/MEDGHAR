@@ -333,7 +333,14 @@ export default function RiderClient() {
       const res = await fetch("/api/rider/status", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId, status: nextStatus, cashCollected }),
+        body: JSON.stringify({
+          orderId,
+          status: nextStatus,
+          cashCollected,
+          riderInfo: currentRider
+            ? { id: currentRider.id, name: currentRider.name, phone: currentRider.phone }
+            : undefined,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.order) {
@@ -1224,15 +1231,16 @@ export default function RiderClient() {
                   )}
 
                   {/* Rider Status Action Buttons */}
-                  <div className="pt-1 flex flex-wrap items-center gap-2">
+                  <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
                     {order.status === "Order Placed" && (
                       <button
                         type="button"
                         disabled={updatingOrderId === order.orderId}
                         onClick={() => handleUpdateStatus(order.orderId, "Preparing Order")}
-                        className="flex-1 rounded-xl bg-amber-600 hover:bg-amber-700 py-2.5 text-xs font-bold text-white shadow-xs cursor-pointer transition flex items-center justify-center gap-1.5"
+                        className="w-full rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 px-4 py-2.5 text-xs font-bold text-white shadow-xs cursor-pointer transition flex items-center justify-center gap-1.5"
                       >
-                        <PackageCheck className="h-4 w-4" /> Pick Order (Processing)
+                        <PackageCheck className="h-4 w-4 shrink-0" />
+                        <span>{updatingOrderId === order.orderId ? "Updating..." : "Pick Order (Processing)"}</span>
                       </button>
                     )}
 
@@ -1247,9 +1255,12 @@ export default function RiderClient() {
                         type="button"
                         disabled={updatingOrderId === order.orderId}
                         onClick={() => handleUpdateStatus(order.orderId, "Out for Delivery")}
-                        className="flex-1 rounded-xl bg-sky-600 hover:bg-sky-700 py-2.5 text-xs font-bold text-white shadow-xs cursor-pointer transition flex items-center justify-center gap-1.5"
+                        className={`w-full rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 px-4 py-2.5 text-xs font-bold text-white shadow-xs cursor-pointer transition flex items-center justify-center gap-1.5 ${
+                          order.status !== "Order Placed" ? "sm:col-span-2" : ""
+                        }`}
                       >
-                        <Bike className="h-4 w-4" /> Start Delivery (Out for Delivery)
+                        <Bike className="h-4 w-4 shrink-0" />
+                        <span>{updatingOrderId === order.orderId ? "Updating..." : "Start Delivery (Out for Delivery)"}</span>
                       </button>
                     )}
 

@@ -30,14 +30,15 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const rider = await findRiderByPhone(session.phone);
-    if (!rider) {
-      return NextResponse.json({ error: "Rider not found" }, { status: 401 });
-    }
-
-    const { orderId, status, cashCollected } = await req.json();
+    const { orderId, status, cashCollected, riderInfo } = await req.json();
     if (!orderId || !status) {
       return NextResponse.json({ error: "Missing orderId or status" }, { status: 400 });
+    }
+
+    const riderRecord = await findRiderByPhone(session.phone);
+    const rider = riderRecord || (riderInfo?.phone ? { id: riderInfo.id || `rider-${session.phone}`, name: riderInfo.name || "Delivery Rider", phone: riderInfo.phone } : null);
+    if (!rider) {
+      return NextResponse.json({ error: "Rider not found" }, { status: 401 });
     }
 
     const allowedStatuses: OrderStatus[] = ["Out for Delivery", "Delivered"];
