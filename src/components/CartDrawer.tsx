@@ -27,7 +27,6 @@ import {
   PrescriptionAttachment,
 } from "@/types/medicine";
 import {
-  SILIGURI_DELIVERY_ZONES,
   isServiceableSiliguri,
   calculateDeliveryFee,
 } from "@/lib/delivery-config";
@@ -87,13 +86,10 @@ export function CartDrawer({
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [locality, setLocality] = useState(
-    initialGeoSuggestion?.locality ||
-      initialManualAddress ||
-      SILIGURI_DELIVERY_ZONES.find((z) => z.pincode === selectedPincode)?.area ||
-      SILIGURI_DELIVERY_ZONES[0].area
+    initialGeoSuggestion?.locality || initialManualAddress || ""
   );
   const [pincode, setPincode] = useState(
-    initialGeoSuggestion?.pincode || selectedPincode || SILIGURI_DELIVERY_ZONES[0].pincode
+    initialGeoSuggestion?.pincode || selectedPincode || ""
   );
   const [addressLine, setAddressLine] = useState(
     initialGeoSuggestion?.addressLine || initialManualAddress || ""
@@ -688,26 +684,14 @@ export function CartDrawer({
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     {t.cartDrawer.areaLabel}
                   </label>
-                  <select
-                    value={SILIGURI_DELIVERY_ZONES.some((zone) => zone.pincode === pincode) ? pincode : ""}
-                    onChange={(e) => {
-                      const z = SILIGURI_DELIVERY_ZONES.find((zone) => zone.pincode === e.target.value);
-                      setPincode(e.target.value);
-                      if (z) setLocality(z.area.split(",")[0]);
-                    }}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none cursor-pointer"
-                  >
-                    {!SILIGURI_DELIVERY_ZONES.some((zone) => zone.pincode === pincode) && (
-                      <option value="" className="bg-white text-slate-500">
-                        {t.hero.selectLocation}
-                      </option>
-                    )}
-                    {SILIGURI_DELIVERY_ZONES.map((z) => (
-                      <option key={z.pincode} value={z.pincode} className="bg-white text-slate-900">
-                        {z.area} ({z.pincode})
-                      </option>
-                    ))}
-                  </select>
+                  <input
+                    type="text"
+                    required
+                    value={locality}
+                    onChange={(e) => setLocality(e.target.value)}
+                    placeholder="e.g. Sevoke Road, Hakim Para, Matigara"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
