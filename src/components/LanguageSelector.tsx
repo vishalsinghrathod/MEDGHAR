@@ -69,7 +69,7 @@ export function LanguageSelector({ theme = "dark" }: LanguageSelectorProps) {
         <div
           role="listbox"
           aria-label={t.meta.selectLanguage}
-          className={`animate-modal-pop absolute right-0 mt-2 w-60 max-w-[calc(100vw-1.5rem)] rounded-2xl border p-2 shadow-2xl z-50 ${
+          className={`animate-modal-pop absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 mt-2 w-60 max-w-[calc(100vw-1.5rem)] rounded-2xl border p-2 shadow-2xl z-50 ${
             isLight
               ? "border-slate-200 bg-white text-slate-800"
               : "border-emerald-500/30 bg-[#091D17] text-slate-100"
