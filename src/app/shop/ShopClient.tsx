@@ -210,7 +210,7 @@ export default function ShopClient() {
         <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xl space-y-6">
           <div className="text-center space-y-2">
             <Link href="/" className="inline-block">
-              <MedgharLogo />
+              <MedgharLogo theme="light" />
             </Link>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
               <Store className="h-3.5 w-3.5 text-emerald-600" /> Medical Shop Partner Portal
@@ -398,7 +398,7 @@ export default function ShopClient() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <Link href="/">
-              <MedgharLogo />
+              <MedgharLogo theme="light" />
             </Link>
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
               <Store className="h-3.5 w-3.5 text-emerald-600" /> {shop?.shopName || "Shop Partner"}
