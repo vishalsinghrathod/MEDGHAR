@@ -41,7 +41,7 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Rider not found" }, { status: 401 });
     }
 
-    const allowedStatuses: OrderStatus[] = ["Out for Delivery", "Delivered"];
+    const allowedStatuses: OrderStatus[] = ["Preparing Order", "Out for Delivery", "Delivered"];
     if (!allowedStatuses.includes(status)) {
       return NextResponse.json({ error: "Invalid status transition" }, { status: 400 });
     }
