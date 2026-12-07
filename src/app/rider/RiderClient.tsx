@@ -972,7 +972,37 @@ export default function RiderClient() {
           </div>
         )}
 
-        {/* Tab Filter & Search */}
+        {/* ₹5,000 Cash Limit Lock */}
+        {(() => {
+          const totalCashInHand = orders
+            .filter(
+              (o) =>
+                o.paymentMethod === "Cash on Delivery" &&
+                o.paymentStatus === "Verified / Paid" &&
+                (!currentRider?.id || !o.assignedRiderId || o.assignedRiderId === currentRider.id)
+            )
+            .reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+
+          if (totalCashInHand >= 5000) {
+            return (
+              <section className="rounded-2xl border-2 border-rose-300 bg-rose-50 p-6 text-center space-y-3 shadow-sm">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-rose-700">
+                  <AlertTriangle className="h-6 w-6" />
+                </div>
+                <h2 className="text-base font-extrabold text-rose-900">
+                  Cash Deposit Required (₹5,000 Limit Reached)
+                </h2>
+                <p className="text-xs text-rose-800 max-w-md mx-auto leading-relaxed">
+                  Aapke paas abhi <span className="font-extrabold">₹{totalCashInHand}</span> cash collect ho chuka hai.
+                  Naye orders dekhne aur pick karne ke liye pehle Admin / Office me cash deposit karein.
+                </p>
+              </section>
+            );
+          }
+
+          return (
+            <>
+              {/* Tab Filter & Search */}
         <section className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="flex rounded-2xl border border-slate-200 bg-white p-1 shadow-2xs">
             <button
@@ -1259,6 +1289,9 @@ export default function RiderClient() {
             })}
           </div>
         )}
+            </>
+          );
+        })()}
       </main>
     </div>
   );
