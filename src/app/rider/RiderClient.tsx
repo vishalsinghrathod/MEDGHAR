@@ -879,7 +879,81 @@ export default function RiderClient() {
             </p>
             <span className="text-[11px] text-emerald-700 font-medium">Successful drops</span>
           </div>
+
+          <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 shadow-2xs">
+            <span className="text-xs font-semibold text-teal-800 block">Cash Collected (In Hand)</span>
+            <p className="mt-1 text-2xl font-black text-teal-950 tabular-nums">
+              ₹
+              {orders
+                .filter(
+                  (o) =>
+                    o.paymentMethod === "Cash on Delivery" &&
+                    o.paymentStatus === "Verified / Paid" &&
+                    (!currentRider?.id || !o.assignedRiderId || o.assignedRiderId === currentRider.id)
+                )
+                .reduce((sum, o) => sum + (o.totalAmount || 0), 0)}
+            </p>
+            <span className="text-[11px] text-teal-700 font-medium">Total cash with you</span>
+          </div>
         </section>
+
+        {/* Date-wise Cash Collection Breakdown */}
+        {(() => {
+          const collected = orders.filter(
+            (o) =>
+              o.paymentMethod === "Cash on Delivery" &&
+              o.paymentStatus === "Verified / Paid" &&
+              (!currentRider?.id || !o.assignedRiderId || o.assignedRiderId === currentRider.id)
+          );
+          if (collected.length === 0) return null;
+
+          const byDate = new Map<string, { dateLabel: string; count: number; amount: number }>();
+          for (const o of collected) {
+            const rawDate = o.assignedAt || o.createdAt;
+            const d = rawDate ? new Date(rawDate) : new Date();
+            const dateLabel = !isNaN(d.getTime())
+              ? d.toLocaleDateString("en-IN", {
+                  timeZone: "Asia/Kolkata",
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "Recent";
+            const prev = byDate.get(dateLabel) || { dateLabel, count: 0, amount: 0 };
+            prev.count += 1;
+            prev.amount += o.totalAmount || 0;
+            byDate.set(dateLabel, prev);
+          }
+          const rows = Array.from(byDate.values());
+          const totalCash = rows.reduce((s, r) => s + r.amount, 0);
+
+          return (
+            <section className="rounded-2xl border border-teal-200 bg-white p-4 shadow-2xs space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-teal-900">
+                  Date-wise Cash Collected
+                </h2>
+                <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-extrabold text-teal-900">
+                  Total: ₹{totalCash}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                {rows.map((r) => (
+                  <div
+                    key={r.dateLabel}
+                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs"
+                  >
+                    <div>
+                      <p className="font-bold text-slate-900">{r.dateLabel}</p>
+                      <p className="text-[11px] text-slate-500">{r.count} COD order{r.count > 1 ? "s" : ""}</p>
+                    </div>
+                    <span className="font-extrabold text-teal-800 tabular-nums">₹{r.amount}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })()}
 
         {actionError && (
           <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 flex items-center justify-between gap-3">
