@@ -70,7 +70,7 @@ export default function TermsPage() {
           <div className="space-y-2 border-t border-slate-100 pt-5">
             <h2 className="text-base font-bold text-slate-900">4. Delivery &amp; Operational Territory</h2>
             <p>
-              Our services and 12-hour delivery commitment are strictly confined to serviceable areas within Siliguri, West Bengal. We do not ship or courier medicines across interstate borders or outside configured Siliguri wards.
+              Our services and 1-hour delivery commitment are strictly confined to serviceable areas within Siliguri, West Bengal. We do not ship or courier medicines across interstate borders or outside configured Siliguri wards.
             </p>
           </div>
 

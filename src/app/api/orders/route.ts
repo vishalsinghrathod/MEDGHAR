@@ -90,7 +90,7 @@ export async function POST(request: Request) {
     const serviceability = isServiceableSiliguri(payload.pincode, payload.locality);
     if (!serviceability.serviceable) {
       return NextResponse.json(
-        { error: serviceability.reason || "Delivery address is outside our active Siliguri 12-hour coverage." },
+        { error: serviceability.reason || "Delivery address is outside our active Siliguri 1-hour coverage." },
         { status: 400 }
       );
     }
@@ -232,7 +232,7 @@ export async function POST(request: Request) {
       subtotal,
       deliveryFee,
       totalAmount,
-      deliverySlot: "Delivery within 12 Hours (Siliguri Operational Area)",
+      deliverySlot: "Delivery within 1 Hours (Siliguri Operational Area)",
       deliveryInstructions: payload.deliveryInstructions?.trim() || undefined,
       paymentMethod,
       paymentStatus: initialPaymentStatus,

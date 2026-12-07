@@ -14,14 +14,14 @@ export const MEDICINE_CATEGORIES: MedicineCategory[] = [
 ];
 
 export const LOCAL_DELIVERY_ZONES = [
-  { pincode: "734001", area: "Sevoke Road, Hakim Para & Bidhan Market", eta: "Delivery within 12 Hours" },
-  { pincode: "734003", area: "Pradhan Nagar & Champasari", eta: "Delivery within 12 Hours" },
-  { pincode: "734004", area: "Hill Cart Road, Khalpara & Mahabirsthan", eta: "Delivery within 12 Hours" },
-  { pincode: "734005", area: "Ashram Para, Deshbandhu Para & Milanpally", eta: "Delivery within 12 Hours" },
-  { pincode: "734006", area: "Matigara, City Centre & Uttorayon", eta: "Delivery within 12 Hours" },
-  { pincode: "734007", area: "Salugara & Dabgram", eta: "Delivery within 12 Hours" },
-  { pincode: "734008", area: "Shivmandir & Bagdogra Road", eta: "Delivery within 12 Hours" },
-  { pincode: "734010", area: "Bhaktinagar & Eastern Bypass", eta: "Delivery within 12 Hours" },
+  { pincode: "734001", area: "Sevoke Road, Hakim Para & Bidhan Market", eta: "Delivery within 1 Hours" },
+  { pincode: "734003", area: "Pradhan Nagar & Champasari", eta: "Delivery within 1 Hours" },
+  { pincode: "734004", area: "Hill Cart Road, Khalpara & Mahabirsthan", eta: "Delivery within 1 Hours" },
+  { pincode: "734005", area: "Ashram Para, Deshbandhu Para & Milanpally", eta: "Delivery within 1 Hours" },
+  { pincode: "734006", area: "Matigara, City Centre & Uttorayon", eta: "Delivery within 1 Hours" },
+  { pincode: "734007", area: "Salugara & Dabgram", eta: "Delivery within 1 Hours" },
+  { pincode: "734008", area: "Shivmandir & Bagdogra Road", eta: "Delivery within 1 Hours" },
+  { pincode: "734010", area: "Bhaktinagar & Eastern Bypass", eta: "Delivery within 1 Hours" },
 ];
 
 export const MEDICINES_CATALOG: Medicine[] = [
@@ -465,6 +465,6 @@ export const MEDICINES_CATALOG: Medicine[] = [
     inStock: true,
     rxRequired: false,
     dosageForm: "Care",
-    description: "Up to 12 hours of overnight dryness with extra-soft cottony comfort.",
+    description: "Up to 1 hours of overnight dryness with extra-soft cottony comfort.",
   },
 ];

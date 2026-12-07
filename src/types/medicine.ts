@@ -61,7 +61,7 @@ export type PrescriptionReviewStatus =
   | "Rejected";
 
 export type DeliverySlot =
-  | "Delivery within 12 Hours (Siliguri Operational Area)"
+  | "Delivery within 1 Hours (Siliguri Operational Area)"
   | "Express 4-Hour Delivery (Today)"
   | "Evening Slot (5 PM - 9 PM Today)"
   | "Next Morning (8 AM - 12 PM, Within 24h)";
@@ -151,7 +151,7 @@ export interface OrderRecord extends OrderRequestPayload {
   totalAmount: number;
   status: OrderStatus;
   
-  // 12-Hour SLA timing fields
+  // 1-Hour SLA timing fields
   confirmedAt?: string;
   slaDeadline?: string;
   isDelayed?: boolean;

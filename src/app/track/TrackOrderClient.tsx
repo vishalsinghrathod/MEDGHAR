@@ -406,7 +406,7 @@ export default function TrackOrderClient() {
                 </div>
               </div>
 
-              {/* 12-Hour SLA Countdown Card */}
+              {/* 1-Hour SLA Countdown Card */}
               {searchedOrder.status !== "Delivered" && !isCancelledOrRejected && (
                 <div className="rounded-2xl border border-emerald-200 bg-[#ECF9F5] p-4 sm:p-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

@@ -68,7 +68,7 @@ function mapOrderToRow(order: OrderRecord): SupabaseOrderRow {
     address_line: order.addressLine,
     landmark: order.landmark ?? null,
     location: order.location ?? null,
-    delivery_slot: order.deliverySlot || "Delivery within 12 Hours (Siliguri Operational Area)",
+    delivery_slot: order.deliverySlot || "Delivery within 1 Hours (Siliguri Operational Area)",
     delivery_instructions: order.deliveryInstructions ?? null,
     payment_method: order.paymentMethod,
     payment_status: order.paymentStatus,
@@ -144,7 +144,7 @@ function mapRowToOrder(row: SupabaseOrderRow): OrderRecord {
     addressLine: row.address_line || (typeof anyRow.addressLine === "string" ? anyRow.addressLine : ""),
     landmark: row.landmark ?? undefined,
     location: row.location ?? undefined,
-    deliverySlot: row.delivery_slot || "Delivery within 12 Hours (Siliguri Operational Area)",
+    deliverySlot: row.delivery_slot || "Delivery within 1 Hours (Siliguri Operational Area)",
     deliveryInstructions: row.delivery_instructions ?? undefined,
     paymentMethod: normalizedPaymentMethod,
     paymentStatus: defaultPaymentStatus,
@@ -178,7 +178,7 @@ function mapRowToOrder(row: SupabaseOrderRow): OrderRecord {
     notifications: cleanNotifications,
   };
 
-  // Dynamically evaluate 12-hour SLA deadline & delay flag if confirmed
+  // Dynamically evaluate 1-hour SLA deadline & delay flag if confirmed
   if (baseOrder.confirmedAt && !baseOrder.slaDeadline) {
     const sla = computeOrderSla(baseOrder);
     if (sla.slaActive && sla.slaDeadline) {
@@ -363,7 +363,7 @@ export async function updateOrderFields(
     createdAt: existing.createdAt, // immutable
   };
 
-  // Recalculate 12-hour SLA if confirmed status changed
+  // Recalculate 1-hour SLA if confirmed status changed
   if (merged.status === "Order Confirmed" && !merged.confirmedAt) {
     merged.confirmedAt = new Date().toISOString();
   }

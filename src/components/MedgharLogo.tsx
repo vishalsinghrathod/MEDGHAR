@@ -63,7 +63,7 @@ export function MedgharLogo({
           strokeWidth="3.2"
           strokeLinecap="round"
         />
-        {/* 12-Hour Green Dispatch pulse dot */}
+        {/* 1-Hour Green Dispatch pulse dot */}
         <circle cx="36" cy="12" r="3.5" fill="#34D399" stroke="#065F46" strokeWidth="1.5" />
       </svg>
 
@@ -77,7 +77,7 @@ export function MedgharLogo({
               hideTaglineOnMobile ? "hidden sm:block" : ""
             } ${taglineColor}`}
           >
-            Siliguri • Within 12 Hours
+            Siliguri • Within 1 Hours
           </div>
         )}
       </div>

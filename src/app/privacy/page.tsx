@@ -63,7 +63,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <ul className="list-disc pl-5 space-y-1">
               <li>Verifying that your delivery address falls within active Siliguri delivery zones.</li>
-              <li>Providing precise turn-by-turn navigation coordinates to our Siliguri delivery riders so your medicines reach you within our 12-hour commitment.</li>
+              <li>Providing precise turn-by-turn navigation coordinates to our Siliguri delivery riders so your medicines reach you within our 1-hour commitment.</li>
             </ul>
           </div>
 

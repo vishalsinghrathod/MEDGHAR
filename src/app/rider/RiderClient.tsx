@@ -385,11 +385,11 @@ export default function RiderClient() {
           <div className="text-center space-y-2">
             <MedgharLogo size="md" theme="light" />
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700 mt-2">
-              <Bike className="h-4 w-4 text-emerald-600" /> Siliguri 12-Hour Rider Fleet
+              <Bike className="h-4 w-4 text-emerald-600" /> Siliguri 1-Hour Rider Fleet
             </div>
             <h1 className="text-xl font-extrabold text-slate-900">Rider Delivery Portal</h1>
             <p className="text-xs text-slate-500">
-              Deliver local medicines across Siliguri within the 12-hour guarantee.
+              Deliver local medicines across Siliguri within the 1-hour guarantee.
             </p>
           </div>
 
@@ -810,7 +810,7 @@ export default function RiderClient() {
               <div>
                 <h1 className="text-sm font-extrabold text-slate-900">Rider Delivery Hub</h1>
                 <p className="text-[11px] text-emerald-700 font-medium">
-                  Siliguri 12-Hour Active Dispatch
+                  Siliguri 1-Hour Active Dispatch
                 </p>
               </div>
             </div>
@@ -1094,7 +1094,7 @@ export default function RiderClient() {
                   key={order.orderId || `rider-order-${idx}`}
                   className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-4 hover:border-emerald-300 transition"
                 >
-                  {/* Card Header: Order ID + Status + 12h SLA */}
+                  {/* Card Header: Order ID + Status + 1h SLA */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                     <div className="flex items-center gap-2">
                       <span className="text-base font-black text-slate-900">
@@ -1126,11 +1126,11 @@ export default function RiderClient() {
                     </div>
                   </div>
 
-                  {/* 12-Hour SLA Timer Pill */}
+                  {/* 1-Hour SLA Timer Pill */}
                   {order.slaDeadline && (
                     <div className="flex items-center justify-between rounded-xl bg-emerald-50/70 border border-emerald-200 px-3 py-2 text-xs">
                       <span className="flex items-center gap-1.5 font-bold text-slate-700">
-                        <Clock className="h-3.5 w-3.5 text-emerald-600" /> 12h SLA Deadline:
+                        <Clock className="h-3.5 w-3.5 text-emerald-600" /> 1h SLA Deadline:
                       </span>
                       <span className="font-mono font-bold text-emerald-700">
                         {new Date(order.slaDeadline).toLocaleTimeString("en-IN", {

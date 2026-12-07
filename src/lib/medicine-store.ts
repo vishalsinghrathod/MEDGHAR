@@ -209,7 +209,7 @@ export async function bulkAddMedicines(inputs: BulkMedicineInput[]): Promise<{
       dosageForm,
       description:
         (raw.description || "").trim() ||
-        `Available at MEDGHAR Siliguri with guaranteed delivery within 12 hours.`,
+        `Available at MEDGHAR Siliguri with guaranteed delivery within 1 hours.`,
     };
 
     existingNames.add(name.toLowerCase());

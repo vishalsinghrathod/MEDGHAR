@@ -239,7 +239,7 @@ export function CartDrawer({
     }
 
     if (!serviceCheck.serviceable) {
-      setError(serviceCheck.reason || "Delivery address is outside active Siliguri 12-hour operational coverage.");
+      setError(serviceCheck.reason || "Delivery address is outside active Siliguri 1-hour operational coverage.");
       return;
     }
 
@@ -259,7 +259,7 @@ export function CartDrawer({
         addressLine: addressLine.trim(),
         landmark: landmark.trim() || undefined,
         location: geoLocation || undefined,
-        deliverySlot: "Delivery within 12 Hours (Siliguri Operational Area)",
+        deliverySlot: "Delivery within 1 Hours (Siliguri Operational Area)",
         deliveryInstructions: deliveryInstructions.trim() || undefined,
         paymentMethod,
         prescriptionNote: prescriptionNote.trim() || undefined,
@@ -417,7 +417,7 @@ export function CartDrawer({
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {/* Strict 12-Hour Delivery SLA Bar */}
+                  {/* Strict 1-Hour Delivery SLA Bar */}
                   <div className="flex items-center gap-2.5 rounded-xl bg-[#ECF9F5] border border-emerald-200 px-3.5 py-2.5 text-xs font-semibold text-emerald-800">
                     <Clock className="h-4 w-4 shrink-0 text-emerald-600" />
                     <span>
@@ -560,7 +560,7 @@ export function CartDrawer({
                 </div>
               )}
 
-              {/* 12-Hour SLA Notification Badge */}
+              {/* 1-Hour SLA Notification Badge */}
               <div className="p-3.5 rounded-xl bg-[#ECF9F5] border border-emerald-200 text-xs text-emerald-900 space-y-1">
                 <p className="font-extrabold flex items-center gap-1.5 text-slate-900">
                   <Clock className="h-4 w-4 text-emerald-600" /> {t.nav.deliveryPromise}

@@ -6,7 +6,7 @@ import { DELIVERY_PROMISE, DELIVERY_PROMISE_FULL, SILIGURI_PINCODES } from "@/li
 import { LanguageSelector } from "@/components/LanguageSelector";
 
 export const metadata = {
-  title: "12-Hour Delivery Policy | MED GHAR Siliguri",
+  title: "1-Hour Delivery Policy | MED GHAR Siliguri",
   description: "Official delivery terms and SLA policy for MED GHAR medicine delivery in Siliguri, West Bengal.",
 };
 
@@ -35,7 +35,7 @@ export default function DeliveryPolicyPage() {
             <span>Strict Service Level Agreement (SLA)</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900">
-            MED GHAR 12-Hour Delivery Policy
+            MED GHAR 1-Hour Delivery Policy
           </h1>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
             {DELIVERY_PROMISE_FULL}
@@ -46,27 +46,27 @@ export default function DeliveryPolicyPage() {
           <div className="space-y-2">
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-              1. The 12-Hour Delivery Commitment
+              1. The 1-Hour Delivery Commitment
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              MED GHAR operates on a strict, single delivery commitment: <strong>DELIVERY WITHIN 12 HOURS</strong>. We do not offer contradictory delivery promises such as 2-hour or next-day guarantees. Every operational workflow—from pharmacist prescription verification to batch picking and doorstep delivery—is calibrated to meet this 12-hour standard.
+              MED GHAR operates on a strict, single delivery commitment: <strong>DELIVERY WITHIN 1 HOUR</strong>. We do not offer contradictory delivery promises such as 2-hour or next-day guarantees. Every operational workflow—from pharmacist prescription verification to batch picking and doorstep delivery—is calibrated to meet this 1-hour standard.
             </p>
           </div>
 
           <div className="space-y-2 border-t border-slate-100 pt-5">
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <Clock className="h-5 w-5 text-emerald-600" />
-              2. When Does the 12-Hour Clock Start?
+              2. When Does the 1-Hour Clock Start?
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
               In accordance with ethical pharmacy practices and Indian drug regulations:
             </p>
             <ul className="list-disc pl-5 text-sm text-slate-600 space-y-1.5 pt-1">
               <li>
-                <strong>Prescription-Free (OTC) Orders:</strong> The 12-hour countdown begins the moment the order is confirmed by our Siliguri dispensary.
+                <strong>Prescription-Free (OTC) Orders:</strong> The 1-hour countdown begins the moment the order is confirmed by our Siliguri dispensary.
               </li>
               <li>
-                <strong>Prescription-Required (Rx / Schedule H &amp; H1) Orders:</strong> The 12-hour countdown starts <em>strictly after</em> a registered pharmacist reviews and approves your uploaded prescription slip. Orders awaiting prescription verification do not count against the SLA countdown.
+                <strong>Prescription-Required (Rx / Schedule H &amp; H1) Orders:</strong> The 1-hour countdown starts <em>strictly after</em> a registered pharmacist reviews and approves your uploaded prescription slip. Orders awaiting prescription verification do not count against the SLA countdown.
               </li>
             </ul>
           </div>
@@ -77,7 +77,7 @@ export default function DeliveryPolicyPage() {
               3. Serviceable Siliguri Areas
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Delivery within 12 hours is guaranteed exclusively within active Siliguri pincodes ({SILIGURI_PINCODES.join(", ")}), covering Sevoke Road, Pradhan Nagar, Hakim Para, Matigara, Shivmandir, Khalpara, Dabgram, College Para, Ashrampara, Subhas Pally, and adjacent municipal wards.
+              Delivery within 1 hours is guaranteed exclusively within active Siliguri pincodes ({SILIGURI_PINCODES.join(", ")}), covering Sevoke Road, Pradhan Nagar, Hakim Para, Matigara, Shivmandir, Khalpara, Dabgram, College Para, Ashrampara, Subhas Pally, and adjacent municipal wards.
             </p>
           </div>
 
@@ -87,7 +87,7 @@ export default function DeliveryPolicyPage() {
               4. Delivery Charges &amp; Free Delivery Threshold
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Orders valued at ₹499 or above receive <strong>FREE 12-Hour Doorstep Delivery</strong>. For orders below ₹499, a nominal local delivery fee of ₹40 is applied at checkout.
+              Orders valued at ₹499 or above receive <strong>FREE 1-Hour Doorstep Delivery</strong>. For orders below ₹499, a nominal local delivery fee of ₹40 is applied at checkout.
             </p>
           </div>
 

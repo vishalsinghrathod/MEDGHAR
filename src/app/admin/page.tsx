@@ -40,7 +40,7 @@ import { OrderRecord, OrderStatus, PrescriptionAttachment } from "@/types/medici
 const STATUS_OPTIONS: { value: OrderStatus; label: string }[] = [
   { value: "Order Placed", label: "1. Placed (New)" },
   { value: "Prescription Under Review", label: "2. Prescription Under Review" },
-  { value: "Order Confirmed", label: "3. Confirmed (Starts 12-Hour SLA)" },
+  { value: "Order Confirmed", label: "3. Confirmed (Starts 1-Hour SLA)" },
   { value: "Preparing Order", label: "4. Preparing Order" },
   { value: "Packed", label: "5. Packed & Sealed" },
   { value: "Out for Delivery", label: "6. Out for Delivery" },
@@ -565,7 +565,7 @@ export default function AdminPanelPage() {
       "Order ID",
       "Created At",
       "Status",
-      "12-Hour SLA Deadline",
+      "1-Hour SLA Deadline",
       "Customer Name",
       "Phone",
       "Address",
@@ -685,7 +685,7 @@ export default function AdminPanelPage() {
                   Admin Control Panel
                 </h1>
                 <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                  Siliguri 12-Hour SLA
+                  Siliguri 1-Hour SLA
                 </span>
                 <span
                   className={`hidden md:inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
@@ -699,7 +699,7 @@ export default function AdminPanelPage() {
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 truncate">
-                Manage 12-Hour SLA, Prescriptions, COD Collection &amp; Dynamic UPI Verification
+                Manage 1-Hour SLA, Prescriptions, COD Collection &amp; Dynamic UPI Verification
               </p>
             </div>
           </div>
@@ -904,7 +904,7 @@ export default function AdminPanelPage() {
 
               <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-4 shadow-2xs">
                 <div className="flex items-center justify-between text-xs font-semibold text-sky-800">
-                  <span>Active 12h SLA</span>
+                  <span>Active 1h SLA</span>
                   <Clock className="h-4 w-4 text-sky-600" />
                 </div>
                 <p className="mt-2 text-2xl font-extrabold text-sky-950 tabular-nums">
@@ -1072,7 +1072,7 @@ export default function AdminPanelPage() {
                     : "No orders match your current search or filter"}
                 </h2>
                 <p className="text-sm text-slate-500 max-w-md mx-auto">
-                  Every medicine order placed on MED GHAR will appear here with complete 12-hour SLA tracking, prescription review, and COD/UPI verification tools.
+                  Every medicine order placed on MED GHAR will appear here with complete 1-hour SLA tracking, prescription review, and COD/UPI verification tools.
                 </p>
                 {orders.length > 0 && (
                   <button
@@ -1169,7 +1169,7 @@ export default function AdminPanelPage() {
                             </span>
                             {order.slaDeadline && (
                               <span className="font-semibold text-emerald-700">
-                                • 12h SLA Deadline: {new Date(order.slaDeadline).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+                                • 1h SLA Deadline: {new Date(order.slaDeadline).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
                               </span>
                             )}
                           </p>
@@ -1352,7 +1352,7 @@ export default function AdminPanelPage() {
                                       onClick={() => handlePrescriptionReview(order.orderId, "Approved")}
                                       className="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 py-1.5 text-xs font-bold text-white cursor-pointer shadow-xs"
                                     >
-                                      ✓ Approve Rx &amp; Confirm (Start 12h SLA)
+                                      ✓ Approve Rx &amp; Confirm (Start 1h SLA)
                                     </button>
                                     <button
                                       type="button"
@@ -1373,7 +1373,7 @@ export default function AdminPanelPage() {
                                 <span className="tabular-nums text-slate-800">₹{order.subtotal}</span>
                               </div>
                               <div className="flex justify-between text-slate-500">
-                                <span>12-Hour Siliguri Delivery Fee</span>
+                                <span>1-Hour Siliguri Delivery Fee</span>
                                 <span className="tabular-nums font-semibold text-emerald-700">
                                   {order.deliveryFee === 0 ? "FREE" : `₹${order.deliveryFee}`}
                                 </span>
