@@ -1189,17 +1189,6 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
         </section>
       </main>
 
-      {/* Floating Scroll to Top Pill */}
-      {showScrollTop && (
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 hover:bg-slate-900 text-white px-4 py-2 text-xs font-bold shadow-lg backdrop-blur-xs transition cursor-pointer"
-        >
-          Scroll to Top <ChevronsUp className="h-3.5 w-3.5" />
-        </button>
-      )}
-
       {/* Clean Light Footer */}
       <footer
         className={`border-t border-slate-200 bg-white pt-8 px-4 sm:px-6 ${
