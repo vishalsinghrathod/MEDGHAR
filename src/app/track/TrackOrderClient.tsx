@@ -64,6 +64,7 @@ export default function TrackOrderClient() {
   const [utrInput, setUtrInput] = useState("");
   const [utrSuccess, setUtrSuccess] = useState<string | null>(null);
   const [utrError, setUtrError] = useState<string | null>(null);
+  const trackingSectionRef = React.useRef<HTMLDivElement | null>(null);
   const [submittingUtr, startUtrTransition] = useTransition();
   const [customPaymentQrUrl, setCustomPaymentQrUrl] = useState<string | null>("/payment-qr.png");
 
@@ -303,25 +304,57 @@ export default function TrackOrderClient() {
           )}
 
           {matchedOrders.length > 1 && (
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-[11px] font-bold text-slate-500">Orders for this number:</span>
-              {matchedOrders.map((o) => (
-                <button
-                  key={o.orderId}
-                  type="button"
-                  onClick={() => {
-                    setSearchedOrder(o);
-                    if (o.upiTransactionRef) setUtrInput(o.upiTransactionRef);
-                  }}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
-                    searchedOrder?.orderId === o.orderId
-                      ? "border-emerald-600 bg-[#ECF9F5] text-emerald-800"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300"
-                  }`}
-                >
-                  #{o.orderId} • ₹{o.totalAmount} ({o.status})
-                </button>
-              ))}
+            <div className="space-y-2 pt-2">
+              <p className="text-xs font-bold text-slate-600">
+                Your Orders ({matchedOrders.length}) — Click &quot;Track Order&quot; to see live progress:
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {matchedOrders.map((o) => {
+                  const isSelected = searchedOrder?.orderId === o.orderId;
+                  const medNames = [
+                    ...o.items.map((i) => `${i.name} × ${i.quantity}`),
+                    ...(o.customMedicines?.map((c) => `${c.name} × ${c.quantity}`) || []),
+                  ];
+                  return (
+                    <div
+                      key={o.orderId}
+                      className={`rounded-xl border p-3 transition flex flex-col justify-between gap-2 ${
+                        isSelected
+                          ? "border-emerald-600 bg-[#ECF9F5]"
+                          : "border-slate-200 bg-white hover:border-emerald-300"
+                      }`}
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-extrabold text-slate-900">#{o.orderId}</span>
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                            {o.status}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-600 line-clamp-2">
+                          {medNames.length > 0 ? medNames.join(", ") : "Prescription Order"}
+                        </p>
+                        <p className="text-xs font-bold text-slate-800">Total: ₹{o.totalAmount}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchedOrder(o);
+                          if (o.upiTransactionRef) setUtrInput(o.upiTransactionRef);
+                          trackingSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }}
+                        className={`w-full rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                          isSelected
+                            ? "bg-emerald-600 text-white"
+                            : "bg-slate-900 text-white hover:bg-emerald-600"
+                        }`}
+                      >
+                        {isSelected ? "Tracking Now" : "Track Order"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -335,7 +368,7 @@ export default function TrackOrderClient() {
 
         {/* Order Details Result */}
         {searchedOrder && (
-          <div className="space-y-6 animate-fade-up">
+          <div ref={trackingSectionRef} className="space-y-6 animate-fade-up">
             {/* Top Status Banner */}
             <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
