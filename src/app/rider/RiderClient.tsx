@@ -25,6 +25,7 @@ import {
   CreditCard,
   User,
   Search,
+  PackageCheck,
 } from "lucide-react";
 import { MedgharLogo } from "@/components/MedgharLogo";
 import { OrderRecord, OrderStatus, RiderProfile } from "@/types/medicine";
@@ -1224,6 +1225,17 @@ export default function RiderClient() {
 
                   {/* Rider Status Action Buttons */}
                   <div className="pt-1 flex flex-wrap items-center gap-2">
+                    {order.status === "Order Placed" && (
+                      <button
+                        type="button"
+                        disabled={updatingOrderId === order.orderId}
+                        onClick={() => handleUpdateStatus(order.orderId, "Preparing Order")}
+                        className="flex-1 rounded-xl bg-amber-600 hover:bg-amber-700 py-2.5 text-xs font-bold text-white shadow-xs cursor-pointer transition flex items-center justify-center gap-1.5"
+                      >
+                        <PackageCheck className="h-4 w-4" /> Pick Order (Processing)
+                      </button>
+                    )}
+
                     {[
                       "Order Placed",
                       "Order Confirmed",
