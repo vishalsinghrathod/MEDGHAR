@@ -49,6 +49,8 @@ interface CartDrawerProps {
   initialManualAddress?: string;
   initialGeoLocation?: GeoLocationData | null;
   initialGeoSuggestion?: DetectedLocationResult["suggestion"];
+  initialCustomerName?: string;
+  initialCustomerPhone?: string;
   onUpdateQty: (id: string, delta: number) => void;
   onRemoveCustom: (index: number) => void;
   onAddPrescriptions: (items: PrescriptionAttachment[]) => void;
@@ -71,6 +73,8 @@ export function CartDrawer({
   initialManualAddress = "",
   initialGeoLocation = null,
   initialGeoSuggestion = null,
+  initialCustomerName = "",
+  initialCustomerPhone = "",
   onUpdateQty,
   onRemoveCustom,
   onAddPrescriptions,
@@ -82,8 +86,8 @@ export function CartDrawer({
 }: CartDrawerProps) {
   const { t } = useLanguage();
   const [step, setStep] = useState<"cart" | "checkout" | "confirmed">(initialStep);
-  const [customerName, setCustomerName] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerName, setCustomerName] = useState(initialCustomerName);
+  const [customerPhone, setCustomerPhone] = useState(initialCustomerPhone);
   const [customerEmail, setCustomerEmail] = useState("");
   const [locality, setLocality] = useState(
     initialGeoSuggestion?.locality || initialManualAddress || ""

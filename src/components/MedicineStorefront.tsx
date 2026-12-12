@@ -57,6 +57,7 @@ import { CustomMedicineModal } from "./CustomMedicineModal";
 import { PrescriptionModal } from "./PrescriptionModal";
 import { ProductDetailModal } from "./ProductDetailModal";
 import { LanguageSelector } from "./LanguageSelector";
+import { CustomerAuthModal, LoggedInCustomer } from "./CustomerAuthModal";
 import { useLanguage } from "./LanguageContext";
 
 interface MedicineStorefrontProps {
@@ -238,6 +239,17 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
   const [isRxModalOpen, setIsRxModalOpen] = useState(false);
+  const [customerUser, setCustomerUser] = useState<LoggedInCustomer | null>(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/customer/session", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.authenticated && d.customer) setCustomerUser(d.customer as LoggedInCustomer);
+      })
+      .catch(() => {});
+  }, []);
   const [selectedProductForModal, setSelectedProductForModal] = useState<Medicine | null>(null);
   const [preferredCartStep, setPreferredCartStep] = useState<"cart" | "checkout">("cart");
   const [geoLocation, setGeoLocation] = useState<GeoLocationData | null>(null);
@@ -415,6 +427,33 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-w-0">
             <LanguageSelector theme="light" />
+
+            {customerUser ? (
+              <div className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-bold text-emerald-900 shrink-0">
+                <User className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                <span className="max-w-[80px] truncate">{customerUser.name.split(" ")[0]}</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await fetch("/api/customer/session", { method: "DELETE" });
+                    setCustomerUser(null);
+                  }}
+                  className="text-[10px] text-rose-600 hover:underline ml-1 cursor-pointer"
+                  title="Logout"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsAuthModalOpen(true)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-bold text-emerald-800 hover:bg-emerald-50 transition cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <User className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                <span>Login</span>
+              </button>
+            )}
 
             <Link
               href="/track"
@@ -1340,6 +1379,8 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
         initialManualAddress={manualAddress}
         initialGeoLocation={geoLocation}
         initialGeoSuggestion={geoSuggestion}
+        initialCustomerName={customerUser?.name}
+        initialCustomerPhone={customerUser?.phone}
         onUpdateQty={handleUpdateQty}
         onRemoveCustom={handleRemoveCustomMedicine}
         onAddPrescriptions={handleAddPrescriptions}
@@ -1348,6 +1389,12 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
         onClearCart={handleClearCart}
         onOpenCustomModal={() => setIsCustomModalOpen(true)}
         onOpenRxModal={() => setIsRxModalOpen(true)}
+      />
+
+      <CustomerAuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onSuccess={(c) => setCustomerUser(c)}
       />
 
       {isCustomModalOpen && (
