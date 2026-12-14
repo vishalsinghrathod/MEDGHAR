@@ -1015,18 +1015,24 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
         {/* Prominent Lab Tests & Health Checkups Banner */}
         <Link
           href="/lab-tests"
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 via-emerald-50 to-white p-4 shadow-2xs hover:border-emerald-400 transition group"
+          className="relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50/95 via-emerald-50/90 to-white/95 p-4 shadow-2xs hover:border-emerald-400 transition group"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(240, 253, 250, 0.94), rgba(236, 253, 245, 0.88), rgba(255, 255, 255, 0.85)), url('/images/lab-tests-bg.jpg')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
         >
-          <div className="flex items-center gap-3.5">
+          <div className="flex items-start sm:items-center gap-3.5">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
               <FlaskConical className="h-5 w-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <h2 className="text-sm sm:text-base font-extrabold text-slate-900">
                   Book Lab Tests &amp; Full Body Checkups
                 </h2>
-                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-800">
+                <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-[10px] font-bold text-teal-800 whitespace-nowrap shrink-0">
                   Free Home Collection
                 </span>
               </div>
@@ -1035,7 +1041,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center justify-center gap-1 rounded-xl bg-teal-600 group-hover:bg-teal-700 px-4 py-2 text-xs font-bold text-white shrink-0">
+          <span className="inline-flex items-center justify-center gap-1 rounded-xl bg-teal-600 group-hover:bg-teal-700 px-4 py-2 text-xs font-bold text-white shrink-0 whitespace-nowrap">
             Book Lab Test →
           </span>
         </Link>
