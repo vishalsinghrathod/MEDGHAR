@@ -16,6 +16,8 @@ import {
   Loader2,
 } from "lucide-react";
 import { MedgharLogo } from "@/components/MedgharLogo";
+import { LanguageSelector } from "@/components/LanguageSelector";
+import { useLanguage } from "@/components/LanguageContext";
 import { CustomerAuthModal, LoggedInCustomer } from "@/components/CustomerAuthModal";
 import { LAB_TESTS_CATALOG, LabTestItem } from "@/data/lab-tests";
 import { detectBrowserLocation } from "@/lib/geolocation";
@@ -29,7 +31,52 @@ const CATEGORIES: Array<"All" | LabTestItem["category"]> = [
   "Vitamins & Fever",
 ];
 
+const LAB_UI_TEXT = {
+  en: {
+    back: "Back to Storefront",
+    badge: "Free Home Sample Collection in Siliguri",
+    title: "Diagnostic Lab Tests & Full Body Checkups",
+    subtitle: "NABL-certified partner labs • Digital reports within 6–12 hours • Best Siliguri prices",
+    selected: "Selected Tests",
+    bookTitle: "Book Home Sample Collection",
+    addTest: "Add Test",
+    remove: "Remove",
+  },
+  hi: {
+    back: "स्टोरफ्रंट पर वापस जाएं",
+    badge: "सिलीगुड़ी में मुफ्त होम सैंपल कलेक्शन",
+    title: "लैब टेस्ट और फुल बॉडी हेल्थ चेकअप",
+    subtitle: "NABL-प्रमाणित लैब • 6–12 घंटे में डिजिटल रिपोर्ट • सिलीगुड़ी की सबसे कम कीमतें",
+    selected: "चुने गए टेस्ट",
+    bookTitle: "होम सैंपल कलेक्शन बुक करें",
+    addTest: "टेस्ट जोड़ें",
+    remove: "हटाएं",
+  },
+  bn: {
+    back: "স্টোরে ফিরে যান",
+    badge: "শিলিগুড়িতে বিনামূল্যে হোম স্যাম্পল কালেকশন",
+    title: "ল্যাব টেস্ট ও ফুল বডি হেলথ চেকআপ",
+    subtitle: "NABL-সার্টিফায়েড ল্যাব • ৬–১২ ঘণ্টার মধ্যে ডিজিটাল রিপোর্ট",
+    selected: "নির্বাচিত টেস্ট",
+    bookTitle: "হোম স্যাম্পল কালেকশন বুক করুন",
+    addTest: "টেস্ট যোগ করুন",
+    remove: "সরান",
+  },
+  ne: {
+    back: "स्टोरमा फर्कनुहोस्",
+    badge: "सिलिगुडीमा निःशुल्क होम स्याम्पल कलेक्सन",
+    title: "ल्याब टेस्ट र फुल बडी हेल्थ चेकअप",
+    subtitle: "NABL-प्रमाणित ल्याब • ६–१२ घण्टामा डिजिटल रिपोर्ट",
+    selected: "छानिएका टेस्टहरू",
+    bookTitle: "होम स्याम्पल कलेक्सन बुक गर्नुहोस्",
+    addTest: "टेस्ट थप्नुहोस्",
+    remove: "हटाउनुहोस्",
+  },
+};
+
 export default function LabTestsClient() {
+  const { language } = useLanguage();
+  const lt = LAB_UI_TEXT[language] || LAB_UI_TEXT.en;
   const [selectedCategory, setSelectedCategory] = useState<"All" | LabTestItem["category"]>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTests, setSelectedTests] = useState<LabTestItem[]>([]);
@@ -90,6 +137,10 @@ export default function LabTestsClient() {
   }, [selectedCategory, searchQuery]);
 
   const toggleTest = (test: LabTestItem) => {
+    if (!customerUser) {
+      setIsAuthModalOpen(true);
+      return;
+    }
     setSelectedTests((prev) =>
       prev.some((x) => x.id === test.id) ? prev.filter((x) => x.id !== test.id) : [...prev, test]
     );
@@ -153,12 +204,15 @@ export default function LabTestsClient() {
               <FlaskConical className="h-3.5 w-3.5 text-emerald-600" /> Lab Tests &amp; Checkups
             </span>
           </div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-emerald-700"
-          >
-            <ArrowLeft className="h-4 w-4" /> Back to Storefront
-          </Link>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <LanguageSelector theme="light" />
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-emerald-700 whitespace-nowrap"
+            >
+              <ArrowLeft className="h-4 w-4" /> {lt.back}
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -167,18 +221,18 @@ export default function LabTestsClient() {
         <section className="rounded-3xl bg-gradient-to-r from-emerald-700 to-teal-700 p-6 sm:p-8 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
-              <Home className="h-3.5 w-3.5" /> Free Home Sample Collection in Siliguri
+              <Home className="h-3.5 w-3.5" /> {lt.badge}
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold">
-              Diagnostic Lab Tests &amp; Full Body Checkups
+              {lt.title}
             </h1>
             <p className="text-xs sm:text-sm text-emerald-100">
-              NABL-certified partner labs • Digital reports within 6–12 hours • Best Siliguri prices
+              {lt.subtitle}
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <div className="rounded-2xl bg-white/15 px-4 py-2.5 text-center">
-              <p className="text-[11px] text-emerald-100">Selected Tests</p>
+              <p className="text-[11px] text-emerald-100">{lt.selected}</p>
               <p className="text-xl font-black">{selectedTests.length}</p>
             </div>
           </div>
@@ -287,11 +341,11 @@ export default function LabTestsClient() {
                     >
                       {isAdded ? (
                         <>
-                          <Trash2 className="h-3.5 w-3.5" /> Remove
+                          <Trash2 className="h-3.5 w-3.5" /> {lt.remove}
                         </>
                       ) : (
                         <>
-                          <Plus className="h-3.5 w-3.5" /> Add Test
+                          <Plus className="h-3.5 w-3.5" /> {lt.addTest}
                         </>
                       )}
                     </button>
@@ -304,7 +358,7 @@ export default function LabTestsClient() {
           {/* Booking Form */}
           <aside className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm space-y-4 sticky top-20">
             <h2 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">
-              Book Home Sample Collection
+              {lt.bookTitle}
             </h2>
 
             {selectedTests.length === 0 ? (
