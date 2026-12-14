@@ -152,7 +152,7 @@ export default function LabTestsClient() {
               Diagnostic Lab Tests &amp; Full Body Checkups
             </h1>
             <p className="text-xs sm:text-sm text-emerald-100">
-              NABL-certified partner labs • Digital reports within 6–12 hours • Apollo-matching prices
+              NABL-certified partner labs • Digital reports within 6–12 hours • Best Siliguri prices
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">

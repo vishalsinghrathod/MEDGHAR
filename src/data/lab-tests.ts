@@ -13,7 +13,7 @@ export interface LabTestItem {
 
 export const LAB_TESTS_CATALOG: LabTestItem[] = [
   {
-    id: "lab-apollo-basic",
+    id: "lab-medghar-basic",
     name: "Complete Full Body Checkup (Basic)",
     category: "Full Body",
     testsIncluded: 62,
@@ -25,7 +25,7 @@ export const LAB_TESTS_CATALOG: LabTestItem[] = [
     popular: true,
   },
   {
-    id: "lab-apollo-comprehensive",
+    id: "lab-medghar-comprehensive",
     name: "Comprehensive Full Body Checkup",
     category: "Full Body",
     testsIncluded: 86,
