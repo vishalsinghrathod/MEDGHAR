@@ -204,20 +204,22 @@ export default function LabTestsClient() {
       <header className="sticky top-0 z-30 border-b border-emerald-100 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <Link href="/">
-              <MedgharLogo size="sm" theme="light" />
+            <Link href="/" className="shrink-0">
+              <MedgharLogo size="sm" theme="light" hideTaglineOnMobile />
             </Link>
             <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
               <FlaskConical className="h-3.5 w-3.5 text-emerald-600" /> Lab Tests &amp; Checkups
             </span>
           </div>
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <LanguageSelector theme="light" />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-emerald-700 whitespace-nowrap"
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:text-emerald-700 whitespace-nowrap"
             >
-              <ArrowLeft className="h-4 w-4" /> {lt.back}
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">{lt.back}</span>
+              <span className="sm:hidden">Back</span>
             </Link>
           </div>
         </div>
