@@ -23,6 +23,7 @@ import { MedgharLogo } from "@/components/MedgharLogo";
 import { OrderRecord, OrderStatus } from "@/types/medicine";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { useLanguage } from "@/components/LanguageContext";
+import { CustomerAuthModal, LoggedInCustomer } from "@/components/CustomerAuthModal";
 import { UpiManualPayActions } from "@/components/UpiManualPayActions";
 import { DEFAULT_MERCHANT_UPI_ID } from "@/lib/upi-qr";
 
@@ -64,6 +65,9 @@ export default function TrackOrderClient() {
   const [utrInput, setUtrInput] = useState("");
   const [utrSuccess, setUtrSuccess] = useState<string | null>(null);
   const [utrError, setUtrError] = useState<string | null>(null);
+  const [customerUser, setCustomerUser] = useState<LoggedInCustomer | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const trackingSectionRef = React.useRef<HTMLDivElement | null>(null);
   const [submittingUtr, startUtrTransition] = useTransition();
   const [customPaymentQrUrl, setCustomPaymentQrUrl] = useState<string | null>("/payment-qr.png");
@@ -112,44 +116,28 @@ export default function TrackOrderClient() {
   };
 
   useEffect(() => {
-    if (initialOrderId) {
-      fetchOrder(initialOrderId);
-      return;
-    }
-
     let cancelled = false;
-    async function loadLoggedInOrRecent() {
+    async function checkSessionAndLoad() {
       try {
         const res = await fetch("/api/customer/session", { cache: "no-store" });
         const data = await res.json();
         if (!cancelled && data.authenticated && data.customer?.phone) {
-          setOrderIdQuery(data.customer.phone);
-          fetchOrder(data.customer.phone);
+          setCustomerUser(data.customer as LoggedInCustomer);
+          setAuthChecked(true);
+          const target = initialOrderId || data.customer.phone;
+          setOrderIdQuery(target);
+          fetchOrder(target);
           return;
         }
       } catch {
-        // ignore session check error
+        // ignore
       }
-
-      try {
-        const raw = localStorage.getItem("medghar_recent_orders");
-        if (raw) {
-          const parsed = JSON.parse(raw) as { orderId: string }[];
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const ids = parsed.map((o) => o.orderId).filter(Boolean);
-            setRecentOrderIds(ids);
-            if (!cancelled && ids[0]) {
-              setOrderIdQuery(ids[0]);
-              fetchOrder(ids[0]);
-            }
-          }
-        }
-      } catch {
-        // ignore localStorage errors
+      if (!cancelled) {
+        setAuthChecked(true);
       }
     }
 
-    void loadLoggedInOrRecent();
+    void checkSessionAndLoad();
     return () => {
       cancelled = true;
     };
@@ -299,6 +287,29 @@ export default function TrackOrderClient() {
 
       {/* Main Container */}
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-7 sm:py-8 space-y-6">
+        {!authChecked ? (
+          <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center text-sm font-semibold text-slate-500">
+            Checking login status...
+          </div>
+        ) : !customerUser ? (
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 sm:p-10 text-center space-y-4 shadow-sm">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+              <PackageCheck className="h-6 w-6" />
+            </div>
+            <h1 className="text-xl font-extrabold text-slate-900">Login Required to Track Orders</h1>
+            <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+              Please log in with your mobile number &amp; free OTP to view your order history and live delivery tracking.
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsAuthModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-6 py-3 text-sm font-bold text-white cursor-pointer shadow-sm"
+            >
+              Login with Free OTP
+            </button>
+          </div>
+        ) : (
+          <>
         {/* Search Box Card */}
         <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
           <div className="space-y-1.5">
@@ -791,7 +802,20 @@ export default function TrackOrderClient() {
             </div>
           </div>
         )}
+          </>
+        )}
       </main>
+
+      <CustomerAuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onSuccess={(c) => {
+          setCustomerUser(c);
+          const target = initialOrderId || c.phone;
+          setOrderIdQuery(target);
+          fetchOrder(target);
+        }}
+      />
     </div>
   );
 }
