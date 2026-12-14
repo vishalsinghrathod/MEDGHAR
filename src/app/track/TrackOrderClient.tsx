@@ -226,18 +226,52 @@ export default function TrackOrderClient() {
         searchedOrder.status === "Prescription Under Review")
   );
 
-  const timelineSteps = [
-    { status: "Order Placed" as OrderStatus, ...t.trackOrder.steps.placed },
-    ...(hasPrescription
-      ? [{ status: "Prescription Under Review" as OrderStatus, ...t.trackOrder.steps.review }]
-      : []),
-    { status: "Preparing Order" as OrderStatus, ...t.trackOrder.steps.preparing },
-    { status: "Out for Delivery" as OrderStatus, ...t.trackOrder.steps.outForDelivery },
-    { status: "Delivered" as OrderStatus, ...t.trackOrder.steps.delivered },
-  ];
+  const isLabTestOrder = Boolean(
+    searchedOrder &&
+      (searchedOrder.deliveryInstructions?.startsWith("LAB TEST BOOKING") ||
+        searchedOrder.customMedicines?.some((c) => c.name.startsWith("[Lab Test]")))
+  );
+
+  const timelineSteps = isLabTestOrder
+    ? [
+        {
+          status: "Order Placed" as OrderStatus,
+          label: "Order Placed",
+          desc: "Lab test booking received",
+        },
+        {
+          status: "Out for Delivery" as OrderStatus,
+          label: "Lab Technician On The Way",
+          desc: "Phlebotomist has left for sample collection",
+        },
+        {
+          status: "Delivered" as OrderStatus,
+          label: "Delivered",
+          desc: "Sample collected & report delivered",
+        },
+      ]
+    : [
+        { status: "Order Placed" as OrderStatus, ...t.trackOrder.steps.placed },
+        ...(hasPrescription
+          ? [{ status: "Prescription Under Review" as OrderStatus, ...t.trackOrder.steps.review }]
+          : []),
+        { status: "Preparing Order" as OrderStatus, ...t.trackOrder.steps.preparing },
+        { status: "Out for Delivery" as OrderStatus, ...t.trackOrder.steps.outForDelivery },
+        { status: "Delivered" as OrderStatus, ...t.trackOrder.steps.delivered },
+      ];
 
   const remaining = getRemainingTime();
-  const currentStepIdx = searchedOrder ? getTimelineIndex(searchedOrder.status, hasPrescription) : 0;
+  const currentStepIdx = searchedOrder
+    ? isLabTestOrder
+      ? searchedOrder.status === "Delivered"
+        ? 2
+        : ["Preparing Order", "Order Confirmed", "Packed", "Out for Delivery"].includes(
+            searchedOrder.status
+          )
+        ? 1
+        : 0
+      : getTimelineIndex(searchedOrder.status, hasPrescription)
+    : 0;
   const isCancelledOrRejected =
     searchedOrder?.status === "Cancelled" || searchedOrder?.status === "Rejected";
 
