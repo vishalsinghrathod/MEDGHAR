@@ -36,6 +36,7 @@ import {
   Baby,
   ChevronsUp,
   Stethoscope,
+  Menu,
 } from "lucide-react";
 import {
   MEDICINES_CATALOG,
@@ -241,6 +242,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
   const [isRxModalOpen, setIsRxModalOpen] = useState(false);
   const [customerUser, setCustomerUser] = useState<LoggedInCustomer | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     fetch("/api/customer/session", { cache: "no-store" })
@@ -439,32 +441,40 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
             <LanguageSelector theme="light" />
 
             {customerUser ? (
-              <div className="inline-flex h-8 sm:h-9 items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2 sm:px-2.5 text-[11px] sm:text-xs font-bold text-emerald-900 shrink-0">
+              <div className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-bold text-emerald-900 shrink-0">
                 <User className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                <span className="max-w-[52px] sm:max-w-[90px] truncate">{customerUser.name.split(" ")[0]}</span>
+                <span className="max-w-[90px] truncate">{customerUser.name.split(" ")[0]}</span>
                 <button
                   type="button"
                   onClick={async () => {
                     await fetch("/api/customer/session", { method: "DELETE" });
                     setCustomerUser(null);
                   }}
-                  className="text-[10px] text-rose-600 hover:underline ml-0.5 cursor-pointer"
+                  className="text-[10px] text-rose-600 hover:underline ml-1 cursor-pointer"
                   title="Logout"
                 >
-                  <span className="hidden sm:inline">Logout</span>
-                  <span className="sm:hidden">×</span>
+                  Logout
                 </button>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={() => setIsAuthModalOpen(true)}
-                className="inline-flex h-8 sm:h-9 items-center gap-1 rounded-xl border border-emerald-200 bg-white px-2.5 sm:px-3 text-[11px] sm:text-xs font-bold text-emerald-800 hover:bg-emerald-50 transition cursor-pointer whitespace-nowrap shrink-0"
+                className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-bold text-emerald-800 hover:bg-emerald-50 transition cursor-pointer whitespace-nowrap shrink-0"
               >
                 <User className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                 <span>Login</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((v) => !v)}
+              className="sm:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0"
+              aria-label="Open menu"
+            >
+              {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
 
             <Link
               href="/track"
@@ -636,6 +646,58 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
             </p>
           )}
         </div>
+      {isMobileMenuOpen && (
+        <div className="sm:hidden border-b border-slate-200 bg-white px-4 py-3 space-y-2.5 shadow-sm">
+          {customerUser ? (
+            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs">
+              <span className="font-bold text-emerald-900 flex items-center gap-1.5">
+                <User className="h-4 w-4 text-emerald-600" /> {customerUser.name}
+              </span>
+              <button
+                type="button"
+                onClick={async () => {
+                  await fetch("/api/customer/session", { method: "DELETE" });
+                  setCustomerUser(null);
+                  setIsMobileMenuOpen(false);
+                }}
+                className="font-bold text-rose-600 hover:underline cursor-pointer"
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setIsAuthModalOpen(true);
+              }}
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white cursor-pointer"
+            >
+              <User className="h-4 w-4" /> Customer Login / Register
+            </button>
+          )}
+          <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
+            <Link
+              href="/track"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2 text-slate-700"
+            >
+              <PackageCheck className="h-3.5 w-3.5 text-emerald-600" /> {t.nav.trackOrder}
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setIsRxModalOpen(true);
+              }}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2 text-slate-700 cursor-pointer"
+            >
+              <FileImage className="h-3.5 w-3.5 text-emerald-600" /> {t.nav.uploadRxShort}
+            </button>
+          </div>
+        </div>
+      )}
       </header>
 
       {/* PharmEasy-Style Soft Mint Hero + Floating Search & "You can also order via" Card */}
