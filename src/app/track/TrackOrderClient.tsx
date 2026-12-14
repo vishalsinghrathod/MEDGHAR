@@ -112,26 +112,47 @@ export default function TrackOrderClient() {
   };
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("medghar_recent_orders");
-      if (raw) {
-        const parsed = JSON.parse(raw) as { orderId: string }[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const ids = parsed.map((o) => o.orderId).filter(Boolean);
-          setRecentOrderIds(ids);
-          if (!initialOrderId && ids[0]) {
-            setOrderIdQuery(ids[0]);
-            fetchOrder(ids[0]);
-            return;
-          }
-        }
-      }
-    } catch {
-      // ignore localStorage errors
-    }
     if (initialOrderId) {
       fetchOrder(initialOrderId);
+      return;
     }
+
+    let cancelled = false;
+    async function loadLoggedInOrRecent() {
+      try {
+        const res = await fetch("/api/customer/session", { cache: "no-store" });
+        const data = await res.json();
+        if (!cancelled && data.authenticated && data.customer?.phone) {
+          setOrderIdQuery(data.customer.phone);
+          fetchOrder(data.customer.phone);
+          return;
+        }
+      } catch {
+        // ignore session check error
+      }
+
+      try {
+        const raw = localStorage.getItem("medghar_recent_orders");
+        if (raw) {
+          const parsed = JSON.parse(raw) as { orderId: string }[];
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const ids = parsed.map((o) => o.orderId).filter(Boolean);
+            setRecentOrderIds(ids);
+            if (!cancelled && ids[0]) {
+              setOrderIdQuery(ids[0]);
+              fetchOrder(ids[0]);
+            }
+          }
+        }
+      } catch {
+        // ignore localStorage errors
+      }
+    }
+
+    void loadLoggedInOrRecent();
+    return () => {
+      cancelled = true;
+    };
   }, [initialOrderId]);
 
   const handleSearch = (e: React.FormEvent) => {
