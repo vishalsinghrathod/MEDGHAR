@@ -12,9 +12,13 @@ import {
   Plus,
   Trash2,
   Home,
+  LocateFixed,
+  Loader2,
 } from "lucide-react";
 import { MedgharLogo } from "@/components/MedgharLogo";
 import { LAB_TESTS_CATALOG, LabTestItem } from "@/data/lab-tests";
+import { detectBrowserLocation } from "@/lib/geolocation";
+import { GeoLocationData } from "@/types/medicine";
 
 const CATEGORIES: Array<"All" | LabTestItem["category"]> = [
   "All",
@@ -39,6 +43,21 @@ export default function LabTestsClient() {
   const [submitting, setSubmitting] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
+  const [geoLocation, setGeoLocation] = useState<GeoLocationData | null>(null);
+  const [detectingGps, setDetectingGps] = useState(false);
+
+  const handleDetectGps = async () => {
+    setDetectingGps(true);
+    try {
+      const res = await detectBrowserLocation();
+      if (res.location) setGeoLocation(res.location);
+      if (res.suggestion?.locality && !locality) setLocality(res.suggestion.locality);
+      if (res.suggestion?.pincode && !pincode) setPincode(res.suggestion.pincode);
+      if (res.suggestion?.addressLine && !addressLine) setAddressLine(res.suggestion.addressLine);
+    } finally {
+      setDetectingGps(false);
+    }
+  };
 
   const filteredTests = useMemo(() => {
     return LAB_TESTS_CATALOG.filter((t) => {
@@ -80,14 +99,13 @@ export default function LabTestsClient() {
           pincode,
           addressLine,
           paymentMethod: "Cash on Delivery",
-          deliveryInstructions: `LAB TEST BOOKING | Slot: ${timeSlot}`,
-          items: selectedTests.map((t) => ({
-            id: t.id,
-            name: `[Lab Test] ${t.name}`,
-            packSize: `${t.testsIncluded} Tests`,
-            price: t.price,
+          deliveryInstructions: `LAB TEST BOOKING | Slot: ${timeSlot} | Total: ₹${totalPrice}`,
+          location: geoLocation || undefined,
+          items: [],
+          customMedicines: selectedTests.map((t) => ({
+            name: `[Lab Test] ${t.name} (${t.testsIncluded} Tests) — ₹${t.price}`,
             quantity: 1,
-            rxRequired: false,
+            note: `Slot: ${timeSlot}`,
           })),
         }),
       });
@@ -336,6 +354,21 @@ export default function LabTestsClient() {
                 placeholder="House / Flat / Street Address *"
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
               />
+              <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2">
+                <span className="text-[11px] font-semibold text-emerald-900">
+                  {geoLocation ? "GPS Location Attached ✓" : "Share GPS for faster sample pickup"}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleDetectGps}
+                  disabled={detectingGps}
+                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
+                >
+                  {detectingGps ? <Loader2 className="h-3 w-3 animate-spin" /> : <LocateFixed className="h-3 w-3" />}
+                  {detectingGps ? "Detecting..." : "Use GPS"}
+                </button>
+              </div>
+
               <select
                 value={timeSlot}
                 onChange={(e) => setTimeSlot(e.target.value)}
