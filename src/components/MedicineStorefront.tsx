@@ -1012,6 +1012,34 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
 
       {/* Main Catalog Section */}
       <main id="catalog" className="mx-auto w-full max-w-6xl flex-1 px-3.5 sm:px-6 py-6 sm:py-8 space-y-6 min-w-0">
+        {/* Prominent Lab Tests & Health Checkups Banner */}
+        <Link
+          href="/lab-tests"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 via-emerald-50 to-white p-4 shadow-2xs hover:border-emerald-400 transition group"
+        >
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
+              <FlaskConical className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-extrabold text-slate-900">
+                  Book Lab Tests &amp; Full Body Checkups
+                </h2>
+                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-800">
+                  Free Home Collection
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 mt-0.5">
+                CBC ₹299 • Thyroid ₹499 • Full Body Checkup ₹999
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center justify-center gap-1 rounded-xl bg-teal-600 group-hover:bg-teal-700 px-4 py-2 text-xs font-bold text-white shrink-0">
+            Book Lab Test →
+          </span>
+        </Link>
+
         {/* PharmEasy-style Shop by Category Visual Grid */}
         <section aria-label="Shop by Category" className="space-y-3">
           <div className="flex items-center justify-between gap-2">
