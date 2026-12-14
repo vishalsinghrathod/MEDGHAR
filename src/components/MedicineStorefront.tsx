@@ -449,6 +449,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                   onClick={async () => {
                     await fetch("/api/customer/session", { method: "DELETE" });
                     setCustomerUser(null);
+                    handleClearCart();
                   }}
                   className="text-[10px] text-rose-600 hover:underline ml-1 cursor-pointer"
                   title="Logout"
@@ -658,6 +659,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
                 onClick={async () => {
                   await fetch("/api/customer/session", { method: "DELETE" });
                   setCustomerUser(null);
+                  handleClearCart();
                   setIsMobileMenuOpen(false);
                 }}
                 className="font-bold text-rose-600 hover:underline cursor-pointer"
