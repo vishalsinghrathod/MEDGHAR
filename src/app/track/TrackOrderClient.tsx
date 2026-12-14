@@ -470,7 +470,19 @@ export default function TrackOrderClient() {
               )}
 
               {/* Clean Vertical Lifecycle Timeline */}
-              {!isCancelledOrRejected ? (
+              {searchedOrder.status === "Delivered" ? (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-5 flex items-center gap-3.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm">
+                    <Check className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-base font-extrabold text-emerald-950">Delivery Completed</p>
+                    <p className="text-xs text-emerald-800 mt-0.5">
+                      Your medicine order has been safely delivered.
+                    </p>
+                  </div>
+                </div>
+              ) : !isCancelledOrRejected ? (
                 <div className="pt-1">
                   <div className="space-y-0">
                     {timelineSteps.map((step, idx) => {
