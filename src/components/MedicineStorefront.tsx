@@ -1018,7 +1018,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
           className="relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50/95 via-emerald-50/90 to-white/95 p-4 shadow-2xs hover:border-emerald-400 transition group"
           style={{
             backgroundImage:
-              "linear-gradient(to right, rgba(240, 253, 250, 0.72), rgba(236, 253, 245, 0.55), rgba(255, 255, 255, 0.45)), url('/images/lab-tests-bg.jpg')",
+              "linear-gradient(to right, rgba(255, 255, 255, 0.93) 0%, rgba(240, 253, 250, 0.86) 55%, rgba(255, 255, 255, 0.35) 100%), url('/images/lab-tests-bg.jpg')",
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
