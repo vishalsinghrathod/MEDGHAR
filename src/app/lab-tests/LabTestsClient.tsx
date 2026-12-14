@@ -16,6 +16,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { MedgharLogo } from "@/components/MedgharLogo";
+import { CustomerAuthModal, LoggedInCustomer } from "@/components/CustomerAuthModal";
 import { LAB_TESTS_CATALOG, LabTestItem } from "@/data/lab-tests";
 import { detectBrowserLocation } from "@/lib/geolocation";
 import { GeoLocationData } from "@/types/medicine";
@@ -45,6 +46,22 @@ export default function LabTestsClient() {
   const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
   const [geoLocation, setGeoLocation] = useState<GeoLocationData | null>(null);
   const [detectingGps, setDetectingGps] = useState(false);
+  const [customerUser, setCustomerUser] = useState<LoggedInCustomer | null>(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  React.useEffect(() => {
+    fetch("/api/customer/session", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.authenticated && d.customer) {
+          const c = d.customer as LoggedInCustomer;
+          setCustomerUser(c);
+          setPatientName((prev) => prev || c.name);
+          setPatientPhone((prev) => prev || c.phone);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleDetectGps = async () => {
     setDetectingGps(true);
@@ -82,6 +99,10 @@ export default function LabTestsClient() {
 
   const handleBookLabTests = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!customerUser) {
+      setIsAuthModalOpen(true);
+      return;
+    }
     if (selectedTests.length === 0) {
       setBookingError("Please select at least 1 lab test or health package.");
       return;
@@ -390,6 +411,16 @@ export default function LabTestsClient() {
           </aside>
         </div>
       </main>
+
+      <CustomerAuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onSuccess={(c) => {
+          setCustomerUser(c);
+          setPatientName((prev) => prev || c.name);
+          setPatientPhone((prev) => prev || c.phone);
+        }}
+      />
     </div>
   );
 }
