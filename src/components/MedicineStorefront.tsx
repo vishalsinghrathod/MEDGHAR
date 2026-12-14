@@ -37,6 +37,7 @@ import {
   ChevronsUp,
   Stethoscope,
   Menu,
+  FlaskConical,
 } from "lucide-react";
 import {
   MEDICINES_CATALOG,
@@ -469,6 +470,14 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
             )}
 
             <Link
+              href="/lab-tests"
+              className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-emerald-400 hover:text-emerald-700 transition cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <FlaskConical className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+              <span>Lab Tests</span>
+            </Link>
+
+            <Link
               href="/track"
               className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:border-emerald-400 hover:text-emerald-700 transition cursor-pointer whitespace-nowrap shrink-0"
             >
@@ -679,7 +688,14 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
               <User className="h-4 w-4" /> Customer Login / Register
             </button>
           )}
-          <div className="grid grid-cols-2 gap-2 text-xs font-semibold">
+          <div className="grid grid-cols-3 gap-2 text-xs font-semibold">
+            <Link
+              href="/lab-tests"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 py-2 text-slate-700"
+            >
+              <FlaskConical className="h-3.5 w-3.5 text-emerald-600" /> Lab Tests
+            </Link>
             <Link
               href="/track"
               onClick={() => setIsMobileMenuOpen(false)}

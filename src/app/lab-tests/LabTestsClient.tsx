@@ -1,0 +1,362 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  FlaskConical,
+  Search,
+  CheckCircle2,
+  Clock,
+  ShieldCheck,
+  Plus,
+  Trash2,
+  Home,
+} from "lucide-react";
+import { MedgharLogo } from "@/components/MedgharLogo";
+import { LAB_TESTS_CATALOG, LabTestItem } from "@/data/lab-tests";
+
+const CATEGORIES: Array<"All" | LabTestItem["category"]> = [
+  "All",
+  "Full Body",
+  "Diabetes & Thyroid",
+  "Blood & Organs",
+  "Vitamins & Fever",
+];
+
+export default function LabTestsClient() {
+  const [selectedCategory, setSelectedCategory] = useState<"All" | LabTestItem["category"]>("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTests, setSelectedTests] = useState<LabTestItem[]>([]);
+
+  const [patientName, setPatientName] = useState("");
+  const [patientPhone, setPatientPhone] = useState("");
+  const [locality, setLocality] = useState("");
+  const [pincode, setPincode] = useState("");
+  const [addressLine, setAddressLine] = useState("");
+  const [timeSlot, setTimeSlot] = useState("6:00 AM - 9:00 AM (Fasting)");
+
+  const [submitting, setSubmitting] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
+  const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
+
+  const filteredTests = useMemo(() => {
+    return LAB_TESTS_CATALOG.filter((t) => {
+      if (selectedCategory !== "All" && t.category !== selectedCategory) return false;
+      if (!searchQuery.trim()) return true;
+      const q = searchQuery.toLowerCase();
+      return (
+        t.name.toLowerCase().includes(q) ||
+        t.description.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q)
+      );
+    });
+  }, [selectedCategory, searchQuery]);
+
+  const toggleTest = (test: LabTestItem) => {
+    setSelectedTests((prev) =>
+      prev.some((x) => x.id === test.id) ? prev.filter((x) => x.id !== test.id) : [...prev, test]
+    );
+  };
+
+  const totalPrice = selectedTests.reduce((sum, t) => sum + t.price, 0);
+
+  const handleBookLabTests = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectedTests.length === 0) {
+      setBookingError("Please select at least 1 lab test or health package.");
+      return;
+    }
+    setSubmitting(true);
+    setBookingError(null);
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: patientName,
+          customerPhone: patientPhone,
+          locality,
+          pincode,
+          addressLine,
+          paymentMethod: "Cash on Delivery",
+          deliveryInstructions: `LAB TEST BOOKING | Slot: ${timeSlot}`,
+          items: selectedTests.map((t) => ({
+            id: t.id,
+            name: `[Lab Test] ${t.name}`,
+            packSize: `${t.testsIncluded} Tests`,
+            price: t.price,
+            quantity: 1,
+            rxRequired: false,
+          })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to book lab test");
+      setConfirmedOrderId(data.order?.orderId || "Booked");
+      setSelectedTests([]);
+    } catch (err) {
+      setBookingError(err instanceof Error ? err.message : "Booking failed");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F6FAF9] text-slate-900">
+      <header className="sticky top-0 z-30 border-b border-emerald-100 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <Link href="/">
+              <MedgharLogo size="sm" theme="light" />
+            </Link>
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
+              <FlaskConical className="h-3.5 w-3.5 text-emerald-600" /> Lab Tests &amp; Checkups
+            </span>
+          </div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-emerald-700"
+          >
+            <ArrowLeft className="h-4 w-4" /> Back to Storefront
+          </Link>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-6 space-y-6">
+        {/* Hero Banner */}
+        <section className="rounded-3xl bg-gradient-to-r from-emerald-700 to-teal-700 p-6 sm:p-8 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
+              <Home className="h-3.5 w-3.5" /> Free Home Sample Collection in Siliguri
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold">
+              Diagnostic Lab Tests &amp; Full Body Checkups
+            </h1>
+            <p className="text-xs sm:text-sm text-emerald-100">
+              NABL-certified partner labs • Digital reports within 6–12 hours • Apollo-matching prices
+            </p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="rounded-2xl bg-white/15 px-4 py-2.5 text-center">
+              <p className="text-[11px] text-emerald-100">Selected Tests</p>
+              <p className="text-xl font-black">{selectedTests.length}</p>
+            </div>
+          </div>
+        </section>
+
+        {confirmedOrderId && (
+          <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0" />
+              <div>
+                <p className="text-sm font-extrabold text-emerald-950">
+                  Lab Test Booking Confirmed! (#{confirmedOrderId})
+                </p>
+                <p className="text-xs text-emerald-800">
+                  Our phlebotomist will visit your Siliguri address in your selected slot ({timeSlot}).
+                </p>
+              </div>
+            </div>
+            <Link
+              href={`/track?orderId=${encodeURIComponent(confirmedOrderId)}`}
+              className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 shrink-0"
+            >
+              Track Booking
+            </Link>
+          </div>
+        )}
+
+        {/* Search & Category Tabs */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold cursor-pointer transition ${
+                  selectedCategory === cat
+                    ? "bg-emerald-600 text-white"
+                    : "bg-white border border-slate-200 text-slate-700 hover:border-emerald-300"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search CBC, Thyroid, Full Body..."
+              className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs font-medium focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          {/* Tests Grid */}
+          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {filteredTests.map((test) => {
+              const isAdded = selectedTests.some((t) => t.id === test.id);
+              const discount = Math.round(((test.mrp - test.price) / test.mrp) * 100);
+              return (
+                <article
+                  key={test.id}
+                  className={`rounded-2xl border bg-white p-4 shadow-2xs flex flex-col justify-between gap-3 transition ${
+                    isAdded ? "border-emerald-500 ring-2 ring-emerald-100" : "border-slate-200"
+                  }`}
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                        {test.category}
+                      </span>
+                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
+                        {discount}% OFF
+                      </span>
+                    </div>
+                    <h2 className="text-sm font-extrabold text-slate-900">{test.name}</h2>
+                    <p className="text-xs text-slate-600 leading-relaxed">{test.description}</p>
+                    <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-500 font-medium">
+                      <span className="flex items-center gap-1">
+                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> {test.testsIncluded} Parameters
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5 text-emerald-600" /> {test.reportTime}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                    <div>
+                      <span className="text-base font-black text-slate-900">₹{test.price}</span>
+                      <span className="ml-1.5 text-xs text-slate-400 line-through">₹{test.mrp}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleTest(test)}
+                      className={`inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer transition ${
+                        isAdded
+                          ? "bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100"
+                          : "bg-emerald-600 text-white hover:bg-emerald-700"
+                      }`}
+                    >
+                      {isAdded ? (
+                        <>
+                          <Trash2 className="h-3.5 w-3.5" /> Remove
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="h-3.5 w-3.5" /> Add Test
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Booking Form */}
+          <aside className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm space-y-4 sticky top-20">
+            <h2 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">
+              Book Home Sample Collection
+            </h2>
+
+            {selectedTests.length === 0 ? (
+              <p className="text-xs text-slate-500 py-2">
+                Select one or more tests from the left to schedule free home collection.
+              </p>
+            ) : (
+              <div className="space-y-1.5 rounded-xl bg-slate-50 p-3 border border-slate-200">
+                {selectedTests.map((t) => (
+                  <div key={t.id} className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-slate-800 truncate pr-2">{t.name}</span>
+                    <span className="font-bold text-slate-900 shrink-0">₹{t.price}</span>
+                  </div>
+                ))}
+                <div className="flex items-center justify-between pt-2 border-t border-slate-200 text-sm font-extrabold text-emerald-800">
+                  <span>Total Payable (COD)</span>
+                  <span>₹{totalPrice}</span>
+                </div>
+              </div>
+            )}
+
+            {bookingError && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs font-semibold text-rose-700">
+                {bookingError}
+              </div>
+            )}
+
+            <form onSubmit={handleBookLabTests} className="space-y-3">
+              <input
+                type="text"
+                required
+                value={patientName}
+                onChange={(e) => setPatientName(e.target.value)}
+                placeholder="Patient Full Name *"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              />
+              <input
+                type="tel"
+                required
+                value={patientPhone}
+                onChange={(e) => setPatientPhone(e.target.value)}
+                placeholder="10-digit Mobile Number *"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  required
+                  value={locality}
+                  onChange={(e) => setLocality(e.target.value)}
+                  placeholder="Siliguri Area *"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                />
+                <input
+                  type="text"
+                  required
+                  value={pincode}
+                  onChange={(e) => setPincode(e.target.value)}
+                  placeholder="Pincode *"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                />
+              </div>
+              <input
+                type="text"
+                required
+                value={addressLine}
+                onChange={(e) => setAddressLine(e.target.value)}
+                placeholder="House / Flat / Street Address *"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              />
+              <select
+                value={timeSlot}
+                onChange={(e) => setTimeSlot(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              >
+                <option value="6:00 AM - 9:00 AM (Fasting)">6:00 AM - 9:00 AM (Fasting)</option>
+                <option value="9:00 AM - 12:00 PM">9:00 AM - 12:00 PM</option>
+                <option value="4:00 PM - 7:00 PM">4:00 PM - 7:00 PM</option>
+              </select>
+
+              <button
+                type="submit"
+                disabled={submitting || selectedTests.length === 0}
+                className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 py-2.5 text-xs font-bold text-white cursor-pointer"
+              >
+                {submitting ? "Booking..." : `Book Home Collection (₹${totalPrice})`}
+              </button>
+            </form>
+          </aside>
+        </div>
+      </main>
+    </div>
+  );
+}
