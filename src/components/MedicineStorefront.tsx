@@ -439,26 +439,27 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
             <LanguageSelector theme="light" />
 
             {customerUser ? (
-              <div className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-bold text-emerald-900 shrink-0">
+              <div className="inline-flex h-8 sm:h-9 items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2 sm:px-2.5 text-[11px] sm:text-xs font-bold text-emerald-900 shrink-0">
                 <User className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                <span className="max-w-[80px] truncate">{customerUser.name.split(" ")[0]}</span>
+                <span className="max-w-[52px] sm:max-w-[90px] truncate">{customerUser.name.split(" ")[0]}</span>
                 <button
                   type="button"
                   onClick={async () => {
                     await fetch("/api/customer/session", { method: "DELETE" });
                     setCustomerUser(null);
                   }}
-                  className="text-[10px] text-rose-600 hover:underline ml-1 cursor-pointer"
+                  className="text-[10px] text-rose-600 hover:underline ml-0.5 cursor-pointer"
                   title="Logout"
                 >
-                  Logout
+                  <span className="hidden sm:inline">Logout</span>
+                  <span className="sm:hidden">×</span>
                 </button>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={() => setIsAuthModalOpen(true)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-bold text-emerald-800 hover:bg-emerald-50 transition cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex h-8 sm:h-9 items-center gap-1 rounded-xl border border-emerald-200 bg-white px-2.5 sm:px-3 text-[11px] sm:text-xs font-bold text-emerald-800 hover:bg-emerald-50 transition cursor-pointer whitespace-nowrap shrink-0"
               >
                 <User className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                 <span>Login</span>
