@@ -75,6 +75,13 @@ export async function listCustomers(): Promise<CustomerProfile[]> {
   return await readLocalCustomers();
 }
 
+export async function findCustomerByPhone(phone: string): Promise<CustomerProfile | null> {
+  const cleanPhone = phone.replace(/[^\d]/g, "").slice(-10);
+  if (cleanPhone.length !== 10) return null;
+  const customers = await listCustomers();
+  return customers.find((c) => c.phone === cleanPhone) || null;
+}
+
 export async function saveCustomer(name: string, phone: string): Promise<CustomerProfile> {
   const cleanPhone = phone.replace(/[^\d]/g, "").slice(-10);
   const existing = await listCustomers();

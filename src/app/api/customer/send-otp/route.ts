@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { generateCustomerOtp } from "@/lib/customer-store";
+import { findCustomerByPhone, generateCustomerOtp } from "@/lib/customer-store";
 
 export async function POST(req: Request) {
   try {
@@ -13,11 +13,16 @@ export async function POST(req: Request) {
       );
     }
 
-    const otp = await generateCustomerOtp(cleanPhone);
+    const [otp, existing] = await Promise.all([
+      generateCustomerOtp(cleanPhone),
+      findCustomerByPhone(cleanPhone),
+    ]);
 
     return NextResponse.json({
       success: true,
       demoOtp: otp,
+      isRegistered: Boolean(existing),
+      existingName: existing?.name || null,
       message: "Free verification OTP generated.",
     });
   } catch {

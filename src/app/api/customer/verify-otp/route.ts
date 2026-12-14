@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { saveCustomer, verifyCustomerOtp } from "@/lib/customer-store";
+import { findCustomerByPhone, saveCustomer, verifyCustomerOtp } from "@/lib/customer-store";
 
 export async function POST(req: Request) {
   try {
@@ -9,7 +9,10 @@ export async function POST(req: Request) {
     if (cleanPhone.length !== 10) {
       return NextResponse.json({ error: "Invalid mobile number." }, { status: 400 });
     }
-    if (!name?.trim()) {
+
+    const existing = await findCustomerByPhone(cleanPhone);
+    const resolvedName = (name || "").trim() || existing?.name || "";
+    if (!resolvedName) {
       return NextResponse.json({ error: "Please enter your name." }, { status: 400 });
     }
 
@@ -18,7 +21,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid or expired OTP. Please try again." }, { status: 400 });
     }
 
-    const customer = await saveCustomer(name.trim(), cleanPhone);
+    const customer = await saveCustomer(resolvedName, cleanPhone);
 
     const res = NextResponse.json({
       success: true,

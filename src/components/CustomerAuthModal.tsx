@@ -21,6 +21,8 @@ export function CustomerAuthModal({ isOpen, onClose, onSuccess }: CustomerAuthMo
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [demoOtp, setDemoOtp] = useState<string | null>(null);
+  const [isRegistered, setIsRegistered] = useState(false);
+  const [existingName, setExistingName] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,6 +41,9 @@ export function CustomerAuthModal({ isOpen, onClose, onSuccess }: CustomerAuthMo
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to send OTP");
       setDemoOtp(data.demoOtp || null);
+      setIsRegistered(Boolean(data.isRegistered));
+      setExistingName(data.existingName || null);
+      if (data.existingName) setName(data.existingName);
       setStep("otp");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to send OTP");
@@ -55,7 +60,7 @@ export function CustomerAuthModal({ isOpen, onClose, onSuccess }: CustomerAuthMo
       const res = await fetch("/api/customer/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, otp }),
+        body: JSON.stringify({ name: existingName || name, phone, otp }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Verification failed");
@@ -77,8 +82,8 @@ export function CustomerAuthModal({ isOpen, onClose, onSuccess }: CustomerAuthMo
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-slate-900">Customer Login</h2>
-              <p className="text-[11px] text-slate-500">Quick &amp; Free OTP Verification</p>
+              <h2 className="text-base font-extrabold text-slate-900">Quick Login / Register</h2>
+              <p className="text-[11px] text-slate-500">Enter phone number for Free OTP</p>
             </div>
           </div>
           <button
@@ -101,21 +106,6 @@ export function CustomerAuthModal({ isOpen, onClose, onSuccess }: CustomerAuthMo
         {step === "phone" ? (
           <form onSubmit={handleSendOtp} className="space-y-3.5">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Your Name *</label>
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter your full name"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Mobile Number *</label>
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -124,7 +114,7 @@ export function CustomerAuthModal({ isOpen, onClose, onSuccess }: CustomerAuthMo
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="10-digit mobile number"
+                  placeholder="Enter 10-digit mobile number"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                 />
               </div>
@@ -135,11 +125,17 @@ export function CustomerAuthModal({ isOpen, onClose, onSuccess }: CustomerAuthMo
               disabled={loading}
               className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 py-2.5 text-sm font-bold text-white cursor-pointer"
             >
-              {loading ? "Generating OTP..." : "Get Free OTP"}
+              {loading ? "Generating OTP..." : "Continue with Free OTP"}
             </button>
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="space-y-3.5">
+            {isRegistered && existingName && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs font-bold text-emerald-900">
+                Welcome back, {existingName}!
+              </div>
+            )}
+
             {demoOtp && (
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center space-y-1">
                 <p className="text-[11px] font-semibold text-emerald-800">
@@ -148,6 +144,23 @@ export function CustomerAuthModal({ isOpen, onClose, onSuccess }: CustomerAuthMo
                 <p className="text-xl font-black tracking-widest text-emerald-900 font-mono">
                   {demoOtp}
                 </p>
+              </div>
+            )}
+
+            {!isRegistered && (
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Your Name *</label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                  />
+                </div>
               </div>
             )}
 
@@ -185,7 +198,7 @@ export function CustomerAuthModal({ isOpen, onClose, onSuccess }: CustomerAuthMo
               }}
               className="w-full text-center text-xs font-semibold text-slate-500 hover:text-slate-700 cursor-pointer"
             >
-              ← Change Name / Number
+              ← Change Phone Number
             </button>
           </form>
         )}
