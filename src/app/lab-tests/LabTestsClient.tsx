@@ -23,6 +23,13 @@ import { LAB_TESTS_CATALOG, LabTestItem } from "@/data/lab-tests";
 import { detectBrowserLocation } from "@/lib/geolocation";
 import { GeoLocationData } from "@/types/medicine";
 
+const CATEGORY_BG_IMAGE: Record<LabTestItem["category"], string> = {
+  "Full Body": "/images/lab-tests-bg.jpg",
+  "Diabetes & Thyroid": "/images/lab-diabetes.jpg",
+  "Blood & Organs": "/images/lab-blood.jpg",
+  "Vitamins & Fever": "/images/lab-vitamins.jpg",
+};
+
 const CATEGORIES: Array<"All" | LabTestItem["category"]> = [
   "All",
   "Full Body",
@@ -297,12 +304,18 @@ export default function LabTestsClient() {
             {filteredTests.map((test) => {
               const isAdded = selectedTests.some((t) => t.id === test.id);
               const discount = Math.round(((test.mrp - test.price) / test.mrp) * 100);
+              const bgImg = CATEGORY_BG_IMAGE[test.category] || "/images/lab-tests-bg.jpg";
               return (
                 <article
                   key={test.id}
                   className={`rounded-2xl border bg-white p-4 shadow-2xs flex flex-col justify-between gap-3 transition ${
                     isAdded ? "border-emerald-500 ring-2 ring-emerald-100" : "border-slate-200"
                   }`}
+                  style={{
+                    backgroundImage: `linear-gradient(to right, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.85) 55%, rgba(255, 255, 255, 0.45) 100%), url('${bgImg}')`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                  }}
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
