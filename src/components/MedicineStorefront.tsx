@@ -342,7 +342,16 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
     });
   }, [catalogMedicines, searchQuery, selectedCategory, onlyNonRx]);
 
+  const requireLogin = () => {
+    if (!customerUser) {
+      setIsAuthModalOpen(true);
+      return false;
+    }
+    return true;
+  };
+
   const handleAddToCart = (medicine: Medicine) => {
+    if (!requireLogin()) return;
     setCart((prev) => {
       const existing = prev[medicine.id];
       const nextQty = existing ? existing.quantity + 1 : 1;
@@ -354,6 +363,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
   };
 
   const handleUpdateQty = (id: string, delta: number) => {
+    if (!requireLogin()) return;
     setCart((prev) => {
       const existing = prev[id];
       if (!existing) return prev;
