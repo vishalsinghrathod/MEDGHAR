@@ -855,6 +855,16 @@ export function CartDrawer({
 
           {step === "confirmed" && confirmedOrder && (
             <div className="animate-fade-up space-y-4">
+              {confirmedOrder.notifications?.whatsapp?.whatsappUrl && (
+                <a
+                  href={confirmedOrder.notifications.whatsapp.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] py-3 px-4 text-sm font-extrabold text-white shadow-sm transition"
+                >
+                  Send Order Details on WhatsApp <ExternalLink className="h-4 w-4" />
+                </a>
+              )}
               <div className="rounded-2xl bg-[#ECF9F5] border border-emerald-200 p-5 text-center space-y-2">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white font-black shadow-sm">
                   <CheckCircle2 className="h-6 w-6" />
