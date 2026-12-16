@@ -169,6 +169,10 @@ export default function LabTestsClient() {
       setConfirmedOrderId(data.order?.orderId || "Booked");
       setSelectedTests([]);
       setIsBookingSheetOpen(false);
+      const waUrl = data.order?.notifications?.whatsapp?.whatsappUrl;
+      if (waUrl) {
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      }
     } catch (err) {
       setBookingError(err instanceof Error ? err.message : "Booking failed");
     } finally {

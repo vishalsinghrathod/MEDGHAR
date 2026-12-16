@@ -293,6 +293,10 @@ export function CartDrawer({
       }
 
       const createdOrder = data.order as OrderRecord;
+      const waUrl = createdOrder.notifications?.whatsapp?.whatsappUrl;
+      if (waUrl) {
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      }
       try {
         const raw = localStorage.getItem("medghar_recent_orders");
         const prev = raw ? (JSON.parse(raw) as { orderId: string; customerPhone: string; totalAmount: number; createdAt: string }[]) : [];
