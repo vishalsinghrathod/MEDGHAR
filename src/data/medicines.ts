@@ -459,7 +459,7 @@ export const MEDICINES_CATALOG: Medicine[] = [
     genericName: "Medium Size (7–12 kg) Taped Diapers",
     brand: "Procter & Gamble",
     category: "Baby & Mother Care",
-    packSize: "Pack of 36 diapers",
+    packSize: "Pack of 40 diapers",
     price: 699,
     mrp: 699,
     inStock: true,
