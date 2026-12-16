@@ -277,9 +277,7 @@ export default function LabTestsClient() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          {/* Tests Grid */}
-          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredTests.map((test) => {
               const isAdded = selectedTests.some((t) => t.id === test.id);
               const discount = Math.round(((test.mrp - test.price) / test.mrp) * 100);
@@ -345,116 +343,6 @@ export default function LabTestsClient() {
                 </article>
               );
             })}
-          </div>
-
-          {/* Booking Form */}
-          <aside className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm space-y-4 sticky top-20">
-            <h2 className="text-base font-extrabold text-slate-900 border-b border-slate-100 pb-3">
-              {lt.bookTitle}
-            </h2>
-
-            {selectedTests.length === 0 ? (
-              <p className="text-xs text-slate-500 py-2">
-                Select one or more tests from the left to schedule free home collection.
-              </p>
-            ) : (
-              <div className="space-y-1.5 rounded-xl bg-slate-50 p-3 border border-slate-200">
-                {selectedTests.map((t) => (
-                  <div key={t.id} className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-800 truncate pr-2">{t.name}</span>
-                    <span className="font-bold text-slate-900 shrink-0">₹{t.price}</span>
-                  </div>
-                ))}
-                <div className="flex items-center justify-between pt-2 border-t border-slate-200 text-sm font-extrabold text-emerald-800">
-                  <span>Total Payable (COD)</span>
-                  <span>₹{totalPrice}</span>
-                </div>
-              </div>
-            )}
-
-            {bookingError && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs font-semibold text-rose-700">
-                {bookingError}
-              </div>
-            )}
-
-            <form onSubmit={handleBookLabTests} className="space-y-3">
-              <input
-                type="text"
-                required
-                value={patientName}
-                onChange={(e) => setPatientName(e.target.value)}
-                placeholder="Patient Full Name *"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-              />
-              <input
-                type="tel"
-                required
-                value={patientPhone}
-                onChange={(e) => setPatientPhone(e.target.value)}
-                placeholder="10-digit Mobile Number *"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  required
-                  value={locality}
-                  onChange={(e) => setLocality(e.target.value)}
-                  placeholder="Siliguri Area *"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-                />
-                <input
-                  type="text"
-                  required
-                  value={pincode}
-                  onChange={(e) => setPincode(e.target.value)}
-                  placeholder="Pincode *"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-                />
-              </div>
-              <input
-                type="text"
-                required
-                value={addressLine}
-                onChange={(e) => setAddressLine(e.target.value)}
-                placeholder="House / Flat / Street Address *"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-              />
-              <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2">
-                <span className="text-[11px] font-semibold text-emerald-900">
-                  {geoLocation ? "GPS Location Attached ✓" : "Share GPS for faster sample pickup"}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleDetectGps}
-                  disabled={detectingGps}
-                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
-                >
-                  {detectingGps ? <Loader2 className="h-3 w-3 animate-spin" /> : <LocateFixed className="h-3 w-3" />}
-                  {detectingGps ? "Detecting..." : "Use GPS"}
-                </button>
-              </div>
-
-              <select
-                value={timeSlot}
-                onChange={(e) => setTimeSlot(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-              >
-                <option value="6:00 AM - 9:00 AM (Fasting)">6:00 AM - 9:00 AM (Fasting)</option>
-                <option value="9:00 AM - 12:00 PM">9:00 AM - 12:00 PM</option>
-                <option value="4:00 PM - 7:00 PM">4:00 PM - 7:00 PM</option>
-              </select>
-
-              <button
-                type="submit"
-                disabled={submitting || selectedTests.length === 0}
-                className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 py-2.5 text-xs font-bold text-white cursor-pointer"
-              >
-                {submitting ? "Booking..." : `Book Home Collection (₹${totalPrice})`}
-              </button>
-            </form>
-          </aside>
         </div>
       </main>
 
