@@ -59,7 +59,6 @@ import { CustomMedicineModal } from "./CustomMedicineModal";
 import { PrescriptionModal } from "./PrescriptionModal";
 import { ProductDetailModal } from "./ProductDetailModal";
 import { LanguageSelector } from "./LanguageSelector";
-import { CustomerAuthModal, LoggedInCustomer } from "./CustomerAuthModal";
 import { useLanguage } from "./LanguageContext";
 
 interface MedicineStorefrontProps {
@@ -241,18 +240,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
   const [isRxModalOpen, setIsRxModalOpen] = useState(false);
-  const [customerUser, setCustomerUser] = useState<LoggedInCustomer | null>(null);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/customer/session", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.authenticated && d.customer) setCustomerUser(d.customer as LoggedInCustomer);
-      })
-      .catch(() => {});
-  }, []);
   const [selectedProductForModal, setSelectedProductForModal] = useState<Medicine | null>(null);
   const [preferredCartStep, setPreferredCartStep] = useState<"cart" | "checkout">("cart");
   const [geoLocation, setGeoLocation] = useState<GeoLocationData | null>(null);
@@ -345,16 +333,7 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
     });
   }, [catalogMedicines, searchQuery, selectedCategory, onlyNonRx]);
 
-  const requireLogin = () => {
-    if (!customerUser) {
-      setIsAuthModalOpen(true);
-      return false;
-    }
-    return true;
-  };
-
   const handleAddToCart = (medicine: Medicine) => {
-    if (!requireLogin()) return;
     setCart((prev) => {
       const existing = prev[medicine.id];
       const nextQty = existing ? existing.quantity + 1 : 1;
@@ -366,7 +345,6 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
   };
 
   const handleUpdateQty = (id: string, delta: number) => {
-    if (!requireLogin()) return;
     setCart((prev) => {
       const existing = prev[id];
       if (!existing) return prev;
@@ -440,34 +418,6 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-w-0">
             <LanguageSelector theme="light" />
-
-            {customerUser ? (
-              <div className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-bold text-emerald-900 shrink-0">
-                <User className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                <span className="max-w-[90px] truncate">{customerUser.name.split(" ")[0]}</span>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await fetch("/api/customer/session", { method: "DELETE" });
-                    setCustomerUser(null);
-                    handleClearCart();
-                  }}
-                  className="text-[10px] text-rose-600 hover:underline ml-1 cursor-pointer"
-                  title="Logout"
-                >
-                  Logout
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsAuthModalOpen(true)}
-                className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-bold text-emerald-800 hover:bg-emerald-50 transition cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <User className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                <span>Login</span>
-              </button>
-            )}
 
             <Link
               href="/lab-tests"
@@ -658,36 +608,6 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
         </div>
       {isMobileMenuOpen && (
         <div className="sm:hidden border-b border-slate-200 bg-white px-4 py-3 space-y-2.5 shadow-sm">
-          {customerUser ? (
-            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs">
-              <span className="font-bold text-emerald-900 flex items-center gap-1.5">
-                <User className="h-4 w-4 text-emerald-600" /> {customerUser.name}
-              </span>
-              <button
-                type="button"
-                onClick={async () => {
-                  await fetch("/api/customer/session", { method: "DELETE" });
-                  setCustomerUser(null);
-                  handleClearCart();
-                  setIsMobileMenuOpen(false);
-                }}
-                className="font-bold text-rose-600 hover:underline cursor-pointer"
-              >
-                Logout
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                setIsAuthModalOpen(true);
-              }}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white cursor-pointer"
-            >
-              <User className="h-4 w-4" /> Customer Login / Register
-            </button>
-          )}
           <div className="grid grid-cols-3 gap-2 text-xs font-semibold">
             <Link
               href="/lab-tests"
@@ -1504,8 +1424,6 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
         initialManualAddress={manualAddress}
         initialGeoLocation={geoLocation}
         initialGeoSuggestion={geoSuggestion}
-        initialCustomerName={customerUser?.name}
-        initialCustomerPhone={customerUser?.phone}
         onUpdateQty={handleUpdateQty}
         onRemoveCustom={handleRemoveCustomMedicine}
         onAddPrescriptions={handleAddPrescriptions}
@@ -1514,12 +1432,6 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
         onClearCart={handleClearCart}
         onOpenCustomModal={() => setIsCustomModalOpen(true)}
         onOpenRxModal={() => setIsRxModalOpen(true)}
-      />
-
-      <CustomerAuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onSuccess={(c) => setCustomerUser(c)}
       />
 
       {isCustomModalOpen && (
