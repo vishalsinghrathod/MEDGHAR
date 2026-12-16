@@ -216,12 +216,6 @@ export default function LabTestsClient() {
               {lt.subtitle}
             </p>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="rounded-2xl bg-white/15 px-4 py-2.5 text-center">
-              <p className="text-[11px] text-emerald-100">{lt.selected}</p>
-              <p className="text-xl font-black">{selectedTests.length}</p>
-            </div>
-          </div>
         </section>
 
         {confirmedOrderId && (
