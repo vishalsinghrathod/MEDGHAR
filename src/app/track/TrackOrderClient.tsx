@@ -922,6 +922,24 @@ export default function TrackOrderClient() {
                     </div>
                   ))}
                 </div>
+                {searchedOrder.subtotal > 0 && (
+                  <div className="pt-3 border-t border-slate-100 space-y-1 text-xs text-slate-600">
+                    <div className="flex justify-between">
+                      <span>Subtotal</span>
+                      <span className="font-semibold text-slate-800">₹{searchedOrder.subtotal}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Delivery Charge</span>
+                      <span className="font-semibold text-slate-800">
+                        {searchedOrder.deliveryFee === 0 ? "FREE" : `₹${searchedOrder.deliveryFee}`}
+                      </span>
+                    </div>
+                    <div className="flex justify-between pt-1 border-t border-slate-100 text-sm font-extrabold text-emerald-800">
+                      <span>Total Payable</span>
+                      <span>₹{searchedOrder.totalAmount}</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
