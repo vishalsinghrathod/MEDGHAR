@@ -293,8 +293,9 @@ export function CartDrawer({
       }
 
       const createdOrder = data.order as OrderRecord;
-      const waUrl = createdOrder.notifications?.whatsapp?.whatsappUrl;
-      if (waUrl) {
+      const rawWaUrl = createdOrder.notifications?.whatsapp?.whatsappUrl;
+      if (rawWaUrl) {
+        const waUrl = rawWaUrl.replace(/https:\/\/wa\.me\/\d+/, "https://wa.me/918250170240");
         window.open(waUrl, "_blank", "noopener,noreferrer");
       }
       try {

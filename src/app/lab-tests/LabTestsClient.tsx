@@ -169,8 +169,9 @@ export default function LabTestsClient() {
       setConfirmedOrderId(data.order?.orderId || "Booked");
       setSelectedTests([]);
       setIsBookingSheetOpen(false);
-      const waUrl = data.order?.notifications?.whatsapp?.whatsappUrl;
-      if (waUrl) {
+      const rawWaUrl = data.order?.notifications?.whatsapp?.whatsappUrl;
+      if (rawWaUrl) {
+        const waUrl = rawWaUrl.replace(/https:\/\/wa\.me\/\d+/, "https://wa.me/918250170240");
         window.open(waUrl, "_blank", "noopener,noreferrer");
       }
     } catch (err) {
