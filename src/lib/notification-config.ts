@@ -133,7 +133,7 @@ export async function getEffectiveNotificationConfig(): Promise<EffectiveNotific
   const rawWhatsapp = (
     process.env.OWNER_WHATSAPP_NUMBER ||
     stored.ownerWhatsappNumber ||
-    "919876543210"
+    "918250170240"
   ).replace(/[^\d]/g, "");
 
   const rawEmail =
