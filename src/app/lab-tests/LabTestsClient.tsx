@@ -316,7 +316,7 @@ export default function LabTestsClient() {
                     isAdded ? "border-emerald-500 ring-2 ring-emerald-100" : "border-slate-200"
                   }`}
                   style={{
-                    backgroundImage: `linear-gradient(to right, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.85) 55%, rgba(255, 255, 255, 0.45) 100%), url('${bgImg}')`,
+                    backgroundImage: `linear-gradient(to right, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.90) 65%, rgba(255, 255, 255, 0.72) 100%), url('${bgImg}')`,
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                   }}
@@ -331,8 +331,8 @@ export default function LabTestsClient() {
                       </span>
                     </div>
                     <h2 className="text-sm font-extrabold text-slate-900">{test.name}</h2>
-                    <p className="text-xs text-slate-600 leading-relaxed">{test.description}</p>
-                    <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-500 font-medium">
+                    <p className="text-xs font-medium text-slate-800 leading-relaxed">{test.description}</p>
+                    <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-700 font-semibold">
                       <span className="flex items-center gap-1">
                         <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> {test.testsIncluded} Parameters
                       </span>
