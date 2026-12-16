@@ -93,6 +93,12 @@ export interface GeoLocationData {
 
 export type OrderStatus =
   | "Order Placed"
+  | "Prescription Submitted"
+  | "Under Pharmacist Review"
+  | "Quotation Ready"
+  | "Awaiting Customer Approval"
+  | "Approved"
+  | "Preparing"
   | "Prescription Pending"
   | "Prescription Under Review"
   | "Order Confirmed"
@@ -104,6 +110,25 @@ export type OrderStatus =
   | "Rejected"
   // Legacy backward-compatibility status support
   | "Confirmed — Preparing 1-Day Dispatch";
+
+export interface QuotationItem {
+  name: string;
+  brand?: string;
+  strength?: string;
+  quantity: number;
+  unitPrice: number;
+  inStock: boolean;
+  total: number;
+}
+
+export interface OrderQuotation {
+  items: QuotationItem[];
+  subtotal: number;
+  deliveryFee: number;
+  totalAmount: number;
+  generatedAt: string;
+  notes?: string;
+}
 
 export interface OrderRequestPayload {
   customerName: string;
@@ -181,6 +206,7 @@ export interface OrderRecord extends OrderRequestPayload {
   assignedRiderName?: string;
   assignedRiderPhone?: string;
   assignedAt?: string;
+  quotation?: OrderQuotation;
 
   notifications: {
     whatsapp: ChannelDispatchResult;

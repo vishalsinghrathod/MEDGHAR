@@ -1050,7 +1050,9 @@ export function CartDrawer({
                     </>
                   ) : (
                     <>
-                      {t.cartDrawer.placeOrder} ({paymentMethod === "UPI Dynamic QR Code" ? "UPI QR" : "COD"})
+                      {hasOnlyCustomOrRx
+                        ? "Submit Prescription for Verification"
+                        : `${t.cartDrawer.placeOrder} (${paymentMethod === "UPI Dynamic QR Code" ? "UPI QR" : "COD"})`}
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}

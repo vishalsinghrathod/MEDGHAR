@@ -193,7 +193,10 @@ export async function POST(request: Request) {
     // Prescription review lifecycle:
     // If Rx required or prescription uploaded, initial status is "Prescription Under Review"
     // Otherwise "Order Placed"
-    const initialStatus = requiresRx
+    const isPrescriptionOnly = normalizedItems.length === 0 && rxUploaded;
+    const initialStatus = isPrescriptionOnly
+      ? "Prescription Submitted"
+      : requiresRx
       ? rxUploaded
         ? "Prescription Under Review"
         : "Prescription Pending"

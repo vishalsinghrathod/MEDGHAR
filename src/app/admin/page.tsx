@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { MedgharLogo } from "@/components/MedgharLogo";
 import { NotificationSettingsPanel } from "@/components/NotificationSettingsPanel";
+import { AdminQuotationBuilder } from "@/components/AdminQuotationBuilder";
 import { BulkMedicineManager } from "@/components/BulkMedicineManager";
 import { OrderRecord, OrderStatus, PrescriptionAttachment } from "@/types/medicine";
 
@@ -1234,6 +1235,16 @@ export default function AdminPanelPage() {
                           <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                             Ordered Medicines ({order.items.length + (order.customMedicines?.length || 0)})
                           </p>
+                          {(order.prescriptions?.length || 0) > 0 && (
+                            <AdminQuotationBuilder
+                              order={order}
+                              onQuotationSaved={(updated) =>
+                                setOrders((prev) =>
+                                  prev.map((o) => (o.orderId === updated.orderId ? updated : o))
+                                )
+                              }
+                            />
+                          )}
                           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
                             {order.items.map((item, iIdx) => (
                               <div key={`${item.id || item.name}-${iIdx}`} className="flex justify-between gap-2 text-xs">

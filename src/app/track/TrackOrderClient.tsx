@@ -68,6 +68,8 @@ export default function TrackOrderClient() {
   const [customerUser, setCustomerUser] = useState<LoggedInCustomer | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [quotationPayment, setQuotationPayment] = useState<"Cash on Delivery" | "UPI Dynamic QR Code">("Cash on Delivery");
+  const [submittingQuotation, setSubmittingQuotation] = useState(false);
   const trackingSectionRef = React.useRef<HTMLDivElement | null>(null);
   const [submittingUtr, startUtrTransition] = useTransition();
   const [customPaymentQrUrl, setCustomPaymentQrUrl] = useState<string | null>("/payment-qr.png");
@@ -534,6 +536,160 @@ export default function TrackOrderClient() {
                   </div>
                 </div>
               )}
+
+              {/* Customer Quotation & Approval Card */}
+              {searchedOrder.quotation &&
+                (searchedOrder.status === "Quotation Ready" ||
+                  searchedOrder.status === "Awaiting Customer Approval") && (
+                  <div className="rounded-2xl border-2 border-emerald-300 bg-emerald-50/60 p-4 sm:p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-3">
+                      <div>
+                        <h3 className="text-sm sm:text-base font-extrabold text-emerald-950">
+                          Pharmacist Quotation Ready
+                        </h3>
+                        <p className="text-xs text-emerald-800">
+                          Review medicines &amp; prices below, then Accept or Reject to proceed.
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-extrabold text-white">
+                        Payable: ₹{searchedOrder.quotation.totalAmount}
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl bg-white border border-emerald-100 overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-100">
+                          <tr>
+                            <th className="px-3 py-2 font-bold">Medicine</th>
+                            <th className="px-3 py-2 font-bold">Qty</th>
+                            <th className="px-3 py-2 font-bold">Unit</th>
+                            <th className="px-3 py-2 font-bold text-right">Total</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {searchedOrder.quotation.items.map((it, idx) => (
+                            <tr key={idx}>
+                              <td className="px-3 py-2 font-semibold text-slate-900">
+                                {it.name} {it.strength ? `(${it.strength})` : ""}
+                                {!it.inStock && (
+                                  <span className="ml-1.5 text-[10px] font-bold text-rose-600">
+                                    [Out of Stock]
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-3 py-2">{it.quantity}</td>
+                              <td className="px-3 py-2">₹{it.unitPrice}</td>
+                              <td className="px-3 py-2 text-right font-bold">₹{it.total}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div className="space-y-1 text-xs text-slate-700 bg-white rounded-xl p-3 border border-emerald-100">
+                      <div className="flex justify-between">
+                        <span>Medicine Subtotal</span>
+                        <span className="font-bold">₹{searchedOrder.quotation.subtotal}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Delivery Charges</span>
+                        <span className="font-bold">
+                          {searchedOrder.quotation.deliveryFee === 0
+                            ? "FREE"
+                            : `₹${searchedOrder.quotation.deliveryFee}`}
+                        </span>
+                      </div>
+                      <div className="flex justify-between pt-1.5 border-t border-slate-100 text-sm font-extrabold text-emerald-900">
+                        <span>Final Payable Amount</span>
+                        <span>₹{searchedOrder.quotation.totalAmount}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-bold text-slate-700">Payment Method:</span>
+                      <button
+                        type="button"
+                        onClick={() => setQuotationPayment("Cash on Delivery")}
+                        className={`rounded-lg px-3 py-1.5 font-bold border cursor-pointer ${
+                          quotationPayment === "Cash on Delivery"
+                            ? "bg-emerald-600 text-white border-emerald-600"
+                            : "bg-white text-slate-700 border-slate-200"
+                        }`}
+                      >
+                        Cash on Delivery (COD)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQuotationPayment("UPI Dynamic QR Code")}
+                        className={`rounded-lg px-3 py-1.5 font-bold border cursor-pointer ${
+                          quotationPayment === "UPI Dynamic QR Code"
+                            ? "bg-emerald-600 text-white border-emerald-600"
+                            : "bg-white text-slate-700 border-slate-200"
+                        }`}
+                      >
+                        UPI QR Code
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        disabled={submittingQuotation}
+                        onClick={async () => {
+                          setSubmittingQuotation(true);
+                          try {
+                            const res = await fetch(
+                              `/api/orders/${searchedOrder.orderId}/quotation`,
+                              {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  action: "accept",
+                                  paymentMethod: quotationPayment,
+                                }),
+                              }
+                            );
+                            const data = await res.json();
+                            if (res.ok && data.order) {
+                              setSearchedOrder(data.order);
+                            }
+                          } finally {
+                            setSubmittingQuotation(false);
+                          }
+                        }}
+                        className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 py-2.5 text-xs font-extrabold text-white cursor-pointer"
+                      >
+                        {submittingQuotation ? "Confirming..." : "Accept Quotation & Confirm Order"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={submittingQuotation}
+                        onClick={async () => {
+                          setSubmittingQuotation(true);
+                          try {
+                            const res = await fetch(
+                              `/api/orders/${searchedOrder.orderId}/quotation`,
+                              {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ action: "reject" }),
+                              }
+                            );
+                            const data = await res.json();
+                            if (res.ok && data.order) {
+                              setSearchedOrder(data.order);
+                            }
+                          } finally {
+                            setSubmittingQuotation(false);
+                          }
+                        }}
+                        className="w-full rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 py-2.5 text-xs font-extrabold text-white cursor-pointer"
+                      >
+                        Reject Quotation
+                      </button>
+                    </div>
+                  </div>
+                )}
 
               {/* Clean Vertical Lifecycle Timeline */}
               {searchedOrder.status === "Delivered" ? (
