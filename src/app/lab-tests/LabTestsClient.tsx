@@ -102,6 +102,7 @@ export default function LabTestsClient() {
   const [detectingGps, setDetectingGps] = useState(false);
   const [customerUser, setCustomerUser] = useState<LoggedInCustomer | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isBookingSheetOpen, setIsBookingSheetOpen] = useState(false);
 
   React.useEffect(() => {
     fetch("/api/customer/session", { cache: "no-store" })
@@ -192,6 +193,7 @@ export default function LabTestsClient() {
       if (!res.ok) throw new Error(data.error || "Failed to book lab test");
       setConfirmedOrderId(data.order?.orderId || "Booked");
       setSelectedTests([]);
+      setIsBookingSheetOpen(false);
     } catch (err) {
       setBookingError(err instanceof Error ? err.message : "Booking failed");
     } finally {
@@ -225,7 +227,7 @@ export default function LabTestsClient() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 space-y-6">
+      <main className="mx-auto max-w-6xl px-4 py-6 pb-28 space-y-6">
         {/* Hero Banner */}
         <section className="rounded-3xl bg-gradient-to-r from-emerald-700 to-teal-700 p-6 sm:p-8 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
@@ -480,6 +482,148 @@ export default function LabTestsClient() {
           </aside>
         </div>
       </main>
+
+      {/* Sticky BookMyShow-style Bottom Bar */}
+      <div
+        className="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-4 py-3"
+        style={{ boxShadow: "0 -10px 28px 6px rgba(255, 255, 255, 0.96)" }}
+      >
+        <div className="mx-auto max-w-6xl flex items-center justify-between gap-3">
+          <div className="text-xs">
+            <p className="font-extrabold text-slate-900">
+              {selectedTests.length > 0
+                ? `${selectedTests.length} Test${selectedTests.length > 1 ? "s" : ""} Selected • ₹${totalPrice}`
+                : "Select tests for home collection"}
+            </p>
+            <p className="text-[11px] text-slate-500">Free Home Sample Collection</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsBookingSheetOpen(true)}
+            className="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-6 py-2.5 text-sm font-extrabold text-white shadow-md cursor-pointer whitespace-nowrap"
+          >
+            {selectedTests.length > 0 ? `Book Now (${selectedTests.length})` : "Book Now"}
+          </button>
+        </div>
+      </div>
+
+      {/* Bottom Sheet Booking Form */}
+      {isBookingSheetOpen && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-t-3xl bg-white p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4 animate-modal-pop">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h2 className="text-base font-extrabold text-slate-900">{lt.bookTitle}</h2>
+              <button
+                type="button"
+                onClick={() => setIsBookingSheetOpen(false)}
+                className="rounded-lg px-2.5 py-1 text-xs font-bold text-slate-500 hover:bg-slate-100 cursor-pointer"
+              >
+                Close ✕
+              </button>
+            </div>
+
+            {selectedTests.length === 0 ? (
+              <p className="text-xs text-slate-500 py-2">
+                Please select at least one test from the list to book home collection.
+              </p>
+            ) : (
+              <div className="space-y-1.5 rounded-xl bg-slate-50 p-3 border border-slate-200">
+                {selectedTests.map((t) => (
+                  <div key={t.id} className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-slate-800 truncate pr-2">{t.name}</span>
+                    <span className="font-bold text-slate-900 shrink-0">₹{t.price}</span>
+                  </div>
+                ))}
+                <div className="flex items-center justify-between pt-2 border-t border-slate-200 text-sm font-extrabold text-emerald-800">
+                  <span>Total Payable (COD)</span>
+                  <span>₹{totalPrice}</span>
+                </div>
+              </div>
+            )}
+
+            {bookingError && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs font-semibold text-rose-700">
+                {bookingError}
+              </div>
+            )}
+
+            <form onSubmit={handleBookLabTests} className="space-y-3">
+              <input
+                type="text"
+                required
+                value={patientName}
+                onChange={(e) => setPatientName(e.target.value)}
+                placeholder="Patient Full Name *"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              />
+              <input
+                type="tel"
+                required
+                value={patientPhone}
+                onChange={(e) => setPatientPhone(e.target.value)}
+                placeholder="10-digit Mobile Number *"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  required
+                  value={locality}
+                  onChange={(e) => setLocality(e.target.value)}
+                  placeholder="Siliguri Area *"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                />
+                <input
+                  type="text"
+                  required
+                  value={pincode}
+                  onChange={(e) => setPincode(e.target.value)}
+                  placeholder="Pincode *"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                />
+              </div>
+              <input
+                type="text"
+                required
+                value={addressLine}
+                onChange={(e) => setAddressLine(e.target.value)}
+                placeholder="House / Flat / Street Address *"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              />
+              <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2">
+                <span className="text-[11px] font-semibold text-emerald-900">
+                  {geoLocation ? "GPS Location Attached ✓" : "Share GPS for faster sample pickup"}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleDetectGps}
+                  disabled={detectingGps}
+                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
+                >
+                  {detectingGps ? <Loader2 className="h-3 w-3 animate-spin" /> : <LocateFixed className="h-3 w-3" />}
+                  {detectingGps ? "Detecting..." : "Use GPS"}
+                </button>
+              </div>
+              <select
+                value={timeSlot}
+                onChange={(e) => setTimeSlot(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+              >
+                <option value="6:00 AM - 9:00 AM (Fasting)">6:00 AM - 9:00 AM (Fasting)</option>
+                <option value="9:00 AM - 12:00 PM">9:00 AM - 12:00 PM</option>
+                <option value="4:00 PM - 7:00 PM">4:00 PM - 7:00 PM</option>
+              </select>
+              <button
+                type="submit"
+                disabled={submitting || selectedTests.length === 0}
+                className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 py-2.5 text-xs font-bold text-white cursor-pointer"
+              >
+                {submitting ? "Booking..." : `Book Home Collection (₹${totalPrice})`}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       <CustomerAuthModal
         isOpen={isAuthModalOpen}
