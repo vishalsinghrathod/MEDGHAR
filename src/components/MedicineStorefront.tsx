@@ -141,7 +141,7 @@ const CATEGORY_CARDS: {
 ];
 
 export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const catalogMedicines = useMemo(
     () => (initialMedicines && initialMedicines.length > 0 ? initialMedicines : MEDICINES_CATALOG),
     [initialMedicines]
@@ -932,6 +932,118 @@ export function MedicineStorefront({ initialMedicines }: MedicineStorefrontProps
 
       {/* Main Catalog Section */}
       <main id="catalog" className="mx-auto w-full max-w-6xl flex-1 px-3.5 sm:px-6 py-6 sm:py-8 space-y-6 min-w-0">
+        {/* Generic Medicines Promotional Section */}
+        <section
+          aria-label="Generic Medicines"
+          className="relative overflow-hidden rounded-3xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/70 p-5 sm:p-7 shadow-sm"
+        >
+          {(() => {
+            const gText = {
+              en: {
+                tag: "SMARTER MEDICINE CHOICES",
+                badge: "Up to 40% Discount on Generic Medicines",
+                heading: "Save More on Medicines!",
+                descPrefix: "Get ",
+                descBold: "Up to 40% Discount",
+                descSuffix:
+                  " on generic medicine options at MedGhar. Explore affordable alternatives for your prescribed medicines.",
+                cta: "Explore Generic Medicines →",
+                disclaimer:
+                  "Availability and suitability are subject to pharmacist verification and prescription requirements.",
+              },
+              hi: {
+                tag: "स्मार्ट दवाई विकल्प",
+                badge: "जेनेरिक दवाइयों पर 40% तक की छूट",
+                heading: "दवाइयों पर ज़्यादा बचत करें!",
+                descPrefix: "MedGhar पर जेनेरिक दवाइयों पर ",
+                descBold: "40% तक की छूट",
+                descSuffix:
+                  " पाएं। अपनी प्रिस्क्राइब्ड दवाइयों के किफायती विकल्प देखें।",
+                cta: "जेनेरिक दवाइयाँ देखें →",
+                disclaimer:
+                  "उपलब्धता और उपयुक्तता फार्मासिस्ट सत्यापन और प्रिस्क्रिप्शन नियमों के अधीन है।",
+              },
+              bn: {
+                tag: "স্মার্ট ওষুধের বিকল্প",
+                badge: "জেনেরিক ওষুধে ৪০% পর্যন্ত ছাড়",
+                heading: "ওষুধে আরও বেশি সাশ্রয় করুন!",
+                descPrefix: "MedGhar-এ জেনেরিক ওষুধে ",
+                descBold: "৪০% পর্যন্ত ছাড়",
+                descSuffix:
+                  " পান। আপনার প্রেসক্রাইব করা ওষুধের সাশ্রয়ী বিকল্প দেখুন।",
+                cta: "জেনেরিক ওষুধ দেখুন →",
+                disclaimer:
+                  "উপলব্ধতা এবং উপযুক্ততা ফার্মাসিস্ট যাচাইকরণ এবং প্রেসক্রিপশন নিয়মের অধীন।",
+              },
+              ne: {
+                tag: "स्मार्ट औषधि विकल्प",
+                badge: "जेनेरिक औषधिमा ४०% सम्म छुट",
+                heading: "औषधिमा अझ बढी बचत गर्नुहोस्!",
+                descPrefix: "MedGhar मा जेनेरिक औषधिमा ",
+                descBold: "४०% सम्म छुट",
+                descSuffix:
+                  " पाउनुहोस्। आफ्नो प्रिस्क्राइब्ड औषधिको किफायती विकल्प हेर्नुहोस्।",
+                cta: "जेनेरिक औषधि हेर्नुहोस् →",
+                disclaimer:
+                  "उपलब्धता र उपयुक्तता फार्मासिस्ट जाँच र प्रिस्क्रिप्शन नियमको अधीनमा छ।",
+              },
+            }[language] || {
+              tag: "SMARTER MEDICINE CHOICES",
+              badge: "Up to 40% Discount on Generic Medicines",
+              heading: "Save More on Medicines!",
+              descPrefix: "Get ",
+              descBold: "Up to 40% Discount",
+              descSuffix:
+                " on generic medicine options at MedGhar. Explore affordable alternatives for your prescribed medicines.",
+              cta: "Explore Generic Medicines →",
+              disclaimer:
+                "Availability and suitability are subject to pharmacist verification and prescription requirements.",
+            };
+
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                <div className="md:col-span-8 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center rounded-full bg-emerald-100 border border-emerald-200 px-3 py-0.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">
+                      {gText.tag}
+                    </span>
+                    <span className="inline-flex items-center rounded-full bg-amber-100 border border-amber-300 px-3 py-0.5 text-[11px] sm:text-xs font-black text-amber-900 shadow-2xs">
+                      {gText.badge}
+                    </span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+                    {gText.heading}
+                  </h2>
+                  <p className="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed max-w-xl">
+                    {gText.descPrefix}
+                    <strong className="text-emerald-800 font-extrabold">{gText.descBold}</strong>
+                    {gText.descSuffix}
+                  </p>
+                  <div className="pt-1">
+                    <Link
+                      href="/generic-medicines"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm transition"
+                    >
+                      {gText.cta}
+                    </Link>
+                  </div>
+                  <p className="text-[11px] text-slate-500 pt-1">{gText.disclaimer}</p>
+                </div>
+
+                <div className="md:col-span-4 flex justify-center md:justify-end">
+                  <div className="relative w-full max-w-[260px] h-36 sm:h-40 rounded-2xl overflow-hidden border border-emerald-100 bg-white shadow-2xs">
+                    <img
+                      src="/images/generic-medicines.jpg"
+                      alt="Generic medicines tablets, capsules and packaging"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+        </section>
+
         {/* Prominent Lab Tests & Health Checkups Banner */}
         <Link
           href="/lab-tests"
